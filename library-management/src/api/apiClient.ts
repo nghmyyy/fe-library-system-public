@@ -1,7 +1,7 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 const apiClient = axios.create({
-  baseURL: process.env.VITE_APP_BASE_URL,
+  baseURL: "http://localhost:3000/",
   headers: {
     "Content-Type": "application/json",
   },
@@ -18,12 +18,8 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    const message =
-      error.response?.data?.error?.details ||
-      error.response?.data?.error?.message ||
-      "Failed!";
+    const message = error.response?.data?.message || error.message || "Failed!";
     toast.error(message);
-
     return Promise.reject(error);
   }
 );

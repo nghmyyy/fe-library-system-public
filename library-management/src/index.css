@@ -61,6 +61,7 @@
   --bg-primary: #ffffff;
   --bg-secondary: var(--blue-50);
   --bg-tertiary: var(--blue-100);
+  --bg-dark: var(--gray-900);
   --bg-muted: var(--gray-50);
 
   /* Surface Colors */
@@ -319,4 +320,12 @@ a:focus {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }

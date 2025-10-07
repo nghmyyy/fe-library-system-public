@@ -1,7 +1,6 @@
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: "/auth/login",
-    GET_CURRENT_USER: "/auth/me",
-    REFRESH: "/auth/refresh",
+    LOGIN: "/api/auth/login",
+    REGISTER: "/api/auth/register"
   },
 };

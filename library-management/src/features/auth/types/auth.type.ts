@@ -1,17 +1,32 @@
 export type LoginRequest = {
-  username: string;
+  email: string;
   password: string;
-  expiresInMins: number;
 };
 
 export type LoginResponse = {
-  id: number;
+  message: string;
+  token: string;
+  user: {
+    id: number;
+    username: string;
+    email: string;
+    role: string;
+  };
+};
+
+export type RegisterRequest = {
   username: string;
   email: string;
-  firstName: string;
-  lastName: string;
-  gender: string;
-  img: string;
-  accessToken: string;
-  refreshToken: string;
+  password: string;
+  role?: string;
+};
+
+export type RegisterResponse = {
+  message: string;
+  user?: {
+    id: number;
+    username: string;
+    email: string;
+    role: string;
+  };
 };
