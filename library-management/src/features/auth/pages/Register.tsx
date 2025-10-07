@@ -9,6 +9,7 @@ import LockIcon from "@mui/icons-material/Lock";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import PersonIcon from "@mui/icons-material/Person";
 import LoginIcon from "@mui/icons-material/Login";
+import { EUserRole } from "../../../constants/enum";
 
 const Register = () => {
   const dispatch = useAppDispatch();
@@ -25,7 +26,7 @@ const Register = () => {
   const password = watch("password");
 
   const onSubmit = async (data: RegisterRequest) => {
-    const finalData = { ...data, role: "user" };
+    const finalData = { ...data, role: EUserRole.USER };
     try {
       await dispatch(registerUser(finalData)).unwrap();
       navigate("/auth/login");
