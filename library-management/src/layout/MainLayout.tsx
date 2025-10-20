@@ -1,9 +1,13 @@
-import React from 'react'
+import { Outlet } from "react-router";
+import { HeaderBar } from "./HeaderBar";
 
 export default function MainLayout() {
   return (
-    <div>
-      main layout
-    </div>
-  )
+    <>
+      <HeaderBar />
+      <main>
+        <Outlet />
+      </main>
+    </>
+  );
 }

@@ -1,9 +1,10 @@
-import { Navigate, createBrowserRouter } from "react-router-dom"; 
+import { Navigate, createBrowserRouter } from "react-router-dom";
 import { AuthGuard } from "./authGuard";
 import Login from "../features/auth/pages/Login";
 import Register from "../features/auth/pages/Register";
 import MainLayout from "../layout/MainLayout";
-
+import MyAccount from "../features/account/pages/MyAccount";
+import { Dashboard } from "../layout/Dashboard";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -11,15 +12,22 @@ export const router = createBrowserRouter([
   },
   {
     path: "/auth",
-    children: [{path: "login", element: <Login />}, {path: "register", element: <Register />}],
+    children: [
+      { path: "login", element: <Login /> },
+      { path: "register", element: <Register /> },
+    ],
   },
   {
-    path: '/',
+    path: "/app",
     element: <AuthGuard />,
     children: [
-      {path: "app",
-        element: <MainLayout />
-      }
-    ]
-  }
+      {
+        element: <MainLayout />,
+        children: [
+          { index: true, element: <Dashboard /> },
+          { path: "myaccount/:id", element: <MyAccount /> },
+        ],
+      },
+    ],
+  },
 ]);

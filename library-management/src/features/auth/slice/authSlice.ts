@@ -17,6 +17,7 @@ export type AuthState = {
   token: string | null;
   isAuthenticated: boolean;
   loading: boolean;
+  isRestoring: boolean;
 };
 
 const initialState: AuthState = {
@@ -24,6 +25,7 @@ const initialState: AuthState = {
   token: null,
   isAuthenticated: false,
   loading: false,
+  isRestoring: true,
 };
 
 export const login = createAsyncThunk<LoginResponse, LoginRequest>(
@@ -61,6 +63,7 @@ const authSlice = createSlice({
         state.user = JSON.parse(userStr);
         state.isAuthenticated = true;
       }
+      state.isRestoring = false;
     },
   },
   extraReducers: (builder) => {
@@ -96,5 +99,5 @@ const authSlice = createSlice({
       });
   },
 });
-export const { logout } = authSlice.actions;
+export const { logout, restoreAuth } = authSlice.actions;
 export default authSlice.reducer;

@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { 
+  Drawer, 
+  Box, 
+  Typography, 
+  List, 
+  ListItem, 
+  ListItemButton, 
+  ListItemIcon, 
+  ListItemText,
+  Divider 
+} from "@mui/material";
+import { useAppSelector } from "../store/hooks";
+import { EUserRole } from "../constants/enum";
+
+type LeftSideBarProps = {
+  openLeftSidebar: boolean;
+  setOpenLeftSidebar: (open: boolean) => void;
+};
+
+const menuItems: Record<EUserRole, { icon: string; label: string; path: string }[]> = {
+  user: [
+    { icon: "📚", label: "Library", path: "/library" },
+    { icon: "📖", label: "My Booklist", path: "/my-books" },
+    { icon: "⚙️", label: "Settings", path: "/settings" },
+  ],
+  librarian: [
+    { icon: "✏️", label: "Manage Books", path: "/library/manage" },
+  ],
+  admin: [
+    { icon: "👥", label: "Manage Users", path: "/users" },
+    { icon: "🔧", label: "Change Roles", path: "/roles" },
+    { icon: "🗑️", label: "Delete Books", path: "/library/delete" },
+  ],
+};
+
+export const LeftSideBar = ({openLeftSidebar, setOpenLeftSidebar}: LeftSideBarProps) => {
+  const [selectedItem, setSelectedItem] = useState("");
+  const currentUser = useAppSelector((state) => state.auth.user);
+  const role = (currentUser?.role?.toLowerCase() as EUserRole) ?? EUserRole.USER;
+
+  const handleItemClick = (path: string) => {
+    setSelectedItem(path);
+    // Add navigation logic here (e.g., navigate(path))
+  };
+
+  return (
+    <Drawer anchor="left" open={openLeftSidebar} onClose={() => setOpenLeftSidebar(false)}>
+      <Box sx={{ width: 280, p: 2 }}>
+        {/* User Section */}
+        <Typography 
+          variant="subtitle2" 
+          sx={{ 
+            px: 2, py: 1, fontWeight: 600, 
+            color: "text.secondary",
+            textTransform: "uppercase",
+            fontSize: "0.75rem"
+          }}
+        >
+          User
+        </Typography>
+        <List sx={{ py: 0 }}>
+          {menuItems.user.map((item) => (
+            <ListItem key={item.path} disablePadding>
+              <ListItemButton
+                selected={selectedItem === item.path}
+                onClick={() => handleItemClick(item.path)}
+                sx={{ borderRadius: 1, mb: 0.5 }}
+              >
+                <ListItemIcon sx={{ minWidth: 40 }}>
+                  <span style={{ fontSize: "1.25rem" }}>{item.icon}</span>
+                </ListItemIcon>
+                <ListItemText primary={item.label} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+
+        {/* Librarian Section */}
+        {(role === EUserRole.LIBRARIAN || role === EUserRole.ADMIN) && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <Typography 
+              variant="subtitle2" 
+              sx={{ px: 2, py: 1, fontWeight: 600, color: "text.secondary", textTransform: "uppercase", fontSize: "0.75rem" }}
+            >
+              Librarian
+            </Typography>
+            <List sx={{ py: 0 }}>
+              {menuItems.librarian.map((item) => (
+                <ListItem key={item.path} disablePadding>
+                  <ListItemButton
+                    selected={selectedItem === item.path}
+                    onClick={() => handleItemClick(item.path)}
+                    sx={{ borderRadius: 1, mb: 0.5 }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <span style={{ fontSize: "1.25rem" }}>{item.icon}</span>
+                    </ListItemIcon>
+                    <ListItemText primary={item.label} />
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          </>
+        )}
+
+        {/* Admin Section */}
+        {role === EUserRole.ADMIN && (
+          <>
+            <Divider sx={{ my: 2 }} />
+            <Typography 
+              variant="subtitle2" 
+              sx={{ px: 2, py: 1, fontWeight: 600, color: "text.secondary", textTransform: "uppercase", fontSize: "0.75rem" }}
+            >
+              Admin
+            </Typography>
+            <List sx={{ py: 0 }}>
+              {menuItems.admin.map((item) => (
+                <ListItem key={item.path} disablePadding>
+                  <ListItemButton
+                    selected={selectedItem === item.path}
+                    onClick={() => handleItemClick(item.path)}
+                    sx={{ borderRadius: 1, mb: 0.5 }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <span style={{ fontSize: "1.25rem" }}>{item.icon}</span>
+                    </ListItemIcon>
+                    <ListItemText primary={item.label} />
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          </>
+        )}
+      </Box>
+    </Drawer>
+  );
+}

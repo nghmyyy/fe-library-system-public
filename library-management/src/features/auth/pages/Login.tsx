@@ -22,8 +22,13 @@ const Login = () => {
     (state) => state.auth
   );
 
-  const onSubmit = (data: LoginRequest) => {
-    dispatch(login(data));
+  const onSubmit = async (data: LoginRequest) => {
+    try {
+      await dispatch(login(data));
+      navigate("/app");
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleNavigateToRegister = () => {

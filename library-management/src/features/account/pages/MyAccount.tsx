@@ -1,0 +1,550 @@
+import { useForm } from "react-hook-form";
+import {
+  Box,
+  Button,
+  MenuItem,
+  TextField,
+  Typography,
+  CircularProgress,
+  Paper,
+  Chip,
+  Divider,
+  Stack,
+  Avatar,
+  Alert,
+} from "@mui/material";
+import {
+  Save as SaveIcon,
+  Person as PersonIcon,
+  Email as EmailIcon,
+  Phone as PhoneIcon,
+  Home as HomeIcon,
+  Badge as BadgeIcon,
+} from "@mui/icons-material";
+import type { AccountUpdateRequest } from "../types/account.type";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { useEffect } from "react";
+import { getAccountById } from "../slice/accountSlice";
+import { updateAccountById } from "../api/account.api";
+import { toast } from "react-toastify";
+import { EUserStatus } from "../../../constants/enum";
+import { getRoleColor } from "../../../utils";
+import { shallowEqual } from "react-redux";
+
+const statusOptions = [
+  { value: "ACTIVE", label: EUserStatus.ACTIVE, color: "var(--green-500)" },
+  { value: "INACTIVE", label: EUserStatus.INACTIVE, color: "var(--slate-400)" },
+];
+
+const MyAccount = () => {
+  const dispatch = useAppDispatch();
+  const currentUser = useAppSelector((state) => state.auth.user);
+  const currentAccount = useAppSelector(
+    (state) => state.account.account,
+    shallowEqual
+  );
+  const loading = useAppSelector((state) => state.account.loading);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isDirty, isSubmitting },
+    reset,
+  } = useForm<AccountUpdateRequest>();
+
+  useEffect(() => {
+    if (currentUser?.id) {
+      dispatch(getAccountById(currentUser.id));
+    }
+  }, [dispatch, currentUser?.id]);
+
+  useEffect(() => {
+    if (currentAccount) {
+      reset({
+        status: currentAccount.status || "ACTIVE",
+        phone: currentAccount.phone || "",
+        address: currentAccount.address || "",
+      });
+    }
+  }, [currentAccount, reset]);
+
+  const onSubmit = async (data: AccountUpdateRequest) => {
+    try {
+      if (!currentAccount?.id) return;
+      const updated = await updateAccountById(currentAccount.id, data);
+      toast.success(updated.message);
+      dispatch(getAccountById(currentAccount.id));
+    } catch (error) {
+      console.error("Update failed:", error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh",
+        }}
+      >
+        <CircularProgress size={60} sx={{ color: "var(--blue-500)" }} />
+      </Box>
+    );
+  }
+
+  if (!currentAccount) {
+    return (
+      <Box sx={{ p: 4, maxWidth: 900, mx: "auto" }}>
+        <Alert severity="warning">no data</Alert>
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      sx={{
+        minHeight: "100vh",
+        bgcolor: "var(--bg-soft)",
+        py: 4,
+        px: 2,
+      }}
+    >
+      <Box sx={{ maxWidth: 700, mx: "auto" }}>
+        <Paper
+          elevation={2}
+          sx={{
+            mb: 3,
+            overflow: "hidden",
+            borderRadius: 2,
+          }}
+        >
+          <Box
+            sx={{
+              background:
+                "linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)",
+              color: "white",
+              p: 3,
+              position: "relative",
+              overflow: "hidden",
+              "&::before": {
+                content: '""',
+                position: "absolute",
+                top: "-50%",
+                right: "-10%",
+                width: "300px",
+                height: "300px",
+                background:
+                  "radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%)",
+                borderRadius: "50%",
+              },
+            }}
+          >
+            <Stack
+              direction="row"
+              spacing={2}
+              alignItems="center"
+              position="relative"
+              zIndex={1}
+              ml={2}
+            >
+              <Avatar
+                sx={{
+                  width: 80,
+                  height: 80,
+                  fontSize: "2rem",
+                  fontWeight: 700,
+                  background:
+                    "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-500) 100%)",
+                  border: "3px solid rgba(255, 255, 255, 0.3)",
+                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
+                }}
+              >
+                {currentAccount.username?.charAt(0).toUpperCase()}
+              </Avatar>
+
+              <Box>
+                <Typography
+                  variant="h5"
+                  fontWeight={600}
+                  gutterBottom
+                  sx={{ color: "var(--text-inverse)" }}
+                >
+                  {currentAccount.username}
+                </Typography>
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  flexWrap="wrap"
+                >
+                  <Chip
+                    label={currentAccount.role}
+                    size="small"
+                    sx={{
+                      bgcolor: "rgba(255, 255, 255, 0.2)",
+                      color: "white",
+                      fontWeight: 600,
+                      backdropFilter: "blur(10px)",
+                    }}
+                  />
+                </Stack>
+              </Box>
+            </Stack>
+          </Box>
+
+          <Box sx={{ p: 3 }}>
+            <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+              <Box sx={{ mb: 4 }}>
+                <Typography
+                  variant="h6"
+                  fontWeight={600}
+                  color="var(--blue-700)"
+                  sx={{
+                    mb: 2,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  🔒 Infomation
+                </Typography>
+
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 2.5,
+                    bgcolor: "var(--bg-soft)",
+                    borderRadius: 2,
+                    borderColor: "var(--border-light)",
+                  }}
+                >
+                  <Stack spacing={2.5}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        width: "100%",
+                      }}
+                    >
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <PersonIcon
+                          sx={{ fontSize: 18, color: "var(--text-secondary)" }}
+                        />
+                        <Typography
+                          variant="caption"
+                          fontWeight={600}
+                          color="text.secondary"
+                          textTransform="uppercase"
+                          letterSpacing={0.5}
+                        >
+                          Username
+                        </Typography>
+                      </Stack>
+
+                      <Typography
+                        variant="body1"
+                        fontWeight={500}
+                        color="var(--text-primary)"
+                      >
+                        {currentAccount.username}
+                      </Typography>
+                    </Box>
+
+                    <Divider />
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        width: "100%",
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        mb={0.5}
+                      >
+                        <EmailIcon
+                          sx={{ fontSize: 18, color: "var(--text-secondary)" }}
+                        />
+                        <Typography
+                          variant="caption"
+                          fontWeight={600}
+                          color="text.secondary"
+                          textTransform="uppercase"
+                          letterSpacing={0.5}
+                        >
+                          Email
+                        </Typography>
+                      </Stack>
+                      <Typography
+                        variant="body1"
+                        fontWeight={500}
+                        color="var(--text-primary)"
+                        sx={{ wordBreak: "break-word" }}
+                      >
+                        {currentAccount.email}
+                      </Typography>
+                    </Box>
+
+                    <Divider />
+
+                    <Box
+                      sx={{
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        width: "100%",
+                      }}
+                    >
+                      <Stack
+                        direction="row"
+                        spacing={1}
+                        alignItems="center"
+                        mb={0.5}
+                      >
+                        <BadgeIcon
+                          sx={{ fontSize: 18, color: "var(--text-secondary)" }}
+                        />
+                        <Typography
+                          variant="caption"
+                          fontWeight={600}
+                          color="text.secondary"
+                          textTransform="uppercase"
+                          letterSpacing={0.5}
+                        >
+                          Role
+                        </Typography>
+                      </Stack>
+                      <Chip
+                        label={currentAccount.role}
+                        color={getRoleColor(currentAccount.role)}
+                        size="small"
+                        sx={{ fontWeight: 600 }}
+                      />
+                    </Box>
+
+                    <Divider />
+                  </Stack>
+                </Paper>
+              </Box>
+
+              <Box>
+                <Typography
+                  variant="h6"
+                  fontWeight={600}
+                  color="var(--blue-700)"
+                  sx={{
+                    mb: 2,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  ✏️ Changed Info
+                </Typography>
+
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 2.5,
+                    bgcolor: isDirty ? "var(--bg-soft-highlight)" : "white",
+                    borderRadius: 2,
+                    borderColor: isDirty
+                      ? "var(--blue-500)"
+                      : "var(--border-light)",
+                    borderWidth: isDirty ? 2 : 1,
+                    transition: "all 0.3s ease",
+                  }}
+                >
+                  <Stack spacing={2.5}>
+                    <TextField
+                      select
+                      label="Status"
+                      fullWidth
+                      defaultValue={currentAccount.status}
+                      {...register("status", { required: "required" })}
+                      error={!!errors.status}
+                      helperText={errors.status?.message}
+                      InputProps={{
+                        startAdornment: (
+                          <Box
+                            sx={{
+                              mr: 1,
+                              display: "flex",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 8,
+                                height: 8,
+                                borderRadius: "50%",
+                                bgcolor:
+                                  statusOptions.find(
+                                    (opt) => opt.value === currentAccount.status
+                                  )?.color || "var(--slate-400)",
+                                mr: 1,
+                              }}
+                            />
+                          </Box>
+                        ),
+                      }}
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          "&.Mui-focused fieldset": {
+                            borderColor: "var(--blue-500)",
+                          },
+                        },
+                      }}
+                    >
+                      {statusOptions.map((option) => (
+                        <MenuItem key={option.value} value={option.value}>
+                          <Stack
+                            direction="row"
+                            alignItems="center"
+                            spacing={1}
+                          >
+                            <span>{option.label}</span>
+                          </Stack>
+                        </MenuItem>
+                      ))}
+                    </TextField>
+
+                    <TextField
+                      label="phone number"
+                      fullWidth
+                      {...register("phone", {
+                        required: "required",
+                        pattern: {
+                          value:
+                            /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/,
+                          message: "Invalid",
+                        },
+                      })}
+                      error={!!errors.phone}
+                      helperText={errors.phone?.message}
+                      InputProps={{
+                        startAdornment: (
+                          <PhoneIcon
+                            sx={{
+                              color: "action.active",
+                              mr: 1,
+                              fontSize: 20,
+                            }}
+                          />
+                        ),
+                      }}
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          "&.Mui-focused fieldset": {
+                            borderColor: "var(--blue-500)",
+                          },
+                        },
+                      }}
+                    />
+
+                    <TextField
+                      label="address"
+                      fullWidth
+                      multiline
+                      rows={3}
+                      {...register("address", {
+                        required: "required",
+                        minLength: {
+                          value: 10,
+                          message: "At least 10 characters",
+                        },
+                      })}
+                      error={!!errors.address}
+                      helperText={errors.address?.message}
+                      InputProps={{
+                        startAdornment: (
+                          <HomeIcon
+                            sx={{
+                              color: "action.active",
+                              mr: 1,
+                              fontSize: 20,
+                              alignSelf: "flex-start",
+                            }}
+                          />
+                        ),
+                      }}
+                      sx={{
+                        "& .MuiOutlinedInput-root": {
+                          "&.Mui-focused fieldset": {
+                            borderColor: "var(--blue-500)",
+                          },
+                        },
+                      }}
+                    />
+
+                    {isDirty && !isSubmitting && (
+                      <Alert
+                        severity="info"
+                        sx={{
+                          borderRadius: 1.5,
+                          "& .MuiAlert-icon": {
+                            color: "var(--blue-500)",
+                          },
+                        }}
+                      >
+                        You have unsaved changes. Click "Save Changes" to
+                        update.
+                      </Alert>
+                    )}
+
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      size="large"
+                      disabled={!isDirty || isSubmitting}
+                      startIcon={
+                        isSubmitting ? (
+                          <CircularProgress size={20} sx={{ color: "white" }} />
+                        ) : (
+                          <SaveIcon />
+                        )
+                      }
+                      sx={{
+                        mt: 1,
+                        py: 1.5,
+                        bgcolor: "var(--blue-500)",
+                        fontWeight: 600,
+                        fontSize: "0.95rem",
+                        textTransform: "none",
+                        boxShadow: "0 2px 8px rgba(74, 111, 165, 0.3)",
+                        "&:hover": {
+                          bgcolor: "var(--blue-600)",
+                          transform: "translateY(-1px)",
+                          boxShadow: "0 4px 12px rgba(74, 111, 165, 0.4)",
+                        },
+                        "&:disabled": {
+                          bgcolor: "var(--gray-300)",
+                          color: "var(--slate-400)",
+                        },
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      {isSubmitting ? "Saving..." : "Saved"}
+                    </Button>
+                  </Stack>
+                </Paper>
+              </Box>
+            </Box>
+          </Box>
+        </Paper>
+      </Box>
+    </Box>
+  );
+};
+
+export default MyAccount;

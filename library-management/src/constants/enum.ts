@@ -5,3 +5,10 @@ export const EUserRole = {
 } as const;
 
 export type EUserRole = typeof EUserRole[keyof typeof EUserRole];
+
+export const EUserStatus = {
+  ACTIVE: "active",
+  INACTIVE: "inactive"
+}
+
+export type EUserStatus = typeof EUserStatus[keyof typeof EUserStatus];
