@@ -32,8 +32,8 @@ import { getRoleColor } from "../../../utils";
 import { shallowEqual } from "react-redux";
 
 const statusOptions = [
-  { value: "ACTIVE", label: EUserStatus.ACTIVE, color: "var(--green-500)" },
-  { value: "INACTIVE", label: EUserStatus.INACTIVE, color: "var(--slate-400)" },
+  { value: "ACTIVE", label: EUserStatus.ACTIVE, color: "var(--success)" },
+  { value: "INACTIVE", label: EUserStatus.INACTIVE, color: "var(--gray-500)" },
 ];
 
 const MyAccount = () => {
@@ -374,30 +374,6 @@ const MyAccount = () => {
                       {...register("status", { required: "required" })}
                       error={!!errors.status}
                       helperText={errors.status?.message}
-                      InputProps={{
-                        startAdornment: (
-                          <Box
-                            sx={{
-                              mr: 1,
-                              display: "flex",
-                              alignItems: "center",
-                            }}
-                          >
-                            <Box
-                              sx={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: "50%",
-                                bgcolor:
-                                  statusOptions.find(
-                                    (opt) => opt.value === currentAccount.status
-                                  )?.color || "var(--slate-400)",
-                                mr: 1,
-                              }}
-                            />
-                          </Box>
-                        ),
-                      }}
                       sx={{
                         "& .MuiOutlinedInput-root": {
                           "&.Mui-focused fieldset": {
@@ -411,9 +387,22 @@ const MyAccount = () => {
                           <Stack
                             direction="row"
                             alignItems="center"
-                            spacing={1}
+                            spacing={1.2}
                           >
-                            <span>{option.label}</span>
+                            <Box
+                              sx={{
+                                width: 10,
+                                height: 10,
+                                borderRadius: "50%",
+                                bgcolor: option.color,
+                              }}
+                            />
+                            <Typography
+                              variant="body2"
+                              sx={{ fontWeight: 500 }}
+                            >
+                              {option.label}
+                            </Typography>
                           </Stack>
                         </MenuItem>
                       ))}
@@ -529,7 +518,6 @@ const MyAccount = () => {
                         },
                         "&:disabled": {
                           bgcolor: "var(--gray-300)",
-                          color: "var(--slate-400)",
                         },
                         transition: "all 0.2s ease",
                       }}
