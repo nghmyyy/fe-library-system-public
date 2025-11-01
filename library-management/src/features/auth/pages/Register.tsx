@@ -26,7 +26,7 @@ const Register = () => {
   const password = watch("password");
 
   const onSubmit = async (data: RegisterRequest) => {
-    const finalData = { ...data, role: EUserRole.USER };
+    const finalData = { ...data, role: EUserRole.MEMBER };
     try {
       await dispatch(registerUser(finalData)).unwrap();
       navigate("/auth/login");

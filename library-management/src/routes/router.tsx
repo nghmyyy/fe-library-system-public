@@ -5,6 +5,7 @@ import Register from "../features/auth/pages/Register";
 import MainLayout from "../layout/MainLayout";
 import MyAccount from "../features/account/pages/MyAccount";
 import { Dashboard } from "../layout/Dashboard";
+import { ManageUsers } from "../features/user/pages/ManageUsers";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -25,7 +26,8 @@ export const router = createBrowserRouter([
         element: <MainLayout />,
         children: [
           { index: true, element: <Dashboard /> },
-          { path: "myaccount/:id", element: <MyAccount /> },
+          { path: "my-account/:id", element: <MyAccount /> },
+          { path: "manage-users", element: <ManageUsers /> },
         ],
       },
     ],

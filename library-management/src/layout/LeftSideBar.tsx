@@ -1,66 +1,82 @@
 import { useState } from "react";
-import { 
-  Drawer, 
-  Box, 
-  Typography, 
-  List, 
-  ListItem, 
-  ListItemButton, 
-  ListItemIcon, 
+import {
+  Drawer,
+  Box,
+  Typography,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
   ListItemText,
-  Divider 
+  Divider,
 } from "@mui/material";
 import { useAppSelector } from "../store/hooks";
 import { EUserRole } from "../constants/enum";
+import { useNavigate } from "react-router";
 
 type LeftSideBarProps = {
   openLeftSidebar: boolean;
   setOpenLeftSidebar: (open: boolean) => void;
 };
 
-const menuItems: Record<EUserRole, { icon: string; label: string; path: string }[]> = {
-  user: [
+const menuItems: Record<
+  EUserRole,
+  { icon: string; label: string; path: string }[]
+> = {
+  member: [
     { icon: "📚", label: "Library", path: "/library" },
     { icon: "📖", label: "My Booklist", path: "/my-books" },
     { icon: "⚙️", label: "Settings", path: "/settings" },
   ],
   librarian: [
     { icon: "✏️", label: "Manage Books", path: "/library/manage" },
+    { icon: "👥", label: "Manage Users", path: "/app/manage-users" },
   ],
   admin: [
-    { icon: "👥", label: "Manage Users", path: "/users" },
     { icon: "🔧", label: "Change Roles", path: "/roles" },
     { icon: "🗑️", label: "Delete Books", path: "/library/delete" },
   ],
 };
 
-export const LeftSideBar = ({openLeftSidebar, setOpenLeftSidebar}: LeftSideBarProps) => {
+export const LeftSideBar = ({
+  openLeftSidebar,
+  setOpenLeftSidebar,
+}: LeftSideBarProps) => {
   const [selectedItem, setSelectedItem] = useState("");
   const currentUser = useAppSelector((state) => state.auth.user);
-  const role = (currentUser?.role?.toLowerCase() as EUserRole) ?? EUserRole.USER;
+  const role =
+    (currentUser?.role?.toLowerCase() as EUserRole) ?? EUserRole.MEMBER;
+
+  const navigate = useNavigate();
 
   const handleItemClick = (path: string) => {
     setSelectedItem(path);
-    // Add navigation logic here (e.g., navigate(path))
+    navigate(path);
   };
 
   return (
-    <Drawer anchor="left" open={openLeftSidebar} onClose={() => setOpenLeftSidebar(false)}>
+    <Drawer
+      anchor="left"
+      open={openLeftSidebar}
+      onClose={() => setOpenLeftSidebar(false)}
+    >
       <Box sx={{ width: 280, p: 2 }}>
         {/* User Section */}
-        <Typography 
-          variant="subtitle2" 
-          sx={{ 
-            px: 2, py: 1, fontWeight: 600, 
+        <Typography
+          variant="subtitle2"
+          sx={{
+            px: 2,
+            py: 1,
+            fontWeight: 600,
             color: "text.secondary",
             textTransform: "uppercase",
-            fontSize: "0.75rem"
+            fontSize: "0.75rem",
           }}
         >
           User
         </Typography>
         <List sx={{ py: 0 }}>
-          {menuItems.user.map((item) => (
+          {menuItems.member.map((item) => (
             <ListItem key={item.path} disablePadding>
               <ListItemButton
                 selected={selectedItem === item.path}
@@ -80,9 +96,16 @@ export const LeftSideBar = ({openLeftSidebar, setOpenLeftSidebar}: LeftSideBarPr
         {(role === EUserRole.LIBRARIAN || role === EUserRole.ADMIN) && (
           <>
             <Divider sx={{ my: 2 }} />
-            <Typography 
-              variant="subtitle2" 
-              sx={{ px: 2, py: 1, fontWeight: 600, color: "text.secondary", textTransform: "uppercase", fontSize: "0.75rem" }}
+            <Typography
+              variant="subtitle2"
+              sx={{
+                px: 2,
+                py: 1,
+                fontWeight: 600,
+                color: "text.secondary",
+                textTransform: "uppercase",
+                fontSize: "0.75rem",
+              }}
             >
               Librarian
             </Typography>
@@ -109,9 +132,16 @@ export const LeftSideBar = ({openLeftSidebar, setOpenLeftSidebar}: LeftSideBarPr
         {role === EUserRole.ADMIN && (
           <>
             <Divider sx={{ my: 2 }} />
-            <Typography 
-              variant="subtitle2" 
-              sx={{ px: 2, py: 1, fontWeight: 600, color: "text.secondary", textTransform: "uppercase", fontSize: "0.75rem" }}
+            <Typography
+              variant="subtitle2"
+              sx={{
+                px: 2,
+                py: 1,
+                fontWeight: 600,
+                color: "text.secondary",
+                textTransform: "uppercase",
+                fontSize: "0.75rem",
+              }}
             >
               Admin
             </Typography>
@@ -136,4 +166,4 @@ export const LeftSideBar = ({openLeftSidebar, setOpenLeftSidebar}: LeftSideBarPr
       </Box>
     </Drawer>
   );
-}
+};

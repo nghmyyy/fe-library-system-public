@@ -104,7 +104,7 @@ export const HeaderBar = () => {
   };
 
   const handleMyAccountOpen = () => {
-    navigate(`/app/myaccount/${currentUser?.id}`);
+    navigate(`/app/my-account/${currentUser?.id}`);
     setAnchorEl(null);
     handleMenuClose();
   };
