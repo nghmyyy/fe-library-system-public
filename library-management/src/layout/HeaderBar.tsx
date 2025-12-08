@@ -13,7 +13,7 @@ import Menu from "@mui/material/Menu";
 import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import AccountCircle from "@mui/icons-material/AccountCircle";
-import MailIcon from "@mui/icons-material/Mail";
+import LocalMallIcon from "@mui/icons-material/LocalMall";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoreIcon from "@mui/icons-material/MoreVert";
 import { LeftSideBar } from "./LeftSideBar";
@@ -151,7 +151,7 @@ export const HeaderBar = () => {
       <MenuItem>
         <IconButton size="large" aria-label="show 4 new mails" color="inherit">
           <Badge badgeContent={4} color="error">
-            <MailIcon />
+            <LocalMallIcon />
           </Badge>
         </IconButton>
         <p>Messages</p>
@@ -220,7 +220,7 @@ export const HeaderBar = () => {
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
             <IconButton size="large" color="inherit">
-              <MailIcon />
+              <LocalMallIcon />
             </IconButton>
             <IconButton size="large" color="inherit">
               <NotificationsIcon />

@@ -218,29 +218,27 @@ export const BookItems = ({
                 }}
                 startIcon={<span>📚</span>}
               >
-                {isAvailable ? "Available" : "Unavailable"}
+                Borrow
               </Button>
               <Button
-                variant="outlined"
+                variant="contained"
+                fullWidth
                 onClick={(e) => {
                   e.stopPropagation();
                   onViewDetail?.(book);
                 }}
                 sx={{
-                  borderColor: "var(--gray-300)",
-                  color: "var(--gray-500)",
+                  bgcolor: "var(--blue-500)",
                   fontWeight: 600,
                   fontSize: "0.875rem",
                   textTransform: "none",
-                  minWidth: "auto",
-                  px: 2,
                   "&:hover": {
-                    borderColor: "var(--blue-500)",
-                    bgcolor: "var(--gray-50)",
+                    bgcolor: "var(--blue-600)",
                   },
                 }}
+                startIcon={<span>📖</span>}
               >
-                <span>Borrow</span>
+                Detailed Book
               </Button>
             </>
           ) : (

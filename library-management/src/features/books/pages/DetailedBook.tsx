@@ -24,6 +24,7 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
+import { getPdfUrl } from "../../../utils";
 import {
   getBookById,
   clearSelectedBook,
@@ -37,9 +38,8 @@ export const DetailedBook = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
 
-  // Get lastPage from navigation state, fallback to /app/dashboard
   const lastPage =
-    (location.state as { lastPage?: string })?.lastPage || "/app/dashboard";
+    (location.state as { lastPage?: string })?.lastPage || "/app";
 
   const selectedBook = useAppSelector((state) => state.books.selectedBook);
   const bookPreview = useAppSelector((state) => state.books.bookPreview);
@@ -47,15 +47,6 @@ export const DetailedBook = () => {
 
   const [currentPage, setCurrentPage] = useState(1);
   const maxPreviewPages = 10;
-
-  const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
-
-  // Helper function giống BookItems
-  const getPdfUrl = (url: string | null | undefined) => {
-    if (!url) return "";
-    if (url.startsWith("http")) return url;
-    return `${BASE_URL}${url}`;
-  };
 
   useEffect(() => {
     if (id) {
@@ -71,7 +62,6 @@ export const DetailedBook = () => {
 
   useEffect(() => {
     if (id && currentPage) {
-      // Không dispatch khi mount lần đầu (đã dispatch ở useEffect trên)
       if (currentPage !== 1) {
         dispatch(getBookPreviewByPage({ id, page: currentPage }));
       }

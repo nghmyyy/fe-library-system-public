@@ -96,7 +96,7 @@ export const ListBook = ({
   // Event handlers
   const handleViewDetail = (book: Book) => {
     const lastPage =
-      userRole === EUserRole.MEMBER ? "/app/dashboard" : "/app/manage-books";
+      userRole === EUserRole.MEMBER ? "/app/" : "/app/manage-books";
     navigate(`/app/book/${book.id}/preview`, { state: { lastPage } });
   };
 
