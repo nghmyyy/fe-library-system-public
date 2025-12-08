@@ -29,7 +29,7 @@ const menuItems: Record<
     { icon: "⚙️", label: "Settings", path: "/settings" },
   ],
   librarian: [
-    { icon: "✏️", label: "Manage Books", path: "/library/manage" },
+    { icon: "✏️", label: "Manage Books", path: "/app/manage-books" },
     { icon: "👥", label: "Manage Users", path: "/app/manage-users" },
   ],
   admin: [

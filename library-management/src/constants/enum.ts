@@ -16,6 +16,15 @@ export type EUserStatus = (typeof EUserStatus)[keyof typeof EUserStatus];
 export const EDialogMode = {
   ADD: "add",
   VIEW: "view",
+  EDIT: "edit",
 };
 
 export type EDialogMode = (typeof EDialogMode)[keyof typeof EDialogMode];
+
+export const EBookStatus = {
+  AVAILABLE: "Available",
+  NO_COPIES: "No Copies",
+  ALL_CHECKED_OUT: "All Checked Out",
+};
+
+export type EBookStatus = (typeof EBookStatus)[keyof typeof EBookStatus];

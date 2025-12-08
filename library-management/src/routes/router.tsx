@@ -6,6 +6,8 @@ import MainLayout from "../layout/MainLayout";
 import MyAccount from "../features/account/pages/MyAccount";
 import { Dashboard } from "../layout/Dashboard";
 import { ManageUsers } from "../features/user/pages/ManageUsers";
+import { ManageBooks } from "../features/books/pages/ManageBooks";
+import { DetailedBook } from "../features/books/pages/DetailedBook";
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -28,6 +30,8 @@ export const router = createBrowserRouter([
           { index: true, element: <Dashboard /> },
           { path: "my-account/:id", element: <MyAccount /> },
           { path: "manage-users", element: <ManageUsers /> },
+          { path: "manage-books", element: <ManageBooks /> },
+          { path: "book/:id/preview/", element: <DetailedBook /> },
         ],
       },
     ],

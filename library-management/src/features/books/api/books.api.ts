@@ -1,0 +1,99 @@
+import apiClient from "../../../api/apiClient";
+import { API_ENDPOINTS } from "../../../constants/endPoints";
+import type {
+  BookAvailabilityResponse,
+  BookDetailResponse,
+  BooksRequestBody,
+  BooksResponse,
+  UpdateBookRequestBody,
+} from "../types/books.type";
+
+export const fetchAllBooks = async () => {
+  const response = await apiClient.get(API_ENDPOINTS.BOOKS.GET_BOOKS);
+  return response.data;
+};
+
+export const createNewBook = async (
+  book: BooksRequestBody
+): Promise<BooksResponse> => {
+  const response = await apiClient.post<BooksResponse>(
+    API_ENDPOINTS.BOOKS.CREATE_BOOK,
+    book
+  );
+  return response.data;
+};
+
+export const fetchBookById = async (
+  id: number | string
+): Promise<BookDetailResponse> => {
+  const response = await apiClient.get<BookDetailResponse>(
+    API_ENDPOINTS.BOOKS.GET_BOOK_BY_ID(id)
+  );
+  return response.data;
+};
+
+export const patchBookById = async (
+  id: number | string,
+  data: UpdateBookRequestBody
+): Promise<{ message: string }> => {
+  const response = await apiClient.patch<{ message: string }>(
+    API_ENDPOINTS.BOOKS.UPDATE_BOOK(id),
+    data
+  );
+  return response.data;
+};
+
+export const deleteBookById = async (
+  id: number | string
+): Promise<{ message: string }> => {
+  const response = await apiClient.delete<{ message: string }>(
+    API_ENDPOINTS.BOOKS.DELETE_BOOK(id)
+  );
+  return response.data;
+};
+
+export const fetchAvailableBooks = async () => {
+  const response = await apiClient.get(
+    API_ENDPOINTS.BOOKS.GET_AVAILABILITY_SUMMARY
+  );
+  return response.data;
+};
+
+export const fetchBookAvailabilityById = async (
+  id: number | string
+): Promise<BookAvailabilityResponse> => {
+  const response = await apiClient.get<BookAvailabilityResponse>(
+    API_ENDPOINTS.BOOKS.GET_BOOK_AVAILABILITY(id)
+  );
+  return response.data;
+};
+
+export const fetchPdfByBookId = async (
+  id: number | string
+): Promise<{ message: string; pdf_url: string }> => {
+  const response = await apiClient.get<{ message: string; pdf_url: string }>(
+    API_ENDPOINTS.BOOKS.GET_BOOK_PDF_BY_ID(id)
+  );
+  return response.data;
+};
+
+export const fetchCoverByBookId = async (
+  id: number | string
+): Promise<{ message: string; cover_url: string }> => {
+  const response = await apiClient.get<{ message: string; cover_url: string }>(
+    API_ENDPOINTS.BOOKS.GET_BOOK_COVER_BY_ID(id)
+  );
+  return response.data;
+};
+
+export const fetchBookPreviewByIdByPage = async (
+  id: number | string,
+  page: number | string
+): Promise<{ page: number; pdfUrl: string }> => {
+  const endpoint = API_ENDPOINTS.BOOKS.GET_BOOK_PREVIEW_BY_ID_BY_PAGE(id, page);
+
+  return {
+    page: Number(page),
+    pdfUrl: endpoint,
+  };
+};

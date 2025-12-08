@@ -14,4 +14,24 @@ export const API_ENDPOINTS = {
     UPDATE_MEMBER: (id: number | string) => `/api/members/${id}`,
     DELETE_MEMBER: (id: number | string) => `/api/members/${id}`,
   },
+  BOOKS: {
+    GET_BOOKS: "/api/books",
+    CREATE_BOOK: "/api/books",
+    UPDATE_BOOK: (id: number | string) => `/api/books/${id}`,
+    DELETE_BOOK: (id: number | string) => `/api/books/${id}`,
+    GET_BOOK_BY_ID: (id: number | string) => `/api/books/${id}`,
+
+    // availability
+    GET_AVAILABILITY_SUMMARY: "/api/books/availability/summary",
+    GET_BOOK_AVAILABILITY: (id: number | string) =>
+      `/api/books/${id}/availability`,
+
+    // PDF / cover / preview
+    GET_BOOK_PDF_BY_ID: (id: number | string) => `/api/books/${id}/pdf`,
+    GET_BOOK_COVER_BY_ID: (id: number | string) => `/api/books/${id}/cover`,
+    GET_BOOK_PREVIEW_BY_ID_BY_PAGE: (
+      id: number | string,
+      page: number | string
+    ) => `/api/books/${id}/preview/${page}`,
+  },
 };
