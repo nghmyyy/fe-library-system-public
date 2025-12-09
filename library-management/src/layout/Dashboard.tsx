@@ -1,8 +1,27 @@
-import { Box, Typography, Paper, Stack, Container } from "@mui/material";
+import {
+  Box,
+  Typography,
+  Paper,
+  Stack,
+  Container,
+  Button,
+} from "@mui/material";
 import { ListBook } from "../features/books/components/ListBook";
 import { EUserRole } from "../constants/enum";
-
+import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
+import { useState } from "react";
+import { QRScanner } from "../features/books/components/QRScanner";
 export const Dashboard = () => {
+  const [openQRScan, setOpenQRScan] = useState(false);
+  const handleQRClick = () => {
+    setOpenQRScan(true);
+  };
+
+  const handleQRScanSuccess = (decodedText: string) => {
+    console.log("QR Code scanned:", decodedText);
+    // Xử lý kết quả QR code ở đây
+    // Ví dụ: navigate, search, etc.
+  };
   return (
     <Box>
       <Container maxWidth="lg">
@@ -72,6 +91,28 @@ export const Dashboard = () => {
         showFilters={true}
         itemsPerPage={12}
         containerMaxWidth={"lg"}
+      />
+
+      <Button
+        sx={{
+          position: "fixed",
+          bottom: 24,
+          right: 24,
+          zIndex: 9999,
+          width: 80,
+          height: 80,
+          borderRadius: "100%",
+        }}
+        variant="contained"
+        onClick={() => handleQRClick()}
+      >
+        <QrCodeScannerIcon fontSize="large" />
+      </Button>
+
+      <QRScanner
+        open={openQRScan}
+        onClose={() => setOpenQRScan(false)}
+        onScanSuccess={handleQRScanSuccess}
       />
     </Box>
   );
