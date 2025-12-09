@@ -21,7 +21,7 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useNavigate } from "react-router";
 import { logout } from "../features/auth/slice/authSlice";
 import { toast } from "react-toastify";
-
+import { BookCartDrawer } from "../features/books/components/BookCartDrawer";
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
   borderRadius: theme.shape.borderRadius,
@@ -52,7 +52,6 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   color: "inherit",
   "& .MuiInputBase-input": {
     padding: theme.spacing(1, 1, 1, 0),
-    // vertical padding + font size from searchIcon
     paddingLeft: `calc(1em + ${theme.spacing(4)})`,
     transition: theme.transitions.create("width"),
     width: "100%",
@@ -66,12 +65,15 @@ export const HeaderBar = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const currentUser = useAppSelector((state) => state.auth.user);
+  const cartItems = useAppSelector((state) => state.bookCart.items);
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] =
     React.useState<null | HTMLElement>(null);
 
   const [openLeftSidebar, setOpenLeftSidebar] = useState(false);
+  const [openCartDrawer, setOpenCartDrawer] = useState(false);
+
   const isMenuOpen = Boolean(anchorEl);
   const isMobileMenuOpen = Boolean(mobileMoreAnchorEl);
 
@@ -107,6 +109,10 @@ export const HeaderBar = () => {
     navigate(`/app/my-account/${currentUser?.id}`);
     setAnchorEl(null);
     handleMenuClose();
+  };
+
+  const handleCartOpen = () => {
+    setOpenCartDrawer(true);
   };
 
   const menuId = "primary-search-account-menu";
@@ -148,13 +154,13 @@ export const HeaderBar = () => {
       open={isMobileMenuOpen}
       onClose={handleMobileMenuClose}
     >
-      <MenuItem>
-        <IconButton size="large" aria-label="show 4 new mails" color="inherit">
-          <Badge badgeContent={4} color="error">
+      <MenuItem onClick={handleCartOpen}>
+        <IconButton size="large" aria-label="book cart" color="inherit">
+          <Badge badgeContent={cartItems.length} color="error">
             <LocalMallIcon />
           </Badge>
         </IconButton>
-        <p>Messages</p>
+        <p>Giỏ mượn sách</p>
       </MenuItem>
       <MenuItem>
         <IconButton
@@ -219,8 +225,15 @@ export const HeaderBar = () => {
           </Search>
           <Box sx={{ flexGrow: 1 }} />
           <Box sx={{ display: { xs: "none", md: "flex" } }}>
-            <IconButton size="large" color="inherit">
-              <LocalMallIcon />
+            <IconButton
+              size="large"
+              color="inherit"
+              onClick={handleCartOpen}
+              aria-label="book cart"
+            >
+              <Badge badgeContent={cartItems.length} color="error">
+                <LocalMallIcon />
+              </Badge>
             </IconButton>
             <IconButton size="large" color="inherit">
               <NotificationsIcon />
@@ -259,6 +272,10 @@ export const HeaderBar = () => {
           setOpenLeftSidebar={setOpenLeftSidebar}
         />
       )}
+      <BookCartDrawer
+        open={openCartDrawer}
+        onClose={() => setOpenCartDrawer(false)}
+      />
     </Box>
   );
 };

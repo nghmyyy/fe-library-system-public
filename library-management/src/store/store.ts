@@ -3,14 +3,35 @@ import authSlice from "../features/auth/slice/authSlice";
 import accountSlice from "../features/account/slice/accountSlice";
 import userSlice from "../features/user/slice/users.slice";
 import bookSlice from "../features/books/slice/booksSlice";
-export const store = configureStore({
-  reducer: {
-    auth: authSlice,
-    account: accountSlice,
-    user: userSlice,
-    books: bookSlice,
-  },
+import bookCartSlice from "../features/books/slice/booksCartSlice";
+
+import storage from "redux-persist/lib/storage";
+import { persistReducer, persistStore } from "redux-persist";
+import { combineReducers } from "redux";
+
+const rootReducer = combineReducers({
+  auth: authSlice,
+  account: accountSlice,
+  user: userSlice,
+  books: bookSlice,
+  bookCart: bookCartSlice,
 });
+
+const persistConfig = {
+  key: "root",
+  storage,
+  whitelist: ["auth", "bookCart"],
+};
+
+const persistedReducer = persistReducer(persistConfig, rootReducer);
+
+export const store = configureStore({
+  reducer: persistedReducer,
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware({ serializableCheck: false }),
+});
+
+export const persistor = persistStore(store);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

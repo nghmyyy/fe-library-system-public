@@ -17,12 +17,14 @@ import {
   Pagination,
 } from "@mui/material";
 import { Search as SearchIcon } from "@mui/icons-material";
-import { useAppSelector } from "../../../store/hooks";
+import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { BookItems } from "./BookItems";
 import type { Book } from "../types/books.type";
 import { EBookStatus, EDialogMode, EUserRole } from "../../../constants/enum";
 import { AddNewBookDialog } from "./AddNewBookDialog";
 import { useNavigate } from "react-router";
+import { toast } from "react-toastify";
+import { addToCart } from "../slice/booksCartSlice";
 
 type ListBookProps = {
   userRole: EUserRole;
@@ -39,8 +41,11 @@ export const ListBook = ({
 }: ListBookProps) => {
   const navigate = useNavigate();
 
+  const dispatch = useAppDispatch();
+
   const books = useAppSelector((state) => state.books.books);
   const loading = useAppSelector((state) => state.books.loading);
+  const cartItems = useAppSelector((s) => s.bookCart.items);
 
   const [showEditBookDialog, setShowEditBookDialog] = useState(false);
   const [selectedBookForEdit, setSelectedBookForEdit] = useState<Book | null>(
@@ -101,8 +106,17 @@ export const ListBook = ({
   };
 
   const handleBorrow = async (book: Book) => {
-    console.log("Borrow book:", book);
-    // TODO: Call API to borrow book
+    const isInCart = cartItems.some((item) => item.id === book.id);
+    if (isInCart) {
+      toast.info("This book is already in your borrowing basket.");
+      return;
+    }
+    if (!book.available_copies || book.available_copies < 0) {
+      toast.error("This book is currently out of stock!");
+      return;
+    }
+    dispatch(addToCart(book));
+    toast.success(`Added "${book.title}" to the lending basket!`);
   };
 
   const handleEditBook = (book: Book) => {

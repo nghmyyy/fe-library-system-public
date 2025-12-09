@@ -31,6 +31,9 @@ import {
   clearBookPreview,
   getBookPreviewByPage,
 } from "../slice/booksSlice";
+import type { Book } from "../types/books.type";
+import { toast } from "react-toastify";
+import { addToCart } from "../slice/booksCartSlice";
 
 export const DetailedBook = () => {
   const { id } = useParams<{ id: string }>();
@@ -44,7 +47,7 @@ export const DetailedBook = () => {
   const selectedBook = useAppSelector((state) => state.books.selectedBook);
   const bookPreview = useAppSelector((state) => state.books.bookPreview);
   const loading = useAppSelector((state) => state.books.loading);
-
+  const cartItems = useAppSelector((s) => s.bookCart.items);
   const [currentPage, setCurrentPage] = useState(1);
   const maxPreviewPages = 10;
 
@@ -86,6 +89,20 @@ export const DetailedBook = () => {
 
   const handlePageSelect = (page: number) => {
     setCurrentPage(page);
+  };
+
+  const handleOnClick = (book: Book) => {
+    const isInCart = cartItems.some((item) => item.id === book.id);
+    if (isInCart) {
+      toast.info("This book is already in your borrowing basket.");
+      return;
+    }
+    if (!book.available_copies || book.available_copies < 0) {
+      toast.error("This book is currently out of stock!");
+      return;
+    }
+    dispatch(addToCart(book));
+    toast.success(`Added "${book.title}" to the lending basket!`);
   };
 
   if (loading && !selectedBook) {
@@ -238,6 +255,7 @@ export const DetailedBook = () => {
                     variant="contained"
                     fullWidth
                     disabled={!selectedBook.available_copies}
+                    onClick={() => handleOnClick(selectedBook)}
                     sx={{
                       bgcolor: "#667eea",
                       fontWeight: 600,
