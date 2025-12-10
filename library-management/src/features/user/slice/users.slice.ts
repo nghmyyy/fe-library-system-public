@@ -13,27 +13,32 @@ import {
   type GetMembersResponse,
   type Member,
   type UpdateMemberRequest,
+  type GetUsersResponse,
+  type User,
 } from "../type/user.type";
 import {
+  changeUserRole,
   createMember,
   deleteMember,
   fetchAllMembers,
   fetchMemberById,
+  fetchUser,
   updateMember,
 } from "../api/users.api";
+import type { EUserRole } from "../../../constants/enum";
 
 type UserState = {
   users: Member[];
+  systemUsers: User[];
   selectedUser: Member | null;
   loading: boolean;
-  error: string | null;
 };
 
 const initialState: UserState = {
   users: [],
+  systemUsers: [],
   selectedUser: null,
   loading: false,
-  error: null,
 };
 
 export const getAllUsers = createAsyncThunk<GetMembersResponse>(
@@ -75,6 +80,30 @@ export const deleteUser = createAsyncThunk<
   const res = await deleteMember(userId);
   return res;
 });
+
+export const getUser = createAsyncThunk<GetUsersResponse>(
+  "users/getUser",
+  async () => {
+    const response = await fetchUser();
+    return response;
+  }
+);
+
+export const updateUserRole = createAsyncThunk<
+  {
+    message: string;
+    userId: number | string;
+    newRole: EUserRole;
+  },
+  { userId: number | string; role: EUserRole }
+>("users/updateUserRole", async ({ userId, role }) => {
+  const response = await changeUserRole(userId, role);
+  return {
+    ...response,
+    newRole: role as EUserRole,
+  };
+});
+
 const userSlice = createSlice({
   name: "users",
   initialState,
@@ -108,7 +137,9 @@ const userSlice = createSlice({
 
       .addCase(updateUser.fulfilled, (state, action) => {
         const { memberId, data } = action.meta.arg;
-        const index = state.users.findIndex((u) => String(u.user_id) === String(memberId));
+        const index = state.users.findIndex(
+          (u) => String(u.user_id) === String(memberId)
+        );
         if (index !== -1) {
           state.users[index] = { ...state.users[index], ...data };
         }
@@ -117,15 +148,41 @@ const userSlice = createSlice({
 
       .addCase(deleteUser.fulfilled, (state, action) => {
         const deletedId = action.meta.arg;
-        state.users = state.users.filter((u) => String(u.user_id) !== String(deletedId));
+        state.users = state.users.filter(
+          (u) => String(u.user_id) !== String(deletedId)
+        );
+        state.loading = false;
+      })
+      .addCase(getUser.fulfilled, (state, action) => {
+        state.systemUsers = action.payload.users ?? [];
+        state.loading = false;
+      })
+      .addCase(updateUserRole.fulfilled, (state, action) => {
+        const { userId, newRole } = action.payload;
+
+        const index = state.systemUsers.findIndex(
+          (u) => String(u.id) === String(userId)
+        );
+
+        if (index !== -1) {
+          state.systemUsers[index].role = newRole;
+        }
+
         state.loading = false;
       })
 
       .addMatcher(
-        isPending(getAllUsers, getUserById, createUser, updateUser, deleteUser),
+        isPending(
+          getAllUsers,
+          getUserById,
+          createUser,
+          updateUser,
+          deleteUser,
+          getUser,
+          updateUserRole
+        ),
         (state) => {
           state.loading = true;
-          state.error = null;
         }
       )
 
@@ -135,7 +192,9 @@ const userSlice = createSlice({
           getUserById,
           createUser,
           updateUser,
-          deleteUser
+          deleteUser,
+          getUser,
+          updateUserRole
         ),
         (state) => {
           state.loading = false;

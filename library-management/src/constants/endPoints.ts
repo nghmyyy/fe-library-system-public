@@ -34,4 +34,8 @@ export const API_ENDPOINTS = {
       page: number | string
     ) => `/api/books/${id}/preview/${page}`,
   },
+  USERS: {
+    GET: "/api/users",
+    CHANGE_ROLE: (id: number | string) => `api/users/${id}/role`,
+  },
 };

@@ -33,7 +33,7 @@ const menuItems: Record<
     { icon: "👥", label: "Manage Users", path: "/app/manage-users" },
   ],
   admin: [
-    { icon: "🔧", label: "Change Roles", path: "/roles" },
+    { icon: "🔧", label: "Change Roles", path: "/app/change-role" },
     { icon: "🗑️", label: "Delete Books", path: "/library/delete" },
   ],
 };

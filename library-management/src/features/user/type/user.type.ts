@@ -1,4 +1,4 @@
-import type { EUserStatus } from "../../../constants/enum";
+import type { EUserRole, EUserStatus } from "../../../constants/enum";
 
 export type Member = {
   id: number;
@@ -49,4 +49,17 @@ export type UpdateMemberResponse = {
 
 export type DeleteMemberResponse = {
   message: string;
+};
+
+export type User = {
+  id: number;
+  username: string;
+  email: string;
+  role: EUserRole;
+  created_at: string;
+};
+
+export type GetUsersResponse = {
+  message: string;
+  users?: User[];
 };

@@ -1,11 +1,13 @@
 import apiClient from "../../../api/apiClient";
 import { API_ENDPOINTS } from "../../../constants/endPoints";
+import type { EUserRole } from "../../../constants/enum";
 import type {
   CreateMemberRequest,
   CreateMemberResponse,
   DeleteMemberResponse,
   GetMemberByIdResponse,
   GetMembersResponse,
+  GetUsersResponse,
   UpdateMemberRequest,
   UpdateMemberResponse,
 } from "../type/user.type";
@@ -53,5 +55,27 @@ export const deleteMember = async (
   const res = await apiClient.delete<DeleteMemberResponse>(
     API_ENDPOINTS.MEMBERS.DELETE_MEMBER(memberId)
   );
+  return res.data;
+};
+
+export const fetchUser = async (): Promise<GetUsersResponse> => {
+  const res = await apiClient.get<GetUsersResponse>(API_ENDPOINTS.USERS.GET);
+  return res.data;
+};
+
+export const changeUserRole = async (
+  userId: string | number,
+  role: "member" | "librarian" | "admin"
+): Promise<{
+  message: string;
+  userId: string | number;
+  newRole: string;
+}> => {
+  const res = await apiClient.put<{
+    message: string;
+    userId: string | number;
+    newRole: EUserRole;
+  }>(API_ENDPOINTS.USERS.CHANGE_ROLE(userId), { role });
+
   return res.data;
 };
