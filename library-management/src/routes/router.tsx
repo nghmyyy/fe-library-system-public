@@ -8,7 +8,9 @@ import { Dashboard } from "../layout/Dashboard";
 import { ManageUsers } from "../features/user/pages/ManageUsers";
 import { ManageBooks } from "../features/books/pages/ManageBooks";
 import { DetailedBook } from "../features/books/pages/DetailedBook";
-import { ChangeRoles } from "../features/user/pages/ChangeRoles";
+import ChangeRoles from "../features/user/pages/ChangeRoles";
+import { DeleteBook } from "../features/books/pages/DeleteBooks";
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -34,6 +36,7 @@ export const router = createBrowserRouter([
           { path: "manage-books", element: <ManageBooks /> },
           { path: "book/:id/preview/", element: <DetailedBook /> },
           { path: "change-role", element: <ChangeRoles /> },
+          { path: "delete-books", element: <DeleteBook /> },
         ],
       },
     ],
