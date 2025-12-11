@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
@@ -9,7 +9,6 @@ import {
   Stack,
   Chip,
   CircularProgress,
-  IconButton,
   Divider,
   Card,
   CardContent,
@@ -21,19 +20,16 @@ import CategoryIcon from "@mui/icons-material/Category";
 import BusinessIcon from "@mui/icons-material/Business";
 import LanguageIcon from "@mui/icons-material/Language";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
-import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { getPdfUrl } from "../../../utils";
 import {
   getBookById,
   clearSelectedBook,
-  clearBookPreview,
-  getBookPreviewByPage,
 } from "../slice/booksSlice";
 import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
 import { addToCart } from "../slice/booksCartSlice";
+import { PDFReaderEmbedded } from "../components/PDFReaderEmbedded";
 
 export const DetailedBook = () => {
   const { id } = useParams<{ id: string }>();
@@ -45,50 +41,21 @@ export const DetailedBook = () => {
     (location.state as { lastPage?: string })?.lastPage || "/app";
 
   const selectedBook = useAppSelector((state) => state.books.selectedBook);
-  const bookPreview = useAppSelector((state) => state.books.bookPreview);
   const loading = useAppSelector((state) => state.books.loading);
   const cartItems = useAppSelector((s) => s.bookCart.items);
-  const [currentPage, setCurrentPage] = useState(1);
-  const maxPreviewPages = 10;
 
   useEffect(() => {
     if (id) {
       dispatch(getBookById(id));
-      dispatch(getBookPreviewByPage({ id, page: 1 }));
     }
 
     return () => {
       dispatch(clearSelectedBook());
-      dispatch(clearBookPreview());
     };
   }, [id, dispatch]);
 
-  useEffect(() => {
-    if (id && currentPage) {
-      if (currentPage !== 1) {
-        dispatch(getBookPreviewByPage({ id, page: currentPage }));
-      }
-    }
-  }, [currentPage, id, dispatch]);
-
   const handleBack = () => {
     navigate(lastPage);
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < maxPreviewPages) {
-      setCurrentPage((prev) => prev + 1);
-    }
-  };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage((prev) => prev - 1);
-    }
-  };
-
-  const handlePageSelect = (page: number) => {
-    setCurrentPage(page);
   };
 
   const handleOnClick = (book: Book) => {
@@ -405,146 +372,38 @@ export const DetailedBook = () => {
               )}
 
               {/* PDF Preview Section */}
-              <Card sx={{ borderRadius: 3 }}>
-                <CardContent sx={{ p: 3 }}>
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="center"
-                    mb={2}
-                  >
+              {selectedBook.is_available_online && selectedBook.pdf_url && (
+                <Card sx={{ borderRadius: 3 }}>
+                  <CardContent sx={{ p: 3 }}>
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 700, color: "#1e293b" }}
+                      sx={{ fontWeight: 700, color: "#1e293b", mb: 3 }}
                     >
-                      Book Preview
+                      Book Preview (First 10 Pages)
                     </Typography>
-                    <Chip
-                      label={`Page ${currentPage} of ${maxPreviewPages}`}
-                      sx={{
-                        bgcolor: "rgba(102, 126, 234, 0.1)",
-                        color: "#667eea",
-                        fontWeight: 600,
-                      }}
+
+                    <PDFReaderEmbedded
+                      fileUrl={getPdfUrl(selectedBook.pdf_url)}
+                      maxPages={10}
                     />
-                  </Stack>
 
-                  {/* PDF Viewer using iframe */}
-                  <Box
-                    sx={{
-                      width: "100%",
-                      height: "700px",
-                      bgcolor: "#f8fafc",
-                      borderRadius: 2,
-                      overflow: "hidden",
-                      mb: 3,
-                      position: "relative",
-                    }}
-                  >
-                    {loading && !bookPreview ? (
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: "100%",
-                        }}
-                      >
-                        <CircularProgress sx={{ color: "#667eea" }} />
-                      </Box>
-                    ) : bookPreview?.pdfUrl ? (
-                      <iframe
-                        src={getPdfUrl(bookPreview.pdfUrl)}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          border: "none",
-                        }}
-                        title={`Page ${currentPage}`}
-                      />
-                    ) : (
-                      <Box
-                        sx={{
-                          display: "flex",
-                          justifyContent: "center",
-                          alignItems: "center",
-                          height: "100%",
-                        }}
-                      >
-                        <Typography variant="body1" color="text.secondary">
-                          Preview not available
-                        </Typography>
-                      </Box>
-                    )}
-                  </Box>
-
-                  {/* Page Navigation */}
-                  <Stack
-                    direction="row"
-                    justifyContent="space-between"
-                    alignItems="center"
-                  >
-                    <IconButton
-                      onClick={handlePrevPage}
-                      disabled={currentPage === 1}
-                      sx={{
-                        bgcolor: "rgba(102, 126, 234, 0.1)",
-                        "&:hover": { bgcolor: "rgba(102, 126, 234, 0.2)" },
-                        "&:disabled": { bgcolor: "#e2e8f0" },
-                      }}
-                    >
-                      <NavigateBeforeIcon />
-                    </IconButton>
-
-                    <Stack direction="row" spacing={1} flexWrap="wrap">
-                      {Array.from(
-                        { length: maxPreviewPages },
-                        (_, i) => i + 1
-                      ).map((page) => (
-                        <IconButton
-                          key={page}
-                          onClick={() => handlePageSelect(page)}
-                          sx={{
-                            bgcolor:
-                              currentPage === page
-                                ? "#667eea"
-                                : "rgba(102, 126, 234, 0.1)",
-                            color: currentPage === page ? "white" : "#667eea",
-                            fontWeight: 600,
-                            "&:hover": {
-                              bgcolor:
-                                currentPage === page
-                                  ? "#764ba2"
-                                  : "rgba(102, 126, 234, 0.2)",
-                            },
-                          }}
+                    <Alert severity="info" sx={{ mt: 3 }}>
+                      <Typography variant="body2">
+                        <strong>Preview Mode:</strong> You can view the first 10
+                        pages. Borrow to read more or{" "}
+                        <a
+                          href={getPdfUrl(selectedBook.pdf_url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: "#667eea", fontWeight: 600 }}
                         >
-                          {page}
-                        </IconButton>
-                      ))}
-                    </Stack>
-
-                    <IconButton
-                      onClick={handleNextPage}
-                      disabled={currentPage === maxPreviewPages}
-                      sx={{
-                        bgcolor: "rgba(102, 126, 234, 0.1)",
-                        "&:hover": { bgcolor: "rgba(102, 126, 234, 0.2)" },
-                        "&:disabled": { bgcolor: "#e2e8f0" },
-                      }}
-                    >
-                      <NavigateNextIcon />
-                    </IconButton>
-                  </Stack>
-
-                  <Alert severity="info" sx={{ mt: 3 }}>
-                    <Typography variant="body2">
-                      <strong>Preview Mode:</strong> You can view the first 10
-                      pages. Borrow to read more.
-                    </Typography>
-                  </Alert>
-                </CardContent>
-              </Card>
+                          view full PDF
+                        </a>.
+                      </Typography>
+                    </Alert>
+                  </CardContent>
+                </Card>
+              )}
             </Box>
           </Box>
         </Container>
