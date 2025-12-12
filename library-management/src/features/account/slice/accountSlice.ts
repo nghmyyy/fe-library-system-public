@@ -20,8 +20,6 @@ export const getAccountById = createAsyncThunk<
   number | string
 >("account/getById", async (id) => {
   const res = await fetchAccountById(id);
-  console.log("redux call");
-  console.log(res);
   return res;
 });
 

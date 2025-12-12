@@ -56,16 +56,16 @@ export const getBookById = createAsyncThunk(
   }
 );
 
-// Create new book
+// Create new book - Updated to support FormData
 export const addNewBook = createAsyncThunk(
   "books/create",
-  async (book: BooksRequestBody) => {
+  async (book: BooksRequestBody | FormData) => {
     const data = await createNewBook(book);
     return data;
   }
 );
 
-// Update book by ID
+// Update book by ID - Updated to support FormData
 export const updateBookById = createAsyncThunk(
   "books/update",
   async ({
@@ -73,7 +73,7 @@ export const updateBookById = createAsyncThunk(
     data,
   }: {
     id: string | number;
-    data: UpdateBookRequestBody;
+    data: UpdateBookRequestBody | FormData;
   }) => {
     await patchBookById(id, data);
     const updatedBook = await fetchBookById(id);

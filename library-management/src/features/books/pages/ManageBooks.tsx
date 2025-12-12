@@ -16,7 +16,7 @@ import CancelIcon from "@mui/icons-material/Cancel";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
 import { useState, useMemo } from "react";
 import { AddNewBookDialog } from "../components/AddNewBookDialog";
-import { EDialogMode, EUserRole } from "../../../constants/enum";
+import { EUserRole } from "../../../constants/enum";
 import { ListBook } from "../components/ListBook";
 import { useAppSelector } from "../../../store/hooks";
 import type { Book } from "../types/books.type";
@@ -449,7 +449,6 @@ export const ManageBooks = () => {
             onClose={() => {
               setShowAddBookDialog(false);
             }}
-            mode={EDialogMode.ADD}
           />
         )}
       </Container>

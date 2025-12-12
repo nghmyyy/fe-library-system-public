@@ -34,11 +34,20 @@ export const fetchBookById = async (
 
 export const patchBookById = async (
   id: number | string,
-  data: UpdateBookRequestBody
+  data: UpdateBookRequestBody | FormData
 ): Promise<{ message: string }> => {
+  const isFormData = data instanceof FormData;
+
   const response = await apiClient.patch<{ message: string }>(
     API_ENDPOINTS.BOOKS.UPDATE_BOOK(id),
-    data
+    data,
+    isFormData
+      ? {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      : undefined
   );
   return response.data;
 };

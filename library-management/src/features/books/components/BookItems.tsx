@@ -11,6 +11,7 @@ import {
 import type { Book } from "../types/books.type";
 import { EBookStatus, EUserRole } from "../../../constants/enum";
 import { getPdfUrl } from "../../../utils";
+import { useAppSelector } from "../../../store/hooks";
 
 type BookItemsProps = {
   role: EUserRole;
@@ -29,7 +30,7 @@ export const BookItems = ({
 }: BookItemsProps) => {
   const isAvailable = (book.available_copies || 0) > 0;
   const isMember = role === EUserRole.MEMBER;
-
+  const myId = useAppSelector((s) => s.account.account?.role);
   const getStatusColor = (status: string) => {
     switch (status) {
       case EBookStatus.AVAILABLE:
@@ -196,7 +197,11 @@ export const BookItems = ({
               <Button
                 variant="contained"
                 fullWidth
-                disabled={!isAvailable}
+                disabled={
+                  !isAvailable ||
+                  myId === EUserRole.ADMIN ||
+                  myId === EUserRole.LIBRARIAN
+                }
                 onClick={(e) => {
                   e.stopPropagation();
                   onBorrow?.(book);

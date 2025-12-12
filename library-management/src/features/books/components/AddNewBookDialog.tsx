@@ -3,109 +3,124 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField,
   Button,
-  FormControlLabel,
-  Checkbox,
+  TextField,
+  Box,
+  Typography,
+  IconButton,
+  CircularProgress,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
   Stack,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import ImageIcon from "@mui/icons-material/Image";
+import { useState } from "react";
 import { useAppDispatch } from "../../../store/hooks";
-import { addNewBook, updateBookById } from "../slice/booksSlice";
-
-import { useForm, Controller, type SubmitHandler } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import type { Book } from "../types/books.type";
-import { useEffect } from "react";
-import { EDialogMode } from "../../../constants/enum";
+import { addNewBook, getAllBooks } from "../slice/booksSlice";
 import { toast } from "react-toastify";
 
-// Define schema first
-const schema = yup.object({
-  title: yup.string().required("Title is required"),
-  author: yup.string().required("Author is required"),
-  isbn: yup.string().optional(),
-  subject: yup.string().optional(),
-  publisher: yup.string().optional(),
-  genre: yup.string().required("Genre is required"),
-  description: yup.string().optional(),
-  format: yup.string().required("Format is required"),
-  catalog_status: yup.string().required("Catalog status is required"),
-  status: yup.string().required("Status is required"),
-  is_available_online: yup.boolean().required(),
-  cover_url: yup.string().default(""),
-  pdf_url: yup.string().default(""),
-
-  copies: yup
-    .number()
-    .min(1, "Must be at least 1")
-    .required("Copies is required"),
-});
-
-// Infer type from schema
-type FormValues = yup.InferType<typeof schema>;
-
-type AddNewBookDialogProps = {
+interface AddNewBookDialogProps {
   open: boolean;
   onClose: () => void;
-  mode: EDialogMode;
-  bookData?: Book;
-};
+}
 
-export const AddNewBookDialog = ({
-  open,
-  onClose,
-  mode,
-  bookData,
-}: AddNewBookDialogProps) => {
+export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
   const dispatch = useAppDispatch();
+  const [loading, setLoading] = useState(false);
 
-  const {
-    handleSubmit,
-    control,
-    reset,
-    formState: { errors },
-  } = useForm<FormValues>({
-    resolver: yupResolver(schema),
-    defaultValues: {
-      title: "",
-      author: "",
-      isbn: "",
-      subject: "",
-      publisher: "",
-      genre: "",
-      description: "",
-      format: "",
-      catalog_status: "Available",
-      status: "Available",
-      is_available_online: false,
-      pdf_url: "",
-      cover_url: "",
-      copies: 1,
-    },
+  // Form state
+  const [formData, setFormData] = useState({
+    title: "",
+    author: "",
+    isbn: "",
+    subject: "",
+    publisher: "",
+    genre: "",
+    description: "",
+    format: "PDF",
+    status: "Available",
+    copies: "1",
+    pdfUrl: "",
+    coverUrl: "",
   });
 
-  // Reset form when bookData changes (for edit mode)
-  useEffect(() => {
-    if (bookData && mode === EDialogMode.EDIT) {
-      reset({
-        title: bookData.title || "",
-        author: bookData.author || "",
-        isbn: bookData.isbn || "",
-        subject: bookData.subject || "",
-        publisher: bookData.publisher || "",
-        genre: bookData.genre || "",
-        description: bookData.description || "",
-        format: bookData.format || "",
-        catalog_status: bookData.status || "Available",
-        status: bookData.status || "Available",
-        is_available_online: bookData.is_available_online || false,
-        pdf_url: bookData.pdf_url || "",
-        cover_url: bookData.cover_url || "",
-        copies: bookData.total_copies || 1,
-      });
-    } else if (mode === EDialogMode.ADD) {
-      reset({
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const validateUrl = (url: string): boolean => {
+    if (!url) return true; // Empty is valid (optional)
+    try {
+      new URL(url);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleSubmit = async () => {
+    // Validate required fields
+    if (!formData.title.trim() || !formData.author.trim()) {
+      return;
+    }
+
+    // Validate URLs
+    if (formData.pdfUrl && !validateUrl(formData.pdfUrl)) {
+      return;
+    }
+    if (formData.coverUrl && !validateUrl(formData.coverUrl)) {
+      return;
+    }
+
+    // Validate copies
+    const copiesNum = parseInt(formData.copies);
+    if (isNaN(copiesNum) || copiesNum < 0 || copiesNum > 100) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Prepare book data
+      const bookData = {
+        title: formData.title.trim(),
+        author: formData.author.trim(),
+        format: formData.format,
+        status: formData.status,
+        copies: copiesNum,
+        ...(formData.isbn.trim() && { isbn: formData.isbn.trim() }),
+        ...(formData.subject.trim() && { subject: formData.subject.trim() }),
+        ...(formData.publisher.trim() && {
+          publisher: formData.publisher.trim(),
+        }),
+        ...(formData.genre.trim() && { genre: formData.genre.trim() }),
+        ...(formData.description.trim() && {
+          description: formData.description.trim(),
+        }),
+        ...(formData.pdfUrl.trim() && { pdfUrl: formData.pdfUrl.trim() }),
+        ...(formData.coverUrl.trim() && { coverUrl: formData.coverUrl.trim() }),
+      };
+
+      // Send to API
+      await dispatch(addNewBook(bookData)).unwrap();
+      await dispatch(getAllBooks());
+      console.log(bookData);
+      toast.success("Add Book successful");
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    if (!loading) {
+      // Reset form
+      setFormData({
         title: "",
         author: "",
         isbn: "",
@@ -113,274 +128,276 @@ export const AddNewBookDialog = ({
         publisher: "",
         genre: "",
         description: "",
-        format: "",
-        catalog_status: "Available",
+        format: "PDF",
         status: "Available",
-        is_available_online: false,
-        pdf_url: "",
-        cover_url: "",
-        copies: 1,
+        copies: "1",
+        pdfUrl: "",
+        coverUrl: "",
       });
-    }
-  }, [bookData, mode, reset]);
-
-  const onSubmit: SubmitHandler<FormValues> = async (data) => {
-    const payload = {
-      ...data,
-      total_copies: data.copies,
-      available_copies: data.copies,
-      pdf_url: data.pdf_url || undefined,
-      cover_url: data.cover_url || undefined,
-    };
-
-    try {
-      if (mode === EDialogMode.ADD) {
-        await dispatch(addNewBook(payload)).unwrap();
-        toast.success("Add new book successful");
-      } else if (mode === EDialogMode.EDIT && bookData?.id) {
-        await dispatch(
-          updateBookById({ id: bookData.id, data: payload })
-        ).unwrap();
-        toast.success("Edit successful!");
-      }
-
-      reset();
       onClose();
-    } catch (error) {
-      console.log(error);
     }
-  };
-
-  const handleCancel = () => {
-    reset();
-    onClose();
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>{mode === "add" ? "Add New Book" : "Edit Book"}</DialogTitle>
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth="md"
+      fullWidth
+      PaperProps={{
+        sx: {
+          borderRadius: 3,
+          maxHeight: "90vh",
+        },
+      }}
+    >
+      <DialogTitle
+        sx={{
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          color: "white",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          py: 2,
+        }}
+      >
+        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+          Add New Book
+        </Typography>
+        <IconButton
+          onClick={handleClose}
+          disabled={loading}
+          sx={{
+            color: "white",
+            "&:hover": { bgcolor: "rgba(255, 255, 255, 0.1)" },
+          }}
+        >
+          <CloseIcon />
+        </IconButton>
+      </DialogTitle>
 
-      <DialogContent dividers>
-        <Stack spacing={2} mt={1}>
-          {/* Title */}
-          <Controller
-            name="title"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Title"
-                fullWidth
-                error={!!errors.title}
-                helperText={errors.title?.message}
-              />
-            )}
-          />
+      <DialogContent sx={{ mt: 3 }}>
+        <Stack spacing={3}>
+          {/* Title & Copies Row */}
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <TextField
+              fullWidth
+              label="Title"
+              required
+              value={formData.title}
+              onChange={(e) => handleInputChange("title", e.target.value)}
+              disabled={loading}
+              sx={{ flex: 2 }}
+            />
+            <TextField
+              label="Physical Copies"
+              type="number"
+              required
+              value={formData.copies}
+              onChange={(e) => handleInputChange("copies", e.target.value)}
+              disabled={loading}
+              inputProps={{ min: 0, max: 100 }}
+              sx={{ width: "150px" }}
+            />
+          </Box>
 
-          <Stack direction="row" spacing={2}>
-            <Controller
-              name="author"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Author"
-                  fullWidth
-                  error={!!errors.author}
-                  helperText={errors.author?.message}
-                />
-              )}
+          {/* Author & ISBN Row */}
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <TextField
+              fullWidth
+              label="Author"
+              required
+              value={formData.author}
+              onChange={(e) => handleInputChange("author", e.target.value)}
+              disabled={loading}
             />
-            <Controller
-              name="isbn"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="ISBN"
-                  fullWidth
-                  error={!!errors.isbn}
-                  helperText={errors.isbn?.message}
-                />
-              )}
+            <TextField
+              fullWidth
+              label="ISBN"
+              value={formData.isbn}
+              onChange={(e) => handleInputChange("isbn", e.target.value)}
+              disabled={loading}
             />
-          </Stack>
+          </Box>
 
-          <Stack direction="row" spacing={2}>
-            <Controller
-              name="subject"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Subject"
-                  fullWidth
-                  error={!!errors.subject}
-                  helperText={errors.subject?.message}
-                />
-              )}
+          {/* Publisher & Genre Row */}
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <TextField
+              fullWidth
+              label="Publisher"
+              value={formData.publisher}
+              onChange={(e) => handleInputChange("publisher", e.target.value)}
+              disabled={loading}
             />
-            <Controller
-              name="publisher"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Publisher"
-                  fullWidth
-                  error={!!errors.publisher}
-                  helperText={errors.publisher?.message}
-                />
-              )}
+            <TextField
+              fullWidth
+              label="Genre"
+              value={formData.genre}
+              onChange={(e) => handleInputChange("genre", e.target.value)}
+              disabled={loading}
+              placeholder="e.g., Fiction, Science, History"
             />
-          </Stack>
+          </Box>
 
-          <Stack direction="row" spacing={2}>
-            <Controller
-              name="genre"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Genre"
-                  fullWidth
-                  error={!!errors.genre}
-                  helperText={errors.genre?.message}
-                />
-              )}
+          {/* Subject & Format Row */}
+          <Box sx={{ display: "flex", gap: 2 }}>
+            <TextField
+              fullWidth
+              label="Subject"
+              value={formData.subject}
+              onChange={(e) => handleInputChange("subject", e.target.value)}
+              disabled={loading}
             />
-
-            <Controller
-              name="format"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Format"
-                  fullWidth
-                  error={!!errors.format}
-                  helperText={errors.format?.message}
-                />
-              )}
-            />
-          </Stack>
+            <FormControl fullWidth>
+              <InputLabel>Format</InputLabel>
+              <Select
+                value={formData.format}
+                label="Format"
+                onChange={(e) => handleInputChange("format", e.target.value)}
+                disabled={loading}
+              >
+                <MenuItem value="PDF">PDF</MenuItem>
+                <MenuItem value="Hardcover">Hardcover</MenuItem>
+                <MenuItem value="Paperback">Paperback</MenuItem>
+                <MenuItem value="E-book">E-book</MenuItem>
+              </Select>
+            </FormControl>
+          </Box>
 
           {/* Description */}
-          <Controller
-            name="description"
-            control={control}
-            render={({ field }) => (
-              <TextField
-                {...field}
-                label="Description"
-                fullWidth
-                multiline
-                rows={3}
-                error={!!errors.description}
-                helperText={errors.description?.message}
-              />
-            )}
+          <TextField
+            fullWidth
+            label="Description"
+            multiline
+            rows={3}
+            value={formData.description}
+            onChange={(e) => handleInputChange("description", e.target.value)}
+            disabled={loading}
           />
 
-          <Stack direction="row" spacing={2}>
-            <Controller
-              name="pdf_url"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="PDF URL"
-                  fullWidth
-                  error={!!errors.pdf_url}
-                  helperText={errors.pdf_url?.message}
-                />
-              )}
-            />
-            <Controller
-              name="cover_url"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Cover URL"
-                  fullWidth
-                  error={!!errors.cover_url}
-                  helperText={errors.cover_url?.message}
-                />
-              )}
-            />
-          </Stack>
+          {/* PDF URL */}
+          <Box
+            sx={{
+              border: "2px solid #e0e0e0",
+              borderRadius: 2,
+              p: 2.5,
+              bgcolor: "#f8f9fa",
+            }}
+          >
+            <Stack spacing={1.5}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <PictureAsPdfIcon sx={{ color: "#667eea", fontSize: 28 }} />
+                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                  PDF Book URL
+                </Typography>
+              </Box>
+              <TextField
+                fullWidth
+                placeholder="https://example.com/book.pdf"
+                value={formData.pdfUrl}
+                onChange={(e) => handleInputChange("pdfUrl", e.target.value)}
+                disabled={loading}
+                helperText="Enter the URL of the PDF file (optional)"
+                size="small"
+              />
+            </Stack>
+          </Box>
 
-          <Stack direction="row" spacing={2}>
-            <Controller
-              name="catalog_status"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Catalog Status"
-                  fullWidth
-                  error={!!errors.catalog_status}
-                  helperText={errors.catalog_status?.message}
-                />
+          {/* Cover Image URL */}
+          <Box
+            sx={{
+              border: "2px solid #e0e0e0",
+              borderRadius: 2,
+              p: 2.5,
+              bgcolor: "#f8f9fa",
+            }}
+          >
+            <Stack spacing={1.5}>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <ImageIcon sx={{ color: "#764ba2", fontSize: 28 }} />
+                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                  Cover Image URL
+                </Typography>
+              </Box>
+              <TextField
+                fullWidth
+                placeholder="https://example.com/cover.jpg"
+                value={formData.coverUrl}
+                onChange={(e) => handleInputChange("coverUrl", e.target.value)}
+                disabled={loading}
+                helperText="Enter the URL of the cover image (optional)"
+                size="small"
+              />
+              {formData.coverUrl && validateUrl(formData.coverUrl) && (
+                <Box
+                  sx={{
+                    mt: 2,
+                    textAlign: "center",
+                    p: 2,
+                    bgcolor: "white",
+                    borderRadius: 1,
+                  }}
+                >
+                  <Typography
+                    variant="caption"
+                    color="text.secondary"
+                    sx={{ mb: 1, display: "block" }}
+                  >
+                    Preview:
+                  </Typography>
+                  <Box
+                    component="img"
+                    src={formData.coverUrl}
+                    alt="Cover preview"
+                    sx={{
+                      maxWidth: 200,
+                      maxHeight: 250,
+                      objectFit: "contain",
+                      borderRadius: 1,
+                      boxShadow: 2,
+                    }}
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = "none";
+                    }}
+                  />
+                </Box>
               )}
-            />
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Status"
-                  fullWidth
-                  error={!!errors.status}
-                  helperText={errors.status?.message}
-                />
-              )}
-            />
-          </Stack>
-
-          <Stack direction="row" spacing={2} alignItems="center">
-            <Controller
-              name="copies"
-              control={control}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  type="number"
-                  label="Copies"
-                  fullWidth
-                  error={!!errors.copies}
-                  helperText={errors.copies?.message}
-                />
-              )}
-            />
-
-            <Controller
-              name="is_available_online"
-              control={control}
-              render={({ field }) => (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      checked={field.value}
-                      onChange={(e) => field.onChange(e.target.checked)}
-                    />
-                  }
-                  label="Available Online?"
-                />
-              )}
-            />
-          </Stack>
+            </Stack>
+          </Box>
         </Stack>
       </DialogContent>
 
-      <DialogActions>
-        <Button color="error" onClick={handleCancel}>
+      <DialogActions sx={{ px: 3, py: 2, bgcolor: "#f5f5f5" }}>
+        <Button
+          onClick={handleClose}
+          disabled={loading}
+          sx={{ textTransform: "none" }}
+        >
           Cancel
         </Button>
-        <Button variant="contained" onClick={handleSubmit(onSubmit)}>
-          {mode === EDialogMode.ADD ? "Create" : "Update"}
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={
+            loading || !formData.title.trim() || !formData.author.trim()
+          }
+          sx={{
+            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            textTransform: "none",
+            px: 4,
+            "&:hover": {
+              background: "linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%)",
+            },
+          }}
+        >
+          {loading ? (
+            <>
+              <CircularProgress size={20} sx={{ mr: 1, color: "white" }} />
+              Creating...
+            </>
+          ) : (
+            "Create Book"
+          )}
         </Button>
       </DialogActions>
     </Dialog>

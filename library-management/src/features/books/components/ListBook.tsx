@@ -21,7 +21,7 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { BookItems } from "./BookItems";
 import type { Book } from "../types/books.type";
 import { EBookStatus, EDialogMode, EUserRole } from "../../../constants/enum";
-import { AddNewBookDialog } from "./AddNewBookDialog";
+import { EditBookDialog } from "./EditBookDialog";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { addToCart } from "../slice/booksCartSlice";
@@ -43,9 +43,9 @@ export const ListBook = ({
 
   const dispatch = useAppDispatch();
 
-  const books = useAppSelector((state) => state.books.books);
-  const loading = useAppSelector((state) => state.books.loading);
-  const cartItems = useAppSelector((s) => s.bookCart.items);
+  const books = useAppSelector((state) => state.books?.books || []);
+  const loading = useAppSelector((state) => state.books?.loading || false);
+  const cartItems = useAppSelector((s) => s.bookCart?.items || []);
 
   const [showEditBookDialog, setShowEditBookDialog] = useState(false);
   const [selectedBookForEdit, setSelectedBookForEdit] = useState<Book | null>(
@@ -453,7 +453,7 @@ export const ListBook = ({
 
       {/* Edit Book Dialog - Only for Admin/Librarian */}
       {showEditBookDialog && selectedBookForEdit && (
-        <AddNewBookDialog
+        <EditBookDialog
           open={showEditBookDialog}
           onClose={() => {
             setShowEditBookDialog(false);
