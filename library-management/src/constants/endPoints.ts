@@ -38,4 +38,17 @@ export const API_ENDPOINTS = {
     GET: "/api/users",
     CHANGE_ROLE: (id: number | string) => `api/users/${id}/role`,
   },
+  LENDING: {
+    GET_ALL_LENDINGS: "/api/lendings",
+    GET_ALL_LENDING_REQUESTS: "/api/lendings/requests",
+    GET_LENDING_REQUESTS_BY_MEMBER_ID: (member_id: number | string) =>
+      `/api/lendings/requests/member/${member_id}`,
+    CREATE_LENDING_REQUEST: "/api/lendings/request",
+    GET_LENDING_BY_ID: (id: number | string) => `/api/lendings/${id}`,
+    GET_LENDING_REQUEST_BY_ID: (id: number | string) =>
+      `/api/lendings/request/${id}`,
+    CONFIRM_LENDING_REQUEST: (id: number | string) =>
+      `/api/lendings/confirm/${id}`,
+    CHECKIN_BOOK: "/api/lendings/checkin",
+  },
 };

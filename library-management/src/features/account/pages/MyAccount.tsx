@@ -38,7 +38,6 @@ const statusOptions = [
 
 const MyAccount = () => {
   const dispatch = useAppDispatch();
-  const currentUser = useAppSelector((state) => state.auth.user);
   const currentAccount = useAppSelector(
     (state) => state.account.account,
     shallowEqual
@@ -51,12 +50,6 @@ const MyAccount = () => {
     formState: { errors, isDirty, isSubmitting },
     reset,
   } = useForm<AccountUpdateRequest>();
-
-  useEffect(() => {
-    if (currentUser?.id) {
-      dispatch(getAccountById(currentUser.id));
-    }
-  }, [dispatch, currentUser?.id]);
 
   useEffect(() => {
     if (currentAccount) {

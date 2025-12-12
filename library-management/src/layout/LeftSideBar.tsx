@@ -25,12 +25,13 @@ const menuItems: Record<
 > = {
   member: [
     { icon: "📚", label: "Library", path: "/library" },
-    { icon: "📖", label: "My Booklist", path: "/my-books" },
+    { icon: "📖", label: "My Lending List", path: "/app/my-lending-list" },
     { icon: "⚙️", label: "Settings", path: "/settings" },
   ],
   librarian: [
     { icon: "✏️", label: "Manage Books", path: "/app/manage-books" },
     { icon: "👥", label: "Manage Users", path: "/app/manage-users" },
+    { icon: "📊", label: "Manage Lendings", path: "/app/manage-lendings" },
   ],
   admin: [
     { icon: "🔧", label: "Change Roles", path: "/app/change-role" },
@@ -62,36 +63,39 @@ export const LeftSideBar = ({
     >
       <Box sx={{ width: 280, p: 2 }}>
         {/* User Section */}
-        <Typography
-          variant="subtitle2"
-          sx={{
-            px: 2,
-            py: 1,
-            fontWeight: 600,
-            color: "text.secondary",
-            textTransform: "uppercase",
-            fontSize: "0.75rem",
-          }}
-        >
-          User
-        </Typography>
-        <List sx={{ py: 0 }}>
-          {menuItems.member.map((item) => (
-            <ListItem key={item.path} disablePadding>
-              <ListItemButton
-                selected={selectedItem === item.path}
-                onClick={() => handleItemClick(item.path)}
-                sx={{ borderRadius: 1, mb: 0.5 }}
-              >
-                <ListItemIcon sx={{ minWidth: 40 }}>
-                  <span style={{ fontSize: "1.25rem" }}>{item.icon}</span>
-                </ListItemIcon>
-                <ListItemText primary={item.label} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
-
+        {role === EUserRole.MEMBER && (
+          <>
+            <Typography
+              variant="subtitle2"
+              sx={{
+                px: 2,
+                py: 1,
+                fontWeight: 600,
+                color: "text.secondary",
+                textTransform: "uppercase",
+                fontSize: "0.75rem",
+              }}
+            >
+              Member
+            </Typography>
+            <List sx={{ py: 0 }}>
+              {menuItems.member.map((item) => (
+                <ListItem key={item.path} disablePadding>
+                  <ListItemButton
+                    selected={selectedItem === item.path}
+                    onClick={() => handleItemClick(item.path)}
+                    sx={{ borderRadius: 1, mb: 0.5 }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 40 }}>
+                      <span style={{ fontSize: "1.25rem" }}>{item.icon}</span>
+                    </ListItemIcon>
+                    <ListItemText primary={item.label} />
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          </>
+        )}
         {/* Librarian Section */}
         {(role === EUserRole.LIBRARIAN || role === EUserRole.ADMIN) && (
           <>

@@ -20,7 +20,6 @@ import PersonIcon from "@mui/icons-material/Person";
 import CategoryIcon from "@mui/icons-material/Category";
 import BusinessIcon from "@mui/icons-material/Business";
 import LanguageIcon from "@mui/icons-material/Language";
-import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
@@ -92,7 +91,7 @@ export const DetailedBook = () => {
   };
 
   const handleOnClick = (book: Book) => {
-    const isInCart = cartItems.some((item) => item.id === book.id);
+    const isInCart = cartItems.some((item: Book) => item.id === book.id);
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
       return;
@@ -271,7 +270,7 @@ export const DetailedBook = () => {
                     Borrow Book
                   </Button>
 
-                  {selectedBook.is_available_online && selectedBook.pdf_url && (
+                  {/* {selectedBook.is_available_online && selectedBook.pdf_url && (
                     <Button
                       variant="outlined"
                       fullWidth
@@ -291,7 +290,7 @@ export const DetailedBook = () => {
                     >
                       View Full PDF
                     </Button>
-                  )}
+                  )} */}
                 </Stack>
 
                 <Divider sx={{ my: 3 }} />

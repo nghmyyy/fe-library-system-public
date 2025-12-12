@@ -11,16 +11,49 @@ import { EUserRole } from "../constants/enum";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import { useState } from "react";
 import { QRScanner } from "../features/books/components/QRScanner";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import {
+  clearCreatedRequest,
+  fetchLendingRequestById,
+  confirmLendingRequest,
+  clearCurrentRequest,
+} from "../features/lendings/slice/lendingSlice";
+import { LendingRequestDialog } from "../features/lendings/components/LendingRequestDialog";
 export const Dashboard = () => {
+  const dispatch = useAppDispatch();
+  const currentRequest = useAppSelector((s) => s.lendings.currentRequest);
   const [openQRScan, setOpenQRScan] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
   const handleQRClick = () => {
     setOpenQRScan(true);
   };
 
-  const handleQRScanSuccess = (decodedText: string) => {
+  const handleQRScanSuccess = async (decodedText: string) => {
     console.log("QR Code scanned:", decodedText);
-    // Xử lý kết quả QR code ở đây
-    // Ví dụ: navigate, search, etc.
+    setOpenDialog(false);
+
+    try {
+      const requestId = decodedText.trim();
+      await dispatch(fetchLendingRequestById(requestId)).unwrap();
+      setOpenDialog(true);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const handleConfirmLending = async (requestId: string) => {
+    try {
+      await dispatch(confirmLendingRequest(requestId)).unwrap();
+      setOpenDialog(false);
+      dispatch(clearCurrentRequest());
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const handleDialogClose = () => {
+    setOpenDialog(false);
+    dispatch(clearCreatedRequest());
   };
   return (
     <Box>
@@ -113,6 +146,13 @@ export const Dashboard = () => {
         open={openQRScan}
         onClose={() => setOpenQRScan(false)}
         onScanSuccess={handleQRScanSuccess}
+      />
+
+      <LendingRequestDialog
+        open={openDialog}
+        onClose={handleDialogClose}
+        requestData={currentRequest}
+        onConfirm={handleConfirmLending}
       />
     </Box>
   );

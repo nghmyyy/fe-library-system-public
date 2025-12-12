@@ -47,3 +47,25 @@ export const getAvailabilityStatus = (
   if (available > 0) return { text: "AVAILABLE", color: "success" };
   return { text: "ALL CHECKED OUT", color: "warning" };
 };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const convertFirestoreTimestamp = (ts: any) => {
+  if (!ts || typeof ts !== "object") return null;
+  if ("_seconds" in ts && "_nanoseconds" in ts) {
+    return new Date(ts._seconds * 1000 + ts._nanoseconds / 1e6);
+  }
+  return ts;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const formatDateTimestamp = (date: any) => {
+  const jsDate = convertFirestoreTimestamp(date);
+
+  if (!jsDate) return "—";
+
+  return jsDate.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+};

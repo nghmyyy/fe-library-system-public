@@ -21,6 +21,8 @@ import { removeFromCart, clearCart } from "../slice/booksCartSlice";
 import { toast } from "react-toastify";
 import { getPdfUrl } from "../../../utils";
 import type { Book } from "../types/books.type";
+import { useNavigate } from "react-router";
+import { EUserRole } from "../../../constants/enum";
 
 interface BookCartDrawerProps {
   open: boolean;
@@ -30,10 +32,10 @@ interface BookCartDrawerProps {
 export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((state) => state.bookCart.items);
-
+  const myAccount = useAppSelector((s) => s.account.account);
+  const navigate = useNavigate();
   const handleRemoveBook = (book: Book) => {
     dispatch(removeFromCart(book));
-    toast.success(`Removed "${book.title}" from lending basket!`);
   };
 
   const handleClearCart = () => {
@@ -45,7 +47,6 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
       )
     ) {
       dispatch(clearCart());
-      toast.success("All books removed from the lending cart!");
     }
   };
 
@@ -54,14 +55,9 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
       toast.warning("Your lending cart is empty!");
       return;
     }
-
-    // TODO: Implement checkout logic - call API to borrow books
-    console.log("Checkout books:", cartItems);
-    toast.info("Chức năng mượn sách đang được phát triển!");
-
-    // Sau khi mượn sách thành công, có thể clear cart:
-    // dispatch(clearCart());
-    // onClose();
+    if (myAccount?.role === EUserRole.MEMBER) {
+      navigate("/app/my-lending-list");
+    }
   };
 
   return (

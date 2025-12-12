@@ -22,6 +22,7 @@ import { useNavigate } from "react-router";
 import { logout } from "../features/auth/slice/authSlice";
 import { toast } from "react-toastify";
 import { BookCartDrawer } from "../features/books/components/BookCartDrawer";
+import { EUserRole } from "../constants/enum";
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
   borderRadius: theme.shape.borderRadius,
@@ -66,7 +67,7 @@ export const HeaderBar = () => {
   const navigate = useNavigate();
   const currentUser = useAppSelector((state) => state.auth.user);
   const cartItems = useAppSelector((state) => state.bookCart.items);
-
+  const myAccount = useAppSelector((s) => s.account.account);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] =
     React.useState<null | HTMLElement>(null);
@@ -112,7 +113,11 @@ export const HeaderBar = () => {
   };
 
   const handleCartOpen = () => {
-    setOpenCartDrawer(true);
+    if (myAccount?.role === EUserRole.MEMBER) {
+      setOpenCartDrawer(true);
+    } else {
+      toast.error("Only member can lend book");
+    }
   };
 
   const menuId = "primary-search-account-menu";
@@ -160,7 +165,7 @@ export const HeaderBar = () => {
             <LocalMallIcon />
           </Badge>
         </IconButton>
-        <p>Giỏ mượn sách</p>
+        <p>Lending Book Cart</p>
       </MenuItem>
       <MenuItem>
         <IconButton

@@ -9,7 +9,7 @@ import { autheticate, register } from "../api/auth.api";
 
 export type AuthState = {
   user: {
-    id: number;
+    id: number | string;
     username: string;
     email: string;
     role: string;
@@ -99,5 +99,6 @@ const authSlice = createSlice({
       });
   },
 });
+
 export const { logout, restoreAuth } = authSlice.actions;
 export default authSlice.reducer;

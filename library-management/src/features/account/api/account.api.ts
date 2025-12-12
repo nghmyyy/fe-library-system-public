@@ -9,15 +9,8 @@ export const fetchAccountById = async (
   id: string | number
 ): Promise<AccountResponse> => {
   const url = API_ENDPOINTS.ACCOUNT.GET_USER_BY_ID(id);
-
-  // Debug: Kiểm tra URL được tạo ra
-  console.log("Full URL:", url);
-  console.log("Account ID:", id);
-  console.log("Base URL:", apiClient.defaults.baseURL);
-  console.log("Final URL:", `${apiClient.defaults.baseURL}${url}`);
-
   const response = await apiClient.get<AccountResponse>(url);
-  console.log("gọi api ở đây", response.data);
+
   return response.data;
 };
 

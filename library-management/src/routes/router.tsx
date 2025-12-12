@@ -10,6 +10,8 @@ import { ManageBooks } from "../features/books/pages/ManageBooks";
 import { DetailedBook } from "../features/books/pages/DetailedBook";
 import ChangeRoles from "../features/user/pages/ChangeRoles";
 import { DeleteBook } from "../features/books/pages/DeleteBooks";
+import { MyLendingList } from "../features/lendings/page/MyLendingList";
+import { ManageLendings } from "../features/lendings/page/ManageLendings";
 
 export const router = createBrowserRouter([
   {
@@ -37,6 +39,8 @@ export const router = createBrowserRouter([
           { path: "book/:id/preview/", element: <DetailedBook /> },
           { path: "change-role", element: <ChangeRoles /> },
           { path: "delete-books", element: <DeleteBook /> },
+          { path: "my-lending-list", element: <MyLendingList /> },
+          { path: "manage-lendings", element: <ManageLendings /> },
         ],
       },
     ],
