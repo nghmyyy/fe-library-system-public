@@ -1,7 +1,12 @@
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: "/api/auth/login",
-    REGISTER: "/api/auth/register",
+    LOGIN: "api/auth/login",
+    REGISTER: "api/auth/register",
+    LOGOUT: "api/auth/logout",
+    REFRESH: "api/auth/refresh",
+    RESET_PASSWORD: "api/auth/reset-password",
+    AVATAR: "api/auth/avatar",
+    ME: "api/auth/me",
   },
   ACCOUNT: {
     GET_USER_BY_ID: (id: number | string) => `/api/accounts/${id}`,

@@ -62,27 +62,33 @@ export const ManageLendings = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showCheckInDialog, setShowCheckInDialog] = useState(false);
 
-  const loadData = useCallback(() => {
-    dispatch(fetchAllLendings());
-    dispatch(fetchAllLendingRequests());
+  // Sửa loadData để return Promise
+  const loadData = useCallback(async () => {
+    await Promise.all([
+      dispatch(fetchAllLendings()),
+      dispatch(fetchAllLendingRequests()),
+    ]);
   }, [dispatch]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
 
-  const handleRefresh = () => {
-    loadData();
+  const handleRefresh = async () => {
+    await loadData();
     toast.info("Data refreshed");
   };
 
+  // Đợi refresh hoàn tất trước khi hiện toast
   const handleApprove = async (requestId: string) => {
     try {
       await dispatch(confirmLendingRequest(requestId)).unwrap();
+      // Đợi refresh hoàn tất
+      await loadData();
       toast.success("Request approved successfully!");
-      loadData();
     } catch (error) {
       console.log(error);
+      toast.error("Failed to approve request");
     }
   };
 
@@ -91,9 +97,13 @@ export const ManageLendings = () => {
     toast.warning("Reject feature coming soon!");
   };
 
+  // Đợi refresh hoàn tất trước khi hiện toast
   const handleCheckIn = async (barcode: string) => {
     try {
       const result = await dispatch(checkinBook(barcode)).unwrap();
+
+      // Đợi refresh hoàn tất
+      await loadData();
 
       if (result.fine_created) {
         toast.warning(
@@ -104,9 +114,9 @@ export const ManageLendings = () => {
       }
 
       setShowCheckInDialog(false);
-      loadData();
     } catch (error) {
       console.log(error);
+      toast.error("Failed to check in book");
     }
   };
 

@@ -23,6 +23,7 @@ import { logout } from "../features/auth/slice/authSlice";
 import { toast } from "react-toastify";
 import { BookCartDrawer } from "../features/books/components/BookCartDrawer";
 import { EUserRole } from "../constants/enum";
+
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
   borderRadius: theme.shape.borderRadius,
@@ -61,6 +62,8 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     },
   },
 }));
+
+export const SHOW_CONFIRM_DIALOG_EVENT = "showConfirmLendingDialog";
 
 export const HeaderBar = () => {
   const dispatch = useAppDispatch();

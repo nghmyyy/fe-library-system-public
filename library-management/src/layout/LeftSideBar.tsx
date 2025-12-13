@@ -18,7 +18,6 @@ type LeftSideBarProps = {
   openLeftSidebar: boolean;
   setOpenLeftSidebar: (open: boolean) => void;
 };
-
 const menuItems: Record<
   EUserRole,
   { icon: string; label: string; path: string }[]
@@ -26,7 +25,6 @@ const menuItems: Record<
   member: [
     { icon: "📚", label: "Library", path: "/library" },
     { icon: "📖", label: "My Lending List", path: "/app/my-lending-list" },
-    { icon: "⚙️", label: "Settings", path: "/settings" },
   ],
   librarian: [
     { icon: "✏️", label: "Manage Books", path: "/app/manage-books" },
@@ -36,6 +34,7 @@ const menuItems: Record<
   admin: [
     { icon: "🔧", label: "Change Roles", path: "/app/change-role" },
     { icon: "🗑️", label: "Delete Books", path: "/app/delete-books" },
+    { icon: "⚙️", label: "Reset Password", path: "/app/reset-password" },
   ],
 };
 
@@ -96,6 +95,7 @@ export const LeftSideBar = ({
             </List>
           </>
         )}
+
         {/* Librarian Section */}
         {(role === EUserRole.LIBRARIAN || role === EUserRole.ADMIN) && (
           <>

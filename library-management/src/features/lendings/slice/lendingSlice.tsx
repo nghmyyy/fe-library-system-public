@@ -78,21 +78,18 @@ export const fetchLendingRequestById = createAsyncThunk(
 
 export const confirmLendingRequest = createAsyncThunk(
   "lending/confirm",
-  async (requestId: string | number, { dispatch }) => {
+  async (requestId: string | number) => {
     const response = await lendingApi.updateLendingStatus(requestId);
-    dispatch(fetchAllLendings());
-    dispatch(fetchAllLendingRequests());
     return response;
   }
 );
 
 export const checkinBook = createAsyncThunk(
   "lending/checkin",
-  async (barcode: string, { dispatch }) => {
+  async (barcode: string) => {
     const response = await lendingApi.checkinBook({
       book_item_barcode: barcode,
     });
-    dispatch(fetchAllLendings());
     return response;
   }
 );

@@ -65,7 +65,6 @@ export const DetailedBook = () => {
       return;
     }
     dispatch(addToCart(book));
-    toast.success(`Added "${book.title}" to the lending basket!`);
   };
 
   if (loading && !selectedBook) {

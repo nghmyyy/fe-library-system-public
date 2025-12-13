@@ -16,7 +16,7 @@ import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import ImageIcon from "@mui/icons-material/Image";
 import { useState } from "react";
 import { useAppDispatch } from "../../../store/hooks";
-import { addNewBook, getAllBooks } from "../slice/booksSlice";
+import { addNewBook } from "../slice/booksSlice";
 import { toast } from "react-toastify";
 
 interface AddNewBookDialogProps {
@@ -59,7 +59,9 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
     }
   };
 
-  const handleCoverFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleCoverFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (file && file.type.startsWith("image/")) {
       setCoverFile(file);
@@ -96,11 +98,16 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
       formDataToSend.append("status", formData.status);
       formDataToSend.append("copies", copiesNum.toString());
 
-      if (formData.isbn.trim()) formDataToSend.append("isbn", formData.isbn.trim());
-      if (formData.subject.trim()) formDataToSend.append("subject", formData.subject.trim());
-      if (formData.publisher.trim()) formDataToSend.append("publisher", formData.publisher.trim());
-      if (formData.genre.trim()) formDataToSend.append("genre", formData.genre.trim());
-      if (formData.description.trim()) formDataToSend.append("description", formData.description.trim());
+      if (formData.isbn.trim())
+        formDataToSend.append("isbn", formData.isbn.trim());
+      if (formData.subject.trim())
+        formDataToSend.append("subject", formData.subject.trim());
+      if (formData.publisher.trim())
+        formDataToSend.append("publisher", formData.publisher.trim());
+      if (formData.genre.trim())
+        formDataToSend.append("genre", formData.genre.trim());
+      if (formData.description.trim())
+        formDataToSend.append("description", formData.description.trim());
 
       // Add files if selected - backend expects 'pdf' and 'cover' field names
       if (pdfFile) formDataToSend.append("pdf", pdfFile);
@@ -108,8 +115,9 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
 
       // Send to API
       await dispatch(addNewBook(formDataToSend)).unwrap();
-      await dispatch(getAllBooks());
+      //await dispatch(getAllBooks());
       toast.success("Add Book successful");
+      handleClose();
     } catch (err) {
       console.log(err);
     } finally {
@@ -304,7 +312,8 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               </Button>
               {pdfFile && (
                 <Typography variant="body2" color="text.secondary">
-                  Selected: {pdfFile.name} ({(pdfFile.size / 1024 / 1024).toFixed(2)} MB)
+                  Selected: {pdfFile.name} (
+                  {(pdfFile.size / 1024 / 1024).toFixed(2)} MB)
                 </Typography>
               )}
             </Stack>
@@ -355,7 +364,8 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               </Button>
               {coverFile && (
                 <Typography variant="body2" color="text.secondary">
-                  Selected: {coverFile.name} ({(coverFile.size / 1024 / 1024).toFixed(2)} MB)
+                  Selected: {coverFile.name} (
+                  {(coverFile.size / 1024 / 1024).toFixed(2)} MB)
                 </Typography>
               )}
               {coverPreview && (

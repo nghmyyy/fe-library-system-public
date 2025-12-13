@@ -116,7 +116,6 @@ export const ListBook = ({
       return;
     }
     dispatch(addToCart(book));
-    toast.success(`Added "${book.title}" to the lending basket!`);
   };
 
   const handleEditBook = (book: Book) => {

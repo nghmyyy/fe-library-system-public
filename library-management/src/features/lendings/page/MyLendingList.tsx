@@ -13,18 +13,15 @@ import {
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   fetchAllLendings,
-  createLendingRequest,
   clearCreatedRequest,
   fetchLendingRequestByMemberId,
 } from "../slice/lendingSlice";
-import { toast } from "react-toastify";
-import { clearCart } from "../../books/slice/booksCartSlice";
 import { ActiveLendingsTab } from "../components/ActiveLendingTab";
 import { LendingRequestsTab } from "../components/LendingRequestTab";
-import { ConfirmLendingDialog } from "../components/ConfirmLendingRequest";
 import { QRCodeDialog } from "../components/QRCodeDialog";
 import QRCode from "qrcode";
 import { EUserRole } from "../../../constants/enum";
+import { toast } from "react-toastify";
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -55,12 +52,9 @@ export const MyLendingList = () => {
   );
   const loading = useAppSelector((state) => state.lendings.loading);
   const createdRequest = useAppSelector((s) => s.lendings.createdRequest);
-  const cartItems = useAppSelector((s) => s.bookCart.items);
   const myAccount = useAppSelector((s) => s.account.account);
-  const currentUser = useAppSelector((s) => s.auth.user);
 
   const [activeTab, setActiveTab] = useState(0);
-  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [showQRDialog, setShowQRDialog] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState("");
   const [selectedRequestId, setSelectedRequestId] = useState<string>("");
@@ -73,17 +67,10 @@ export const MyLendingList = () => {
   }, [dispatch, myAccount]);
 
   useEffect(() => {
-    if (cartItems.length > 0) {
-      setShowConfirmDialog(true);
-    }
-  }, [cartItems]);
-
-  useEffect(() => {
     if (createdRequest) {
       generateQRCode(createdRequest.request_id);
       setSelectedRequestId(createdRequest.request_id);
       setShowQRDialog(true);
-      toast.success("Lending request created successfully!");
     }
   }, [createdRequest]);
 
@@ -108,36 +95,6 @@ export const MyLendingList = () => {
   const myRequests = lendingRequests.filter(
     (request) => request.member_id === myAccount?.member_id
   );
-
-  const handleConfirmLending = async () => {
-    if (!currentUser?.id) {
-      toast.error("Please login first!");
-      return;
-    }
-
-    if (cartItems.length === 0) {
-      toast.warning("No books in cart!");
-      return;
-    }
-
-    try {
-      const book_ids = cartItems.map((book) => String(book.id));
-      if (myAccount?.member_id) {
-        await dispatch(
-          createLendingRequest({
-            member_id: myAccount.member_id,
-            book_ids,
-          })
-        ).unwrap();
-
-        setShowConfirmDialog(false);
-        dispatch(clearCart());
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Failed to create lending request");
-    }
-  };
 
   const handleViewQR = async (requestId: string) => {
     await generateQRCode(requestId);
@@ -249,13 +206,6 @@ export const MyLendingList = () => {
           />
         </TabPanel>
       </Paper>
-
-      <ConfirmLendingDialog
-        open={showConfirmDialog}
-        onClose={() => setShowConfirmDialog(false)}
-        onConfirm={handleConfirmLending}
-        cartItems={cartItems}
-      />
 
       <QRCodeDialog
         open={showQRDialog}

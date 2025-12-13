@@ -9,6 +9,7 @@ import LockIcon from "@mui/icons-material/Lock";
 import LoginIcon from "@mui/icons-material/Login";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
+import { useEffect } from "react";
 
 const Login = () => {
   const dispatch = useAppDispatch();
@@ -18,16 +19,19 @@ const Login = () => {
     handleSubmit,
     formState: { errors },
   } = useForm<LoginRequest>();
-  const { loading, isAuthenticated, user } = useAppSelector(
-    (state) => state.auth
-  );
+  const { loading, isAuthenticated } = useAppSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/app");
+    }
+  }, [isAuthenticated, navigate]);
 
   const onSubmit = async (data: LoginRequest) => {
     try {
-      await dispatch(login(data));
-      navigate("/app");
+      await dispatch(login(data)).unwrap();
     } catch (error) {
-      console.log(error);
+      console.log("Login error:", error);
     }
   };
 
@@ -74,27 +78,12 @@ const Login = () => {
             Library
           </Typography>
           <Typography variant="subtitle1" color="white">
-            Your digital library – Unlocking knowledge, empowering minds
+            Your digital library — Unlocking knowledge, empowering minds
           </Typography>
         </Box>
 
         {/* Form */}
         <Box sx={{ p: 4 }}>
-          {isAuthenticated && (
-            <Typography
-              sx={{
-                mb: 2,
-                p: 2,
-                bgcolor: "success.light",
-                color: "success.dark",
-                borderRadius: 1,
-                textAlign: "center",
-              }}
-            >
-              Xin chào, {user?.username}!
-            </Typography>
-          )}
-
           <form onSubmit={handleSubmit(onSubmit)}>
             <TextField
               fullWidth
@@ -154,7 +143,7 @@ const Login = () => {
               }}
             >
               <Typography variant="body2" color="text.secondary">
-                Do you have any account?
+                Don't have an account?
               </Typography>
             </Box>
 
