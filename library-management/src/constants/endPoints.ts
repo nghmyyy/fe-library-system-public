@@ -1,0 +1,61 @@
+export const API_ENDPOINTS = {
+  AUTH: {
+    LOGIN: "api/auth/login",
+    REGISTER: "api/auth/register",
+    LOGOUT: "api/auth/logout",
+    REFRESH: "api/auth/refresh",
+    RESET_PASSWORD: "api/auth/reset-password",
+    AVATAR: "api/auth/avatar",
+    ME: "api/auth/me",
+  },
+  ACCOUNT: {
+    GET_USER_BY_ID: (id: number | string) => `/api/accounts/${id}`,
+    UPDATE_USER_INFO: (id: number | string) => `/api/accounts/${id}`,
+  },
+  MEMBERS: {
+    GET_MEMBERS: "/api/members",
+    GET_MEMBER_BY_ID: (id: number | string) => `/api/members/${id}`,
+    CREATE_MEMBER: "/api/members",
+    UPDATE_MEMBER: (id: number | string) => `/api/members/${id}`,
+    DELETE_MEMBER: (id: number | string) => `/api/members/${id}`,
+  },
+  BOOKS: {
+    GET_BOOKS: "/api/books",
+    CREATE_BOOK: "/api/books",
+    UPDATE_BOOK: (id: number | string) => `/api/books/${id}`,
+    DELETE_BOOK: (id: number | string) => `/api/books/${id}`,
+    GET_BOOK_BY_ID: (id: number | string) => `/api/books/${id}`,
+
+    // availability
+    GET_AVAILABILITY_SUMMARY: "/api/books/availability/summary",
+    GET_BOOK_AVAILABILITY: (id: number | string) =>
+      `/api/books/${id}/availability`,
+
+    // PDF / cover / preview
+    GET_BOOK_PDF_BY_ID: (id: number | string) => `/api/books/${id}/pdf`,
+    GET_BOOK_COVER_BY_ID: (id: number | string) => `/api/books/${id}/cover`,
+    GET_BOOK_PREVIEW_BY_ID_BY_PAGE: (
+      id: number | string,
+      page: number | string
+    ) => `/api/books/${id}/preview/${page}`,
+  },
+  USERS: {
+    GET: "/api/users",
+    CHANGE_ROLE: (id: number | string) => `api/users/${id}/role`,
+  },
+  LENDING: {
+    GET_ALL_LENDINGS: "/api/lendings",
+    GET_ALL_LENDING_REQUESTS: "/api/lendings/requests",
+    GET_LENDING_REQUESTS_BY_MEMBER_ID: (member_id: number | string) =>
+      `/api/lendings/requests/member/${member_id}`,
+    CREATE_LENDING_REQUEST: "/api/lendings/request",
+    GET_LENDING_BY_ID: (id: number | string) => `/api/lendings/${id}`,
+    GET_LENDING_REQUEST_BY_ID: (id: number | string) =>
+      `/api/lendings/request/${id}`,
+    CONFIRM_LENDING_REQUEST: (id: number | string) =>
+      `/api/lendings/confirm/${id}`,
+    REJECT_LENDING_REQUEST: (id: number | string) =>
+      `/api/lendings/reject/${id}`,
+    CHECKIN_BOOK: "/api/lendings/checkin",
+  },
+};
