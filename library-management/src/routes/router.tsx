@@ -22,11 +22,14 @@ export const router = createBrowserRouter([
     element: <Navigate to="/auth/login" replace />,
   },
   {
+    path: "/verify-email",
+    element: <VerifyEmail />,
+  },
+  {
     path: "/auth",
     children: [
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
-      { path: "verify-email", element: <VerifyEmail /> },
     ],
   },
   {
