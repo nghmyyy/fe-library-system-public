@@ -10,6 +10,8 @@ import type {
   RefreshTokenResponse,
   ResetPasswordRequest,
   UserProfileResponse,
+  VerifyEmailRequest,
+  VerifyEmailResponse,
 } from "../types/auth.type";
 
 export const autheticate = async (
@@ -65,5 +67,15 @@ export const uploadAvatar = async (
 
 export const getUserProfile = async (): Promise<UserProfileResponse> => {
   const res = await apiClient.get(API_ENDPOINTS.AUTH.ME);
+  return res.data;
+};
+
+export const verifyEmail = async (
+  input: VerifyEmailRequest
+): Promise<VerifyEmailResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.VERIFY_EMAIL, {
+    token: input.token,
+  });
+  toast.success(res.data.message);
   return res.data;
 };
