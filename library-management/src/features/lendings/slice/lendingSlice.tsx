@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk, isAnyOf } from "@reduxjs/toolkit";
-import type { ELendingStatus } from "../../../constants/enum";
+import { ELendingStatus } from "../../../constants/enum";
 import type {
   LendingItem,
   LendingRecord,
@@ -80,7 +80,7 @@ export const confirmLendingRequest = createAsyncThunk(
   "lending/confirm",
   async (requestId: string | number) => {
     const response = await lendingApi.updateLendingStatus(requestId);
-    return response;
+    return { ...response, requestId };
   }
 );
 
@@ -90,6 +90,17 @@ export const checkinBook = createAsyncThunk(
     const response = await lendingApi.checkinBook({
       book_item_barcode: barcode,
     });
+    return { ...response, barcode };
+  }
+);
+
+export const rejectLendingRequest = createAsyncThunk(
+  "lending/rejected",
+  async (params: { id: string; reason?: string }) => {
+    const response = await lendingApi.rejectLendingRequest(
+      params.id,
+      params.reason
+    );
     return response;
   }
 );
@@ -110,6 +121,7 @@ const lendingSlice = createSlice({
     builder.addCase(fetchAllLendings.fulfilled, (state, action) => {
       state.lendings = action.payload;
     });
+
     builder.addCase(fetchAllLendingRequests.fulfilled, (state, action) => {
       state.lendingRequests = action.payload;
     });
@@ -120,6 +132,7 @@ const lendingSlice = createSlice({
         state.lendingRequests = action.payload;
       }
     );
+
     builder.addCase(createLendingRequest.fulfilled, (state, action) => {
       state.createdRequest = {
         request_id: action.payload.request_id!,
@@ -137,8 +150,58 @@ const lendingSlice = createSlice({
       };
     });
 
-    builder.addCase(confirmLendingRequest.fulfilled, (state) => {
+    builder.addCase(confirmLendingRequest.fulfilled, (state, action) => {
+      const requestId = action.payload.requestId;
+
+      // Clear current request
       state.currentRequest = null;
+
+      // Update lending requests status
+      state.lendingRequests = state.lendingRequests.map((req) =>
+        req.id === requestId ? { ...req, status: "completed" } : req
+      );
+
+      // Update lendings status for this request
+      state.lendings = state.lendings.map((lending) =>
+        lending.requested_id === requestId
+          ? { ...lending, status: ELendingStatus.ACTIVE }
+          : lending
+      );
+    });
+
+    builder.addCase(checkinBook.fulfilled, (state, action) => {
+      const barcode = action.payload.barcode;
+
+      // Update the lending record to mark as returned
+      state.lendings = state.lendings.map((lending) =>
+        lending.book_item_barcode === barcode
+          ? {
+              ...lending,
+              status: ELendingStatus.RETURNED,
+              return_date: new Date(),
+            }
+          : lending
+      );
+    });
+
+    builder.addCase(rejectLendingRequest.fulfilled, (state, action) => {
+      const requestId = action.payload.request_id;
+
+      // Clear current request if it matches
+      if (state.currentRequest?.request_id === requestId) {
+        state.currentRequest = null;
+      }
+
+      // Update lending requests
+      state.lendingRequests = state.lendingRequests.map((req) =>
+        req.id === requestId ? { ...req, status: "cancelled" } : req
+      );
+
+      // Remove any related lending records that might exist
+      // (in case the request was partially processed)
+      state.lendings = state.lendings.filter(
+        (lending) => lending.requested_id !== requestId
+      );
     });
 
     // ========== LOADING STATES ==========
@@ -151,7 +214,8 @@ const lendingSlice = createSlice({
           createLendingRequest.pending,
           fetchLendingRequestById.pending,
           confirmLendingRequest.pending,
-          checkinBook.pending
+          checkinBook.pending,
+          rejectLendingRequest.pending
         ),
         (state) => {
           state.loading = true;
@@ -172,7 +236,9 @@ const lendingSlice = createSlice({
           confirmLendingRequest.fulfilled,
           confirmLendingRequest.rejected,
           checkinBook.fulfilled,
-          checkinBook.rejected
+          checkinBook.rejected,
+          rejectLendingRequest.fulfilled,
+          rejectLendingRequest.rejected
         ),
         (state) => {
           state.loading = false;

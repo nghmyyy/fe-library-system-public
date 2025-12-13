@@ -33,6 +33,7 @@ export const ELendingStatus = {
   ACTIVE: "active",
   RETURNED: "returned",
   PENDING: "pending",
+  REJECTED: "rejected",
 };
 export type ELendingStatus =
   (typeof ELendingStatus)[keyof typeof ELendingStatus];

@@ -93,3 +93,14 @@ export const checkinBook = async (params: {
   );
   return response.data;
 };
+
+export const rejectLendingRequest = async (
+  id: number | string,
+  reason?: string
+): Promise<{ message: string; request_id?: string | number }> => {
+  const response = await apiClient.post(
+    API_ENDPOINTS.LENDING.REJECT_LENDING_REQUEST(id),
+    { reason }
+  );
+  return response.data;
+};

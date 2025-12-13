@@ -21,11 +21,13 @@ import {
   fetchAllLendingRequests,
   confirmLendingRequest,
   checkinBook,
+  rejectLendingRequest,
 } from "../slice/lendingSlice";
 import { toast } from "react-toastify";
 import { ActiveLendingsTab } from "../components/ActiveLendingTab";
 import { LendingRequestsTab } from "../components/LendingRequestTab";
 import { CheckInDialog } from "../components/CheckinDialog";
+import { RejectDialog } from "../components/RejectDialog";
 import { EUserRole } from "../../../constants/enum";
 
 interface TabPanelProps {
@@ -61,8 +63,11 @@ export const ManageLendings = () => {
   const [activeTab, setActiveTab] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [showCheckInDialog, setShowCheckInDialog] = useState(false);
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
+    null
+  );
 
-  // Sửa loadData để return Promise
   const loadData = useCallback(async () => {
     await Promise.all([
       dispatch(fetchAllLendings()),
@@ -79,12 +84,9 @@ export const ManageLendings = () => {
     toast.info("Data refreshed");
   };
 
-  // Đợi refresh hoàn tất trước khi hiện toast
   const handleApprove = async (requestId: string) => {
     try {
       await dispatch(confirmLendingRequest(requestId)).unwrap();
-      // Đợi refresh hoàn tất
-      await loadData();
       toast.success("Request approved successfully!");
     } catch (error) {
       console.log(error);
@@ -92,18 +94,24 @@ export const ManageLendings = () => {
     }
   };
 
-  const handleReject = async (requestId: string) => {
-    console.log("Reject request:", requestId);
-    toast.warning("Reject feature coming soon!");
+  const handleRejectClick = (requestId: string) => {
+    setSelectedRequestId(requestId);
+    setShowRejectDialog(true);
   };
 
-  // Đợi refresh hoàn tất trước khi hiện toast
+  const handleRejectConfirm = async (requestId: string, reason?: string) => {
+    try {
+      await dispatch(rejectLendingRequest({ id: requestId, reason })).unwrap();
+      toast.success("Request rejected successfully");
+    } catch (err) {
+      console.log(err);
+      toast.error("Failed to reject request");
+    }
+  };
+
   const handleCheckIn = async (barcode: string) => {
     try {
       const result = await dispatch(checkinBook(barcode)).unwrap();
-
-      // Đợi refresh hoàn tất
-      await loadData();
 
       if (result.fine_created) {
         toast.warning(
@@ -270,7 +278,7 @@ export const ManageLendings = () => {
             userRole={userRole}
             showMemberInfo={true}
             onApprove={handleApprove}
-            onReject={handleReject}
+            onReject={handleRejectClick}
           />
         </TabPanel>
       </Paper>
@@ -280,6 +288,16 @@ export const ManageLendings = () => {
         onClose={() => setShowCheckInDialog(false)}
         onCheckIn={handleCheckIn}
         lendings={lendings.filter((l) => l.status === "active")}
+      />
+
+      <RejectDialog
+        open={showRejectDialog}
+        requestId={selectedRequestId}
+        onClose={() => {
+          setShowRejectDialog(false);
+          setSelectedRequestId(null);
+        }}
+        onConfirm={handleRejectConfirm}
       />
     </Container>
   );

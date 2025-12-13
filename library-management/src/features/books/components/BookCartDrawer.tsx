@@ -105,7 +105,6 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
       }
     } catch (error) {
       console.log(error);
-      toast.error("Failed to create lending request");
     }
   };
 
