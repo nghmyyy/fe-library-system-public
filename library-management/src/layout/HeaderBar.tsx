@@ -16,6 +16,7 @@ import AccountCircle from "@mui/icons-material/AccountCircle";
 import LocalMallIcon from "@mui/icons-material/LocalMall";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoreIcon from "@mui/icons-material/MoreVert";
+import Avatar from "@mui/material/Avatar";
 import { LeftSideBar } from "./LeftSideBar";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useNavigate } from "react-router";
@@ -190,7 +191,15 @@ export const HeaderBar = () => {
           aria-haspopup="true"
           color="inherit"
         >
-          <AccountCircle />
+          {currentUser?.avatar_url ? (
+            <Avatar
+              src={currentUser.avatar_url}
+              alt={currentUser.email || "User"}
+              sx={{ width: 32, height: 32 }}
+            />
+          ) : (
+            <AccountCircle />
+          )}
         </IconButton>
         <p>Profile</p>
       </MenuItem>
@@ -255,7 +264,15 @@ export const HeaderBar = () => {
               onClick={handleProfileMenuOpen}
               color="inherit"
             >
-              <AccountCircle />
+              {currentUser?.avatar_url ? (
+                <Avatar
+                  src={currentUser.avatar_url}
+                  alt={currentUser.email || "User"}
+                  sx={{ width: 32, height: 32 }}
+                />
+              ) : (
+                <AccountCircle />
+              )}
             </IconButton>
           </Box>
           <Box sx={{ display: { xs: "flex", md: "none" } }}>

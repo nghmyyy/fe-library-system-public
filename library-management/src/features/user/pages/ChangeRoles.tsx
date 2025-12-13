@@ -27,6 +27,7 @@ import {
 } from "@mui/material";
 import { Edit as EditIcon } from "@mui/icons-material";
 import { toast } from "react-toastify";
+import { getRoleColor } from "../../../utils";
 
 const ChangeRoles = () => {
   const dispatch = useAppDispatch();
@@ -70,19 +71,6 @@ const ChangeRoles = () => {
     setOpenDialog(false);
     setSelectedUserId(null);
     setSelectedRole("");
-  };
-
-  const getRoleChipColor = (role: EUserRole) => {
-    switch (role) {
-      case EUserRole.ADMIN:
-        return "error";
-      case EUserRole.LIBRARIAN:
-        return "primary";
-      case EUserRole.MEMBER:
-        return "success";
-      default:
-        return "default";
-    }
   };
 
   const selectedUser = systemUsers.find((u) => u.id === selectedUserId);
@@ -140,7 +128,7 @@ const ChangeRoles = () => {
                 <TableCell>
                   <Chip
                     label={user.role.toUpperCase()}
-                    color={getRoleChipColor(user.role)}
+                    color={getRoleColor(user.role)}
                     size="small"
                   />
                 </TableCell>

@@ -56,6 +56,8 @@ export const API_ENDPOINTS = {
       `/api/lendings/confirm/${id}`,
     REJECT_LENDING_REQUEST: (id: number | string) =>
       `/api/lendings/reject/${id}`,
+    CANCEL_LENDING_REQUEST: (id: number | string) =>
+      `/api/lendings/cancel/${id}`,
     CHECKIN_BOOK: "/api/lendings/checkin",
   },
 };

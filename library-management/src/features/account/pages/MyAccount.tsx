@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import { useRef, useState } from "react";
 import {
   Box,
   Button,
@@ -12,6 +13,8 @@ import {
   Stack,
   Avatar,
   Alert,
+  IconButton,
+  Tooltip,
 } from "@mui/material";
 import {
   Save as SaveIcon,
@@ -20,12 +23,14 @@ import {
   Phone as PhoneIcon,
   Home as HomeIcon,
   Badge as BadgeIcon,
+  PhotoCamera as PhotoCameraIcon,
 } from "@mui/icons-material";
 import type { AccountUpdateRequest } from "../types/account.type";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { useEffect } from "react";
 import { getAccountById } from "../slice/accountSlice";
 import { updateAccountById } from "../api/account.api";
+import { uploadUserAvatar } from "../../auth/slice/authSlice";
 import { toast } from "react-toastify";
 import { EUserStatus } from "../../../constants/enum";
 import { getRoleColor } from "../../../utils";
@@ -36,13 +41,21 @@ const statusOptions = [
   { value: "INACTIVE", label: EUserStatus.INACTIVE, color: "var(--gray-500)" },
 ];
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
 const MyAccount = () => {
   const dispatch = useAppDispatch();
   const currentAccount = useAppSelector(
     (state) => state.account.account,
     shallowEqual
   );
+  const currentUser = useAppSelector((state) => state.auth.user);
   const loading = useAppSelector((state) => state.account.loading);
+  const avatarUploading = useAppSelector((state) => state.auth.avatarUploading);
+
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
@@ -72,6 +85,52 @@ const MyAccount = () => {
     }
   };
 
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      toast.error("Please select a valid image file (JPEG, PNG, or WebP)");
+      return;
+    }
+
+    // Validate file size
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("File size must be less than 5MB");
+      return;
+    }
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setAvatarPreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+
+    // Upload immediately
+    try {
+      await dispatch(uploadUserAvatar(file)).unwrap();
+      setAvatarPreview(null);
+      // Avatar is updated in auth state automatically, no need to refresh account
+    } catch (error) {
+      console.error("Upload failed:", error);
+      setAvatarPreview(null);
+      toast.error("Failed to upload avatar");
+    }
+
+    // Clear input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   if (loading) {
     return (
       <Box
@@ -90,10 +149,19 @@ const MyAccount = () => {
   if (!currentAccount) {
     return (
       <Box sx={{ p: 4, maxWidth: 900, mx: "auto" }}>
-        <Alert severity="warning">no data</Alert>
+        <Alert severity="warning">No data</Alert>
       </Box>
     );
   }
+
+  // Avatar chỉ có trong auth.user (current logged-in user)
+  // Account không có avatar_url field
+  const isCurrentUser = currentUser?.id === currentAccount.id;
+
+  // Chỉ hiển thị avatar nếu đây là account của current user
+  const displayAvatar = isCurrentUser
+    ? avatarPreview || currentUser?.avatar_url
+    : null;
 
   return (
     <Box
@@ -142,20 +210,64 @@ const MyAccount = () => {
               zIndex={1}
               ml={2}
             >
-              <Avatar
-                sx={{
-                  width: 80,
-                  height: 80,
-                  fontSize: "2rem",
-                  fontWeight: 700,
-                  background:
-                    "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-500) 100%)",
-                  border: "3px solid rgba(255, 255, 255, 0.3)",
-                  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
-                }}
-              >
-                {currentAccount.username?.charAt(0).toUpperCase()}
-              </Avatar>
+              <Box position="relative">
+                <Avatar
+                  {...(displayAvatar && { src: displayAvatar })}
+                  sx={{
+                    width: 80,
+                    height: 80,
+                    fontSize: "2rem",
+                    fontWeight: 700,
+                    background: displayAvatar
+                      ? undefined
+                      : "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-500) 100%)",
+                    border: "3px solid rgba(255, 255, 255, 0.3)",
+                    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.2)",
+                  }}
+                >
+                  {!displayAvatar &&
+                    currentAccount.username?.charAt(0).toUpperCase()}
+                </Avatar>
+
+                {/* Only show camera button for current user's own account */}
+                {isCurrentUser && (
+                  <>
+                    <Tooltip title="Change photo">
+                      <IconButton
+                        onClick={handleAvatarClick}
+                        disabled={avatarUploading}
+                        sx={{
+                          position: "absolute",
+                          bottom: -5,
+                          right: -5,
+                          bgcolor: "white",
+                          color: "var(--blue-500)",
+                          width: 32,
+                          height: 32,
+                          "&:hover": {
+                            bgcolor: "var(--blue-50)",
+                          },
+                          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+                        }}
+                      >
+                        {avatarUploading ? (
+                          <CircularProgress size={16} />
+                        ) : (
+                          <PhotoCameraIcon sx={{ fontSize: 18 }} />
+                        )}
+                      </IconButton>
+                    </Tooltip>
+
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/jpg,image/png,image/webp"
+                      onChange={handleFileSelect}
+                      style={{ display: "none" }}
+                    />
+                  </>
+                )}
+              </Box>
 
               <Box>
                 <Typography
@@ -201,7 +313,7 @@ const MyAccount = () => {
                     gap: 1,
                   }}
                 >
-                  🔒 Infomation
+                  🔒 Information
                 </Typography>
 
                 <Paper
@@ -342,7 +454,7 @@ const MyAccount = () => {
                     gap: 1,
                   }}
                 >
-                  ✏️ Changed Info
+                  ✏️ Change Info
                 </Typography>
 
                 <Paper
@@ -402,7 +514,7 @@ const MyAccount = () => {
                     </TextField>
 
                     <TextField
-                      label="phone number"
+                      label="Phone number"
                       fullWidth
                       {...register("phone", {
                         required: "required",
@@ -435,7 +547,7 @@ const MyAccount = () => {
                     />
 
                     <TextField
-                      label="address"
+                      label="Address"
                       fullWidth
                       multiline
                       rows={3}
@@ -515,7 +627,7 @@ const MyAccount = () => {
                         transition: "all 0.2s ease",
                       }}
                     >
-                      {isSubmitting ? "Saving..." : "Saved"}
+                      {isSubmitting ? "Saving..." : "Save Changes"}
                     </Button>
                   </Stack>
                 </Paper>

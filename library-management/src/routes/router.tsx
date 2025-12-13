@@ -13,7 +13,6 @@ import { DeleteBook } from "../features/books/pages/DeleteBooks";
 import { MyLendingList } from "../features/lendings/page/MyLendingList";
 import { ManageLendings } from "../features/lendings/page/ManageLendings";
 import { ResetPassword } from "../features/auth/pages/ResetPassword";
-import { ChangeAvatar } from "../features/auth/pages/ChangeAvatar";
 
 export const router = createBrowserRouter([
   {
@@ -44,7 +43,6 @@ export const router = createBrowserRouter([
           { path: "my-lending-list", element: <MyLendingList /> },
           { path: "manage-lendings", element: <ManageLendings /> },
           { path: "reset-password", element: <ResetPassword /> },
-          { path: "change-avatar", element: <ChangeAvatar /> },
         ],
       },
     ],
