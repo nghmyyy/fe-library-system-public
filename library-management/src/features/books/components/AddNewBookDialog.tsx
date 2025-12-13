@@ -9,10 +9,6 @@ import {
   Typography,
   IconButton,
   CircularProgress,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
   Stack,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -41,38 +37,46 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
     publisher: "",
     genre: "",
     description: "",
-    format: "PDF",
     status: "Available",
     copies: "1",
-    pdfUrl: "",
-    coverUrl: "",
   });
+
+  // File state
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string>("");
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
-  const validateUrl = (url: string): boolean => {
-    if (!url) return true; // Empty is valid (optional)
-    try {
-      new URL(url);
-      return true;
-    } catch {
-      return false;
+  const handlePdfFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type === "application/pdf") {
+      setPdfFile(file);
+    } else if (file) {
+      toast.error("Please select a valid PDF file");
+    }
+  };
+
+  const handleCoverFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && file.type.startsWith("image/")) {
+      setCoverFile(file);
+      // Create preview
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCoverPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else if (file) {
+      toast.error("Please select a valid image file");
     }
   };
 
   const handleSubmit = async () => {
     // Validate required fields
     if (!formData.title.trim() || !formData.author.trim()) {
-      return;
-    }
-
-    // Validate URLs
-    if (formData.pdfUrl && !validateUrl(formData.pdfUrl)) {
-      return;
-    }
-    if (formData.coverUrl && !validateUrl(formData.coverUrl)) {
       return;
     }
 
@@ -85,30 +89,26 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
     setLoading(true);
 
     try {
-      // Prepare book data
-      const bookData = {
-        title: formData.title.trim(),
-        author: formData.author.trim(),
-        format: formData.format,
-        status: formData.status,
-        copies: copiesNum,
-        ...(formData.isbn.trim() && { isbn: formData.isbn.trim() }),
-        ...(formData.subject.trim() && { subject: formData.subject.trim() }),
-        ...(formData.publisher.trim() && {
-          publisher: formData.publisher.trim(),
-        }),
-        ...(formData.genre.trim() && { genre: formData.genre.trim() }),
-        ...(formData.description.trim() && {
-          description: formData.description.trim(),
-        }),
-        ...(formData.pdfUrl.trim() && { pdfUrl: formData.pdfUrl.trim() }),
-        ...(formData.coverUrl.trim() && { coverUrl: formData.coverUrl.trim() }),
-      };
+      // Prepare book data with FormData for file upload
+      const formDataToSend = new FormData();
+      formDataToSend.append("title", formData.title.trim());
+      formDataToSend.append("author", formData.author.trim());
+      formDataToSend.append("status", formData.status);
+      formDataToSend.append("copies", copiesNum.toString());
+
+      if (formData.isbn.trim()) formDataToSend.append("isbn", formData.isbn.trim());
+      if (formData.subject.trim()) formDataToSend.append("subject", formData.subject.trim());
+      if (formData.publisher.trim()) formDataToSend.append("publisher", formData.publisher.trim());
+      if (formData.genre.trim()) formDataToSend.append("genre", formData.genre.trim());
+      if (formData.description.trim()) formDataToSend.append("description", formData.description.trim());
+
+      // Add files if selected - backend expects 'pdf' and 'cover' field names
+      if (pdfFile) formDataToSend.append("pdf", pdfFile);
+      if (coverFile) formDataToSend.append("cover", coverFile);
 
       // Send to API
-      await dispatch(addNewBook(bookData)).unwrap();
+      await dispatch(addNewBook(formDataToSend)).unwrap();
       await dispatch(getAllBooks());
-      console.log(bookData);
       toast.success("Add Book successful");
     } catch (err) {
       console.log(err);
@@ -128,12 +128,12 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
         publisher: "",
         genre: "",
         description: "",
-        format: "PDF",
         status: "Available",
         copies: "1",
-        pdfUrl: "",
-        coverUrl: "",
       });
+      setPdfFile(null);
+      setCoverFile(null);
+      setCoverPreview("");
       onClose();
     }
   };
@@ -239,30 +239,14 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
             />
           </Box>
 
-          {/* Subject & Format Row */}
-          <Box sx={{ display: "flex", gap: 2 }}>
-            <TextField
-              fullWidth
-              label="Subject"
-              value={formData.subject}
-              onChange={(e) => handleInputChange("subject", e.target.value)}
-              disabled={loading}
-            />
-            <FormControl fullWidth>
-              <InputLabel>Format</InputLabel>
-              <Select
-                value={formData.format}
-                label="Format"
-                onChange={(e) => handleInputChange("format", e.target.value)}
-                disabled={loading}
-              >
-                <MenuItem value="PDF">PDF</MenuItem>
-                <MenuItem value="Hardcover">Hardcover</MenuItem>
-                <MenuItem value="Paperback">Paperback</MenuItem>
-                <MenuItem value="E-book">E-book</MenuItem>
-              </Select>
-            </FormControl>
-          </Box>
+          {/* Subject */}
+          <TextField
+            fullWidth
+            label="Subject"
+            value={formData.subject}
+            onChange={(e) => handleInputChange("subject", e.target.value)}
+            disabled={loading}
+          />
 
           {/* Description */}
           <TextField
@@ -275,60 +259,106 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
             disabled={loading}
           />
 
-          {/* PDF URL */}
+          {/* PDF File Upload */}
           <Box
             sx={{
-              border: "2px solid #e0e0e0",
+              border: "2px dashed #e0e0e0",
               borderRadius: 2,
               p: 2.5,
               bgcolor: "#f8f9fa",
+              transition: "all 0.3s",
+              "&:hover": {
+                borderColor: "#667eea",
+                bgcolor: "#f0f4ff",
+              },
             }}
           >
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <PictureAsPdfIcon sx={{ color: "#667eea", fontSize: 28 }} />
                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                  PDF Book URL
+                  PDF Book File
                 </Typography>
               </Box>
-              <TextField
-                fullWidth
-                placeholder="https://example.com/book.pdf"
-                value={formData.pdfUrl}
-                onChange={(e) => handleInputChange("pdfUrl", e.target.value)}
+              <Button
+                variant="outlined"
+                component="label"
                 disabled={loading}
-                helperText="Enter the URL of the PDF file (optional)"
-                size="small"
-              />
+                sx={{
+                  textTransform: "none",
+                  borderColor: "#667eea",
+                  color: "#667eea",
+                  "&:hover": {
+                    borderColor: "#5568d3",
+                    bgcolor: "rgba(102, 126, 234, 0.04)",
+                  },
+                }}
+              >
+                {pdfFile ? "Change PDF File" : "Select PDF File"}
+                <input
+                  type="file"
+                  hidden
+                  accept=".pdf,application/pdf"
+                  onChange={handlePdfFileChange}
+                />
+              </Button>
+              {pdfFile && (
+                <Typography variant="body2" color="text.secondary">
+                  Selected: {pdfFile.name} ({(pdfFile.size / 1024 / 1024).toFixed(2)} MB)
+                </Typography>
+              )}
             </Stack>
           </Box>
 
-          {/* Cover Image URL */}
+          {/* Cover Image File Upload */}
           <Box
             sx={{
-              border: "2px solid #e0e0e0",
+              border: "2px dashed #e0e0e0",
               borderRadius: 2,
               p: 2.5,
               bgcolor: "#f8f9fa",
+              transition: "all 0.3s",
+              "&:hover": {
+                borderColor: "#764ba2",
+                bgcolor: "#faf5ff",
+              },
             }}
           >
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <ImageIcon sx={{ color: "#764ba2", fontSize: 28 }} />
                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                  Cover Image URL
+                  Cover Image File
                 </Typography>
               </Box>
-              <TextField
-                fullWidth
-                placeholder="https://example.com/cover.jpg"
-                value={formData.coverUrl}
-                onChange={(e) => handleInputChange("coverUrl", e.target.value)}
+              <Button
+                variant="outlined"
+                component="label"
                 disabled={loading}
-                helperText="Enter the URL of the cover image (optional)"
-                size="small"
-              />
-              {formData.coverUrl && validateUrl(formData.coverUrl) && (
+                sx={{
+                  textTransform: "none",
+                  borderColor: "#764ba2",
+                  color: "#764ba2",
+                  "&:hover": {
+                    borderColor: "#6a3f8f",
+                    bgcolor: "rgba(118, 75, 162, 0.04)",
+                  },
+                }}
+              >
+                {coverFile ? "Change Cover Image" : "Select Cover Image"}
+                <input
+                  type="file"
+                  hidden
+                  accept="image/*"
+                  onChange={handleCoverFileChange}
+                />
+              </Button>
+              {coverFile && (
+                <Typography variant="body2" color="text.secondary">
+                  Selected: {coverFile.name} ({(coverFile.size / 1024 / 1024).toFixed(2)} MB)
+                </Typography>
+              )}
+              {coverPreview && (
                 <Box
                   sx={{
                     mt: 2,
@@ -347,7 +377,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
                   </Typography>
                   <Box
                     component="img"
-                    src={formData.coverUrl}
+                    src={coverPreview}
                     alt="Cover preview"
                     sx={{
                       maxWidth: 200,
@@ -355,9 +385,6 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
                       objectFit: "contain",
                       borderRadius: 1,
                       boxShadow: 2,
-                    }}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).style.display = "none";
                     }}
                   />
                 </Box>

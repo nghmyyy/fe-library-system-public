@@ -14,11 +14,20 @@ export const fetchAllBooks = async () => {
 };
 
 export const createNewBook = async (
-  book: BooksRequestBody
+  book: BooksRequestBody | FormData
 ): Promise<BooksResponse> => {
+  const isFormData = book instanceof FormData;
+
   const response = await apiClient.post<BooksResponse>(
     API_ENDPOINTS.BOOKS.CREATE_BOOK,
-    book
+    book,
+    isFormData
+      ? {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      : undefined
   );
   return response.data;
 };
