@@ -10,8 +10,6 @@ import {
   Box,
   Stack,
   Autocomplete,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  Alert,
 } from "@mui/material";
 //import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import { type LendingRecord } from "../type/lending.type";
