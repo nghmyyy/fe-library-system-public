@@ -73,9 +73,9 @@ export const getUserProfile = async (): Promise<UserProfileResponse> => {
 export const verifyEmail = async (
   input: VerifyEmailRequest
 ): Promise<VerifyEmailResponse> => {
-  const res = await apiClient.get(
-    `${API_ENDPOINTS.AUTH.VERIFY_EMAIL}?token=${input.token}`
-  );
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.VERIFY_EMAIL, {
+    token: input.token,
+  });
   toast.success(res.data.message);
   return res.data;
 };
