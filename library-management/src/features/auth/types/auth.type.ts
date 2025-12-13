@@ -57,3 +57,11 @@ export type UserProfileResponse = {
     created_at: any;
   };
 };
+
+export type VerifyEmailRequest = {
+  token: string;
+};
+
+export type VerifyEmailResponse = {
+  message: string;
+};

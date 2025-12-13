@@ -14,6 +14,7 @@ import { MyLendingList } from "../features/lendings/page/MyLendingList";
 import { ManageLendings } from "../features/lendings/page/ManageLendings";
 import { ResetPassword } from "../features/auth/pages/ResetPassword";
 import { ChangeAvatar } from "../features/auth/pages/ChangeAvatar";
+import VerifyEmail from "../features/auth/pages/VerifyEmail";
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
     children: [
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
+      { path: "verify-email", element: <VerifyEmail /> },
     ],
   },
   {
