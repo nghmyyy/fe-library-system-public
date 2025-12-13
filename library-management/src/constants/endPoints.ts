@@ -7,6 +7,7 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: "api/auth/reset-password",
     AVATAR: "api/auth/avatar",
     ME: "api/auth/me",
+    VERIFY_EMAIL: "api/auth/verify-email",
   },
   ACCOUNT: {
     GET_USER_BY_ID: (id: number | string) => `/api/accounts/${id}`,

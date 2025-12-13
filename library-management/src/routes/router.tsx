@@ -13,11 +13,17 @@ import { DeleteBook } from "../features/books/pages/DeleteBooks";
 import { MyLendingList } from "../features/lendings/page/MyLendingList";
 import { ManageLendings } from "../features/lendings/page/ManageLendings";
 import { ResetPassword } from "../features/auth/pages/ResetPassword";
+import { ChangeAvatar } from "../features/auth/pages/ChangeAvatar";
+import VerifyEmail from "../features/auth/pages/VerifyEmail";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <Navigate to="/auth/login" replace />,
+  },
+  {
+    path: "/verify-email",
+    element: <VerifyEmail />,
   },
   {
     path: "/auth",
