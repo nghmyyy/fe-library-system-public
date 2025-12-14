@@ -2,7 +2,6 @@ import apiClient from "../../../api/apiClient";
 import { API_ENDPOINTS } from "../../../constants/endPoints";
 import type {
   PaymentRequest,
-  PaymentStatus,
   BankInfo,
 } from "../type/payment.type";
 
