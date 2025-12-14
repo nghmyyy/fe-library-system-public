@@ -127,3 +127,19 @@ export type Disable2FAResponse = {
   message: string;
   two_factor_enabled: boolean;
 };
+
+export type BackupCodesStatusResponse = {
+  total: number;
+  used: number;
+  remaining: number;
+};
+
+export type RegenerateBackupCodesRequest = {
+  password: string;
+};
+
+export type RegenerateBackupCodesResponse = {
+  message: string;
+  backup_codes: string[];
+};
+

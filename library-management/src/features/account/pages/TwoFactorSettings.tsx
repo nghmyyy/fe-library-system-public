@@ -21,19 +21,22 @@ import { useState, useEffect } from "react";
 import SecurityIcon from "@mui/icons-material/Security";
 import EmailIcon from "@mui/icons-material/Email";
 import PhonelinkLockIcon from "@mui/icons-material/PhonelinkLock";
+import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import { useAppSelector } from "../../../store/hooks";
-import { setupTOTP, verifyTOTPSetup, enable2FA, disable2FA, getUserProfile } from "../../auth/api/auth.api";
+import { setupTOTP, verifyTOTPSetup, enable2FA, disable2FA, getUserProfile, getBackupCodesStatus, regenerateBackupCodes } from "../../auth/api/auth.api";
 import TOTPSetupDialog from "../components/TOTPSetupDialog";
+import BackupCodesDialog from "../components/BackupCodesDialog";
 import { toast } from "react-toastify";
 
 const TwoFactorSettings = () => {
     const { user } = useAppSelector((state) => state.auth);
     const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
     const [twoFactorMethod, setTwoFactorMethod] = useState<'email' | 'totp'>('email');
-    const [backupCodesRemaining, setBackupCodesRemaining] = useState(0);
+    const [backupCodesStatus, setBackupCodesStatus] = useState({ total: 0, used: 0, remaining: 0 });
     const [loading, setLoading] = useState(false);
     const [showTOTPSetup, setShowTOTPSetup] = useState(false);
     const [showDisableDialog, setShowDisableDialog] = useState(false);
+    const [showBackupCodesDialog, setShowBackupCodesDialog] = useState(false);
     const [disablePassword, setDisablePassword] = useState("");
 
     useEffect(() => {
@@ -45,7 +48,12 @@ const TwoFactorSettings = () => {
             const profile = await getUserProfile();
             setTwoFactorEnabled(profile.user.two_factor_enabled);
             setTwoFactorMethod(profile.user.two_factor_method || 'email');
-            setBackupCodesRemaining(profile.user.backup_codes_remaining || 0);
+
+            // Load backup codes status if TOTP is enabled
+            if (profile.user.two_factor_enabled && profile.user.two_factor_method === 'totp') {
+                const status = await getBackupCodesStatus();
+                setBackupCodesStatus(status);
+            }
         } catch (error) {
             console.error("Failed to load profile:", error);
         }
@@ -116,6 +124,12 @@ const TwoFactorSettings = () => {
         return response;
     };
 
+    const handleRegenerateBackupCodes = async (password: string) => {
+        const response = await regenerateBackupCodes({ password });
+        await loadUserProfile(); // Reload to get updated status
+        return response.backup_codes;
+    };
+
     return (
         <Box sx={{ maxWidth: 800, mx: "auto", p: 3 }}>
             <Typography variant="h4" gutterBottom sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -156,14 +170,22 @@ const TwoFactorSettings = () => {
                     {twoFactorEnabled && (
                         <Alert severity="success" sx={{ mb: 3 }}>
                             Your account is protected with 2FA
-                            {twoFactorMethod === 'totp' && backupCodesRemaining > 0 && (
-                                <Box sx={{ mt: 1 }}>
+                            {twoFactorMethod === 'totp' && backupCodesStatus.remaining > 0 && (
+                                <Box sx={{ mt: 1, display: "flex", gap: 1, alignItems: "center" }}>
                                     <Chip
-                                        label={`${backupCodesRemaining} backup codes remaining`}
+                                        label={`${backupCodesStatus.remaining} backup codes remaining`}
                                         size="small"
-                                        color="success"
+                                        color={backupCodesStatus.remaining < 3 ? "warning" : "success"}
                                         variant="outlined"
                                     />
+                                    <Button
+                                        size="small"
+                                        variant="outlined"
+                                        startIcon={<VpnKeyIcon />}
+                                        onClick={() => setShowBackupCodesDialog(true)}
+                                    >
+                                        Manage Backup Codes
+                                    </Button>
                                 </Box>
                             )}
                         </Alert>
@@ -269,6 +291,14 @@ const TwoFactorSettings = () => {
                     </Button>
                 </DialogActions>
             </Dialog>
+
+            {/* Backup Codes Dialog */}
+            <BackupCodesDialog
+                open={showBackupCodesDialog}
+                onClose={() => setShowBackupCodesDialog(false)}
+                onRegenerate={handleRegenerateBackupCodes}
+                currentStatus={backupCodesStatus}
+            />
         </Box>
     );
 };

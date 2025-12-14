@@ -22,6 +22,9 @@ import type {
   Enable2FAResponse,
   Disable2FARequest,
   Disable2FAResponse,
+  BackupCodesStatusResponse,
+  RegenerateBackupCodesRequest,
+  RegenerateBackupCodesResponse,
 } from "../types/auth.type";
 
 export const autheticate = async (
@@ -129,3 +132,17 @@ export const disable2FA = async (
   toast.success(res.data.message);
   return res.data;
 };
+
+export const getBackupCodesStatus = async (): Promise<BackupCodesStatusResponse> => {
+  const res = await apiClient.get(API_ENDPOINTS.AUTH.TWO_FACTOR_BACKUP_CODES);
+  return res.data;
+};
+
+export const regenerateBackupCodes = async (
+  input: RegenerateBackupCodesRequest
+): Promise<RegenerateBackupCodesResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_REGENERATE_BACKUP_CODES, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+

@@ -13,6 +13,8 @@ export const API_ENDPOINTS = {
     TWO_FACTOR_VERIFY: "api/auth/2fa/verify",
     TWO_FACTOR_ENABLE: "api/auth/2fa/enable",
     TWO_FACTOR_DISABLE: "api/auth/2fa/disable",
+    TWO_FACTOR_BACKUP_CODES: "api/auth/2fa/backup-codes",
+    TWO_FACTOR_REGENERATE_BACKUP_CODES: "api/auth/2fa/regenerate-backup-codes",
   },
   ACCOUNT: {
     GET_USER_BY_ID: (id: number | string) => `/api/accounts/${id}`,
