@@ -105,6 +105,17 @@ export const rejectLendingRequest = createAsyncThunk(
   }
 );
 
+export const cancelLendingRequest = createAsyncThunk(
+  "lending/cancel",
+  async (params: { id: string; member_id: string }) => {
+    const response = await lendingApi.cancelLendingRequest(
+      params.id,
+      params.member_id
+    );
+    return response;
+  }
+);
+
 const lendingSlice = createSlice({
   name: "lending",
   initialState,
@@ -203,6 +214,26 @@ const lendingSlice = createSlice({
         (lending) => lending.requested_id !== requestId
       );
     });
+    builder.addCase(cancelLendingRequest.fulfilled, (state, action) => {
+      const requestId = action.payload.request_id;
+
+      // Clear current request if it matches
+      if (state.currentRequest?.request_id === requestId) {
+        state.currentRequest = null;
+      }
+
+      // Update lending requests status → cancelled
+      state.lendingRequests = state.lendingRequests.map((req) =>
+        req.id === requestId ? { ...req, status: "cancelled" } : req
+      );
+
+      // Update lendings status → cancelled (keep records for UI display)
+      state.lendings = state.lendings.map((lending) =>
+        lending.requested_id === requestId
+          ? { ...lending, status: "cancelled" }
+          : lending
+      );
+    });
 
     // ========== LOADING STATES ==========
     builder
@@ -215,7 +246,8 @@ const lendingSlice = createSlice({
           fetchLendingRequestById.pending,
           confirmLendingRequest.pending,
           checkinBook.pending,
-          rejectLendingRequest.pending
+          rejectLendingRequest.pending,
+          cancelLendingRequest.pending
         ),
         (state) => {
           state.loading = true;
@@ -238,7 +270,9 @@ const lendingSlice = createSlice({
           checkinBook.fulfilled,
           checkinBook.rejected,
           rejectLendingRequest.fulfilled,
-          rejectLendingRequest.rejected
+          rejectLendingRequest.rejected,
+          cancelLendingRequest.rejected,
+          cancelLendingRequest.fulfilled
         ),
         (state) => {
           state.loading = false;

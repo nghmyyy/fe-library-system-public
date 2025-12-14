@@ -12,7 +12,7 @@ export type LoginResponse = {
     username: string;
     email: string;
     role: string;
-    avatar_url: string | null;
+    avatar_url?: string | null;
   };
 };
 

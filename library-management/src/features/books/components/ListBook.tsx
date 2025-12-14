@@ -107,6 +107,7 @@ export const ListBook = ({
 
   const handleBorrow = async (book: Book) => {
     const isInCart = cartItems.some((item) => item.id === book.id);
+    toast.info("Add successful");
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
       return;

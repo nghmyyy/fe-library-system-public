@@ -19,16 +19,17 @@ type LeftSideBarProps = {
   setOpenLeftSidebar: (open: boolean) => void;
 };
 const memberMenuForAdmin = [
-  { icon: "⚙️", label: "Change Avatar", path: "/app/change-avatar" },
+  { icon: "⚙️", label: "My Account", path: "/app/my-account" },
 ];
+
 const menuItems: Record<
   EUserRole,
   { icon: string; label: string; path: string }[]
 > = {
   member: [
-    { icon: "📚", label: "Library", path: "/library" },
+    { icon: "📚", label: "Library", path: "/app" },
+    { icon: "⚙️", label: "My Account", path: "/app/my-account" },
     { icon: "📖", label: "My Lending List", path: "/app/my-lending-list" },
-    { icon: "⚙️", label: "Change Avatar", path: "/app/change-avatar" },
   ],
   librarian: [
     { icon: "✏️", label: "Manage Books", path: "/app/manage-books" },
@@ -55,6 +56,13 @@ export const LeftSideBar = ({
 
   const handleItemClick = (path: string) => {
     setSelectedItem(path);
+
+    if (path === "/app/my-account") {
+      if (!currentUser?.id) return;
+      navigate(`/app/my-account/${currentUser.id}`);
+      return;
+    }
+
     navigate(path);
   };
 
