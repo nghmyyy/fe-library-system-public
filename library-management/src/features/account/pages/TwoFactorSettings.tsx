@@ -110,7 +110,8 @@ const TwoFactorSettings = () => {
     const handleTOTPVerifySetup = async (code: string) => {
         const response = await verifyTOTPSetup({ code });
         setTwoFactorEnabled(true);
-        setShowTOTPSetup(false);
+        // Don't close dialog here - let user view and save backup codes first
+        // Dialog will close when user clicks "Done" button
         await loadUserProfile();
         return response;
     };
