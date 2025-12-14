@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { login } from "../slice/authSlice";
 import type { LoginRequest, Verify2FARequest } from "../types/auth.type";
 import { useNavigate } from "react-router-dom";
-import EmailIcon from "@mui/icons-material/Email";
+import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
 import LoginIcon from "@mui/icons-material/Login";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
@@ -134,13 +134,13 @@ const Login = () => {
             <TextField
               fullWidth
               sx={{ mb: 2 }}
-              label="Email"
-              {...register("email", { required: "Email is required!" })}
-              error={!!errors.email}
-              helperText={errors.email?.message}
+              label="Email or Username"
+              {...register("identifier", { required: "Email or Username is required!" })}
+              error={!!errors.identifier}
+              helperText={errors.identifier?.message}
               InputProps={{
                 startAdornment: (
-                  <EmailIcon sx={{ mr: 1, color: "action.active" }} />
+                  <PersonIcon sx={{ mr: 1, color: "action.active" }} />
                 ),
               }}
             />

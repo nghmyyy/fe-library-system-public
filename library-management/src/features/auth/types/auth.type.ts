@@ -1,5 +1,5 @@
 export type LoginRequest = {
-  email: string;
+  identifier: string; // Can be email or username
   password: string;
 };
 
