@@ -58,16 +58,18 @@ const Login = () => {
 
       // If verification successful, update auth state
       if (response.token && response.user) {
-        // Store tokens
-        localStorage.setItem("token", response.token);
+        // Store tokens and user with correct keys
+        localStorage.setItem("accessToken", response.token);
         if (response.refreshToken) {
           localStorage.setItem("refreshToken", response.refreshToken);
         }
+        localStorage.setItem("user", JSON.stringify(response.user));
 
-        // Close dialog and redirect
+        // Close dialog
         setShow2FADialog(false);
-        navigate("/app");
-        window.location.reload(); // Reload to update auth state
+
+        // Reload page to let the app restore auth state from localStorage
+        window.location.href = "/app";
       }
     } catch (error: any) {
       throw error; // Let dialog handle the error
