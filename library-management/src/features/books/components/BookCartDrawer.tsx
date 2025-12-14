@@ -18,7 +18,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ShoppingCartCheckoutIcon from "@mui/icons-material/ShoppingCartCheckout";
 import { useAppSelector, useAppDispatch } from "../../../store/hooks";
-import { removeFromCart, clearCart } from "../slice/booksCartSlice";
+import { syncRemoveFromCart, syncClearCart } from "../slice/booksCartSlice";
 import { createLendingRequest } from "../../lendings/slice/lendingSlice";
 import { toast } from "react-toastify";
 import { getPdfUrl } from "../../../utils";
@@ -41,11 +41,15 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
 
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
 
-  const handleRemoveBook = (book: Book) => {
-    dispatch(removeFromCart(book));
+  const handleRemoveBook = async (book: Book) => {
+    try {
+      await dispatch(syncRemoveFromCart(book)).unwrap();
+    } catch (error) {
+      toast.error("Failed to remove book from cart");
+    }
   };
 
-  const handleClearCart = () => {
+  const handleClearCart = async () => {
     if (cartItems.length === 0) return;
 
     if (
@@ -53,7 +57,12 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
         "Are you sure you want to remove all books from your lending cart?"
       )
     ) {
-      dispatch(clearCart());
+      try {
+        await dispatch(syncClearCart()).unwrap();
+        toast.success("Cart cleared");
+      } catch (error) {
+        toast.error("Failed to clear cart");
+      }
     }
   };
 
@@ -96,7 +105,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
         onClose();
 
         // Clear cart
-        dispatch(clearCart());
+        await dispatch(syncClearCart()).unwrap();
 
         // Navigate đến MyLendingList để xem request vừa tạo
         navigate("/app/my-lending-list");

@@ -12,6 +12,19 @@ import type {
   UserProfileResponse,
   VerifyEmailRequest,
   VerifyEmailResponse,
+  SetupTOTPRequest,
+  SetupTOTPResponse,
+  VerifyTOTPSetupRequest,
+  VerifyTOTPSetupResponse,
+  Verify2FARequest,
+  Verify2FAResponse,
+  Enable2FARequest,
+  Enable2FAResponse,
+  Disable2FARequest,
+  Disable2FAResponse,
+  BackupCodesStatusResponse,
+  RegenerateBackupCodesRequest,
+  RegenerateBackupCodesResponse,
 } from "../types/auth.type";
 
 export const autheticate = async (
@@ -79,3 +92,57 @@ export const verifyEmail = async (
   toast.success(res.data.message);
   return res.data;
 };
+
+// 2FA API Functions
+export const setupTOTP = async (
+  input: SetupTOTPRequest
+): Promise<SetupTOTPResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_SETUP_TOTP, input);
+  return res.data;
+};
+
+export const verifyTOTPSetup = async (
+  input: VerifyTOTPSetupRequest
+): Promise<VerifyTOTPSetupResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_VERIFY_SETUP, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const verify2FACode = async (
+  input: Verify2FARequest
+): Promise<Verify2FAResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_VERIFY, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const enable2FA = async (
+  input: Enable2FARequest
+): Promise<Enable2FAResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_ENABLE, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const disable2FA = async (
+  input: Disable2FARequest
+): Promise<Disable2FAResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_DISABLE, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const getBackupCodesStatus = async (): Promise<BackupCodesStatusResponse> => {
+  const res = await apiClient.get(API_ENDPOINTS.AUTH.TWO_FACTOR_BACKUP_CODES);
+  return res.data;
+};
+
+export const regenerateBackupCodes = async (
+  input: RegenerateBackupCodesRequest
+): Promise<RegenerateBackupCodesResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_REGENERATE_BACKUP_CODES, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+

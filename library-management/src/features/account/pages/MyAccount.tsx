@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect as useEffectReact, useCallback } from "react";
 import {
   Box,
   Button,
@@ -24,6 +24,10 @@ import {
   Home as HomeIcon,
   Badge as BadgeIcon,
   PhotoCamera as PhotoCameraIcon,
+  AccountBalanceWallet as WalletIcon,
+  Add as AddIcon,
+  Security as SecurityIcon,
+  LockReset as LockResetIcon,
 } from "@mui/icons-material";
 import type { AccountUpdateRequest } from "../types/account.type";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
@@ -35,6 +39,12 @@ import { toast } from "react-toastify";
 import { EUserStatus } from "../../../constants/enum";
 import { getRoleColor } from "../../../utils";
 import { shallowEqual } from "react-redux";
+import { getMemberBalance } from "../../balance/api/balance.api";
+import { TopUpDialog } from "../../balance/components/TopUpDialog";
+import { PaymentDialog } from "../../payments/components/PaymentDialog";
+import type { MemberBalance } from "../../balance/type/balance.type";
+import ChangePasswordDialog from "../components/ChangePasswordDialog";
+import { useNavigate } from "react-router-dom";
 
 const statusOptions = [
   { value: "ACTIVE", label: EUserStatus.ACTIVE, color: "var(--success)" },
@@ -46,6 +56,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const MyAccount = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const currentAccount = useAppSelector(
     (state) => state.account.account,
     shallowEqual
@@ -56,6 +67,13 @@ const MyAccount = () => {
 
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [balance, setBalance] = useState<MemberBalance | null>(null);
+  const [loadingBalance, setLoadingBalance] = useState(false);
+  const [showTopUp, setShowTopUp] = useState(false);
+  const [showPayment, setShowPayment] = useState(false);
+  const [selectedFineId, setSelectedFineId] = useState<string>("");
+  const [fines, setFines] = useState<any[]>([]);
+  const [showChangePassword, setShowChangePassword] = useState(false);
 
   const {
     register,
@@ -129,6 +147,53 @@ const MyAccount = () => {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
+  };
+
+  const loadBalance = useCallback(async () => {
+    if (!currentAccount?.member_id) {
+      console.log("No member_id available for this account");
+      return;
+    }
+    setLoadingBalance(true);
+    try {
+      const response = await getMemberBalance(currentAccount.member_id);
+      if (response.balance) {
+        setBalance(response.balance);
+      }
+      // Load fines
+      const finesResponse = await fetch(
+        `${import.meta.env.VITE_API_URL}/fines?member_id=${currentAccount.member_id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }
+      );
+      if (finesResponse.ok) {
+        const finesData = await finesResponse.json();
+        setFines(finesData.fines?.filter((f: any) => !f.is_paid) || []);
+      }
+    } catch (error) {
+      console.error("Failed to load balance:", error);
+    } finally {
+      setLoadingBalance(false);
+    }
+  }, [currentAccount?.member_id]);
+
+  useEffectReact(() => {
+    loadBalance();
+  }, [loadBalance]);
+
+  const handlePayFine = (fineId: string) => {
+    setSelectedFineId(fineId);
+    setShowPayment(true);
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(amount);
   };
 
   if (loading) {
@@ -442,6 +507,243 @@ const MyAccount = () => {
                 </Paper>
               </Box>
 
+              {/* Security Settings Section - Only for current user */}
+              {isCurrentUser && (
+                <Box sx={{ mb: 4 }}>
+                  <Typography
+                    variant="h6"
+                    fontWeight={600}
+                    color="var(--blue-700)"
+                    sx={{
+                      mb: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    🔐 Security Settings
+                  </Typography>
+
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 2.5,
+                      bgcolor: "var(--bg-soft)",
+                      borderRadius: 2,
+                      borderColor: "var(--border-light)",
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <Button
+                        variant="outlined"
+                        startIcon={<SecurityIcon />}
+                        onClick={() => navigate("/app/2fa-settings")}
+                        fullWidth
+                        sx={{
+                          justifyContent: "flex-start",
+                          py: 1.5,
+                          textTransform: "none",
+                          borderColor: "var(--border-light)",
+                          color: "var(--text-primary)",
+                          "&:hover": {
+                            borderColor: "var(--blue-500)",
+                            bgcolor: "var(--blue-50)",
+                          },
+                        }}
+                      >
+                        <Box sx={{ flex: 1, textAlign: "left" }}>
+                          <Typography variant="subtitle2" fontWeight={600}>
+                            Two-Factor Authentication
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Manage your 2FA settings and methods
+                          </Typography>
+                        </Box>
+                      </Button>
+
+                      <Button
+                        variant="outlined"
+                        startIcon={<LockResetIcon />}
+                        onClick={() => setShowChangePassword(true)}
+                        fullWidth
+                        sx={{
+                          justifyContent: "flex-start",
+                          py: 1.5,
+                          textTransform: "none",
+                          borderColor: "var(--border-light)",
+                          color: "var(--text-primary)",
+                          "&:hover": {
+                            borderColor: "var(--blue-500)",
+                            bgcolor: "var(--blue-50)",
+                          },
+                        }}
+                      >
+                        <Box sx={{ flex: 1, textAlign: "left" }}>
+                          <Typography variant="subtitle2" fontWeight={600}>
+                            Change Password
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Update your account password
+                          </Typography>
+                        </Box>
+                      </Button>
+                    </Stack>
+                  </Paper>
+                </Box>
+              )}
+
+              {/* Balance Section */}
+              <Box sx={{ mb: 4 }}>
+                <Typography
+                  variant="h6"
+                  fontWeight={600}
+                  color="var(--blue-700)"
+                  sx={{
+                    mb: 2,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                  }}
+                >
+                  💰 Balance & Fines
+                </Typography>
+
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 2.5,
+                    bgcolor: "var(--bg-soft)",
+                    borderRadius: 2,
+                    borderColor: "var(--border-light)",
+                  }}
+                >
+                  {loadingBalance ? (
+                    <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
+                      <CircularProgress size={30} />
+                    </Box>
+                  ) : (
+                    <Stack spacing={2.5}>
+                      {/* Balance Display */}
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          p: 2,
+                          bgcolor: balance && balance.current >= 0 ? "#e8f5e9" : "#ffebee",
+                          borderRadius: 2,
+                        }}
+                      >
+                        <Stack direction="row" spacing={1} alignItems="center">
+                          <WalletIcon sx={{ color: balance && balance.current >= 0 ? "#2e7d32" : "#c62828" }} />
+                          <Typography variant="body2" fontWeight={600} color="text.secondary">
+                            Current Balance
+                          </Typography>
+                        </Stack>
+                        <Typography
+                          variant="h6"
+                          fontWeight={700}
+                          color={balance && balance.current >= 0 ? "#2e7d32" : "#c62828"}
+                        >
+                          {balance ? formatCurrency(balance.current) : "Loading..."}
+                        </Typography>
+                      </Box>
+
+                      {/* Borrowing Stats */}
+                      <Stack direction="row" spacing={2}>
+                        <Box sx={{ flex: 1, p: 1.5, bgcolor: "#e3f2fd", borderRadius: 1 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            Books Borrowed
+                          </Typography>
+                          <Typography variant="h6" fontWeight={600} color="#1976d2">
+                            {balance?.borrowed_books_count || 0}/10
+                          </Typography>
+                        </Box>
+                        <Box sx={{ flex: 1, p: 1.5, bgcolor: "#fff3e0", borderRadius: 1 }}>
+                          <Typography variant="caption" color="text.secondary">
+                            Unpaid Fines
+                          </Typography>
+                          <Typography variant="h6" fontWeight={600} color="#f57c00">
+                            {balance ? formatCurrency(balance.unpaid_fines) : "..."}
+                          </Typography>
+                        </Box>
+                      </Stack>
+
+                      <Divider />
+
+                      {/* Top-up Button */}
+                      <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={() => setShowTopUp(true)}
+                        fullWidth
+                        sx={{
+                          bgcolor: "#4caf50",
+                          "&:hover": { bgcolor: "#45a049" },
+                          py: 1.2,
+                          fontWeight: 600,
+                        }}
+                      >
+                        Top Up Balance
+                      </Button>
+
+                      {/* Unpaid Fines List */}
+                      {fines.length > 0 && (
+                        <>
+                          <Typography variant="subtitle2" fontWeight={600} color="error">
+                            Unpaid Fines ({fines.length})
+                          </Typography>
+                          <Stack spacing={1}>
+                            {fines.map((fine: any) => (
+                              <Paper
+                                key={fine.id}
+                                variant="outlined"
+                                sx={{
+                                  p: 1.5,
+                                  bgcolor: "#fff8f8",
+                                  borderColor: "#ffcdd2",
+                                }}
+                              >
+                                <Stack
+                                  direction="row"
+                                  justifyContent="space-between"
+                                  alignItems="center"
+                                >
+                                  <Box>
+                                    <Typography variant="body2" fontWeight={600}>
+                                      {formatCurrency(fine.amount)}
+                                    </Typography>
+                                    <Typography variant="caption" color="text.secondary">
+                                      {fine.reason || "Library fine"}
+                                    </Typography>
+                                  </Box>
+                                  <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    onClick={() => handlePayFine(fine.id)}
+                                  >
+                                    Pay Now
+                                  </Button>
+                                </Stack>
+                              </Paper>
+                            ))}
+                          </Stack>
+                        </>
+                      )}
+
+                      {balance && !balance.can_borrow && (
+                        <Alert severity="warning">
+                          {balance.current < 0
+                            ? "⚠️ Negative balance. Please pay fines to borrow books."
+                            : "⚠️ You've reached the 10-book limit. Return some books to borrow more."}
+                        </Alert>
+                      )}
+                    </Stack>
+                  )}
+                </Paper>
+              </Box>
+
               <Box>
                 <Typography
                   variant="h6"
@@ -635,6 +937,42 @@ const MyAccount = () => {
             </Box>
           </Box>
         </Paper>
+
+        {/* Change Password Dialog */}
+        <ChangePasswordDialog
+          open={showChangePassword}
+          onClose={() => setShowChangePassword(false)}
+        />
+
+        {/* Top-up Dialog */}
+        <TopUpDialog
+          open={showTopUp}
+          onClose={() => setShowTopUp(false)}
+          memberId={currentAccount?.member_id || ""}
+          memberName={currentAccount?.username}
+          onTopUpSuccess={() => {
+            loadBalance(); // Auto-refresh balance
+            toast.success("Balance refreshed!");
+          }}
+        />
+
+        {/* Payment Dialog */}
+        {selectedFineId && (
+          <PaymentDialog
+            open={showPayment}
+            onClose={() => {
+              setShowPayment(false);
+              setSelectedFineId("");
+            }}
+            fineId={selectedFineId}
+            fineAmount={fines.find((f) => f.id === selectedFineId)?.amount || 0}
+            fineReason={fines.find((f) => f.id === selectedFineId)?.reason}
+            onPaymentSuccess={() => {
+              loadBalance();
+              toast.success("Fine paid successfully!");
+            }}
+          />
+        )}
       </Box>
     </Box>
   );

@@ -8,6 +8,13 @@ export const API_ENDPOINTS = {
     AVATAR: "api/auth/avatar",
     ME: "api/auth/me",
     VERIFY_EMAIL: "api/auth/verify-email",
+    TWO_FACTOR_SETUP_TOTP: "api/auth/2fa/setup-totp",
+    TWO_FACTOR_VERIFY_SETUP: "api/auth/2fa/verify-totp-setup",
+    TWO_FACTOR_VERIFY: "api/auth/2fa/verify",
+    TWO_FACTOR_ENABLE: "api/auth/2fa/enable",
+    TWO_FACTOR_DISABLE: "api/auth/2fa/disable",
+    TWO_FACTOR_BACKUP_CODES: "api/auth/2fa/backup-codes",
+    TWO_FACTOR_REGENERATE_BACKUP_CODES: "api/auth/2fa/regenerate-backup-codes",
   },
   ACCOUNT: {
     GET_USER_BY_ID: (id: number | string) => `/api/accounts/${id}`,
@@ -60,5 +67,24 @@ export const API_ENDPOINTS = {
     CANCEL_LENDING_REQUEST: (id: number | string) =>
       `/api/lendings/cancel/${id}`,
     CHECKIN_BOOK: "/api/lendings/checkin",
+  },
+  PAYMENT: {
+    INITIATE: "/api/payment/initiate",
+    VERIFY: "/api/payment/verify",
+    GET_STATUS: (id: number | string) => `/api/payment/status/${id}`,
+    BANK_INFO: "/api/payment/bank-info",
+  },
+  BALANCE: {
+    TOP_UP: "/api/balance/top-up",
+    GET_BALANCE: (member_id: number | string) => `/api/balance/${member_id}`,
+    PAY_FINE: "/api/balance/pay-fine",
+    TOP_UP_STATUS: (request_id: string) => `/api/balance/top-up-status/${request_id}`,
+  },
+  CART: {
+    GET: "/api/cart",
+    UPDATE: "/api/cart",
+    ADD: "/api/cart/add",
+    REMOVE: (bookId: number | string) => `/api/cart/${bookId}`,
+    CLEAR: "/api/cart",
   },
 };

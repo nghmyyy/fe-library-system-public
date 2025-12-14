@@ -2,14 +2,16 @@ import { Box, TextField, Typography, Button, Divider } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { useForm } from "react-hook-form";
 import { login } from "../slice/authSlice";
-import type { LoginRequest } from "../types/auth.type";
+import type { LoginRequest, Verify2FARequest } from "../types/auth.type";
 import { useNavigate } from "react-router-dom";
-import EmailIcon from "@mui/icons-material/Email";
+import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
 import LoginIcon from "@mui/icons-material/Login";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import TwoFactorVerificationDialog from "../components/TwoFactorVerificationDialog";
+import { verify2FACode } from "../api/auth.api";
 
 const Login = () => {
   const dispatch = useAppDispatch();
@@ -21,6 +23,12 @@ const Login = () => {
   } = useForm<LoginRequest>();
   const { loading, isAuthenticated } = useAppSelector((state) => state.auth);
 
+  // 2FA state
+  const [show2FADialog, setShow2FADialog] = useState(false);
+  const [twoFactorMethod, setTwoFactorMethod] = useState<'email' | 'totp'>('email');
+  const [tempToken, setTempToken] = useState("");
+  const [verifying2FA, setVerifying2FA] = useState(false);
+
   useEffect(() => {
     if (isAuthenticated) {
       navigate("/app");
@@ -29,10 +37,50 @@ const Login = () => {
 
   const onSubmit = async (data: LoginRequest) => {
     try {
-      await dispatch(login(data)).unwrap();
-    } catch (error) {
+      const response = await dispatch(login(data)).unwrap();
+
+      // Check if 2FA is required
+      if (response.requires_2fa && response.temp_token && response.method) {
+        setShow2FADialog(true);
+        setTwoFactorMethod(response.method);
+        setTempToken(response.temp_token);
+      }
+    } catch (error: any) {
       console.log("Login error:", error);
+      // Error toast is handled by the API
     }
+  };
+
+  const handle2FAVerify = async (verifyData: Verify2FARequest) => {
+    try {
+      setVerifying2FA(true);
+      const response = await verify2FACode(verifyData);
+
+      // If verification successful, update auth state
+      if (response.token && response.user) {
+        // Store tokens and user with correct keys
+        localStorage.setItem("accessToken", response.token);
+        if (response.refreshToken) {
+          localStorage.setItem("refreshToken", response.refreshToken);
+        }
+        localStorage.setItem("user", JSON.stringify(response.user));
+
+        // Close dialog
+        setShow2FADialog(false);
+
+        // Reload page to let the app restore auth state from localStorage
+        window.location.href = "/app";
+      }
+    } catch (error: any) {
+      throw error; // Let dialog handle the error
+    } finally {
+      setVerifying2FA(false);
+    }
+  };
+
+  const handle2FACancel = () => {
+    setShow2FADialog(false);
+    setTempToken("");
   };
 
   const handleNavigateToRegister = () => {
@@ -88,13 +136,13 @@ const Login = () => {
             <TextField
               fullWidth
               sx={{ mb: 2 }}
-              label="Email"
-              {...register("email", { required: "Email is required!" })}
-              error={!!errors.email}
-              helperText={errors.email?.message}
+              label="Email or Username"
+              {...register("identifier", { required: "Email or Username is required!" })}
+              error={!!errors.identifier}
+              helperText={errors.identifier?.message}
               InputProps={{
                 startAdornment: (
-                  <EmailIcon sx={{ mr: 1, color: "action.active" }} />
+                  <PersonIcon sx={{ mr: 1, color: "action.active" }} />
                 ),
               }}
             />
@@ -171,6 +219,16 @@ const Login = () => {
           </form>
         </Box>
       </Box>
+
+      {/* 2FA Verification Dialog */}
+      <TwoFactorVerificationDialog
+        open={show2FADialog}
+        method={twoFactorMethod}
+        tempToken={tempToken}
+        onVerify={handle2FAVerify}
+        onCancel={handle2FACancel}
+        loading={verifying2FA}
+      />
     </Box>
   );
 };
