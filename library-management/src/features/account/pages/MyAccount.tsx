@@ -26,6 +26,8 @@ import {
   PhotoCamera as PhotoCameraIcon,
   AccountBalanceWallet as WalletIcon,
   Add as AddIcon,
+  Security as SecurityIcon,
+  LockReset as LockResetIcon,
 } from "@mui/icons-material";
 import type { AccountUpdateRequest } from "../types/account.type";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
@@ -41,6 +43,8 @@ import { getMemberBalance } from "../../balance/api/balance.api";
 import { TopUpDialog } from "../../balance/components/TopUpDialog";
 import { PaymentDialog } from "../../payments/components/PaymentDialog";
 import type { MemberBalance } from "../../balance/type/balance.type";
+import ChangePasswordDialog from "../components/ChangePasswordDialog";
+import { useNavigate } from "react-router-dom";
 
 const statusOptions = [
   { value: "ACTIVE", label: EUserStatus.ACTIVE, color: "var(--success)" },
@@ -52,6 +56,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
 const MyAccount = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const currentAccount = useAppSelector(
     (state) => state.account.account,
     shallowEqual
@@ -68,6 +73,7 @@ const MyAccount = () => {
   const [showPayment, setShowPayment] = useState(false);
   const [selectedFineId, setSelectedFineId] = useState<string>("");
   const [fines, setFines] = useState<any[]>([]);
+  const [showChangePassword, setShowChangePassword] = useState(false);
 
   const {
     register,
@@ -501,6 +507,91 @@ const MyAccount = () => {
                 </Paper>
               </Box>
 
+              {/* Security Settings Section - Only for current user */}
+              {isCurrentUser && (
+                <Box sx={{ mb: 4 }}>
+                  <Typography
+                    variant="h6"
+                    fontWeight={600}
+                    color="var(--blue-700)"
+                    sx={{
+                      mb: 2,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                    }}
+                  >
+                    🔐 Security Settings
+                  </Typography>
+
+                  <Paper
+                    variant="outlined"
+                    sx={{
+                      p: 2.5,
+                      bgcolor: "var(--bg-soft)",
+                      borderRadius: 2,
+                      borderColor: "var(--border-light)",
+                    }}
+                  >
+                    <Stack spacing={2}>
+                      <Button
+                        variant="outlined"
+                        startIcon={<SecurityIcon />}
+                        onClick={() => navigate("/app/2fa-settings")}
+                        fullWidth
+                        sx={{
+                          justifyContent: "flex-start",
+                          py: 1.5,
+                          textTransform: "none",
+                          borderColor: "var(--border-light)",
+                          color: "var(--text-primary)",
+                          "&:hover": {
+                            borderColor: "var(--blue-500)",
+                            bgcolor: "var(--blue-50)",
+                          },
+                        }}
+                      >
+                        <Box sx={{ flex: 1, textAlign: "left" }}>
+                          <Typography variant="subtitle2" fontWeight={600}>
+                            Two-Factor Authentication
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Manage your 2FA settings and methods
+                          </Typography>
+                        </Box>
+                      </Button>
+
+                      <Button
+                        variant="outlined"
+                        startIcon={<LockResetIcon />}
+                        onClick={() => setShowChangePassword(true)}
+                        fullWidth
+                        sx={{
+                          justifyContent: "flex-start",
+                          py: 1.5,
+                          textTransform: "none",
+                          borderColor: "var(--border-light)",
+                          color: "var(--text-primary)",
+                          "&:hover": {
+                            borderColor: "var(--blue-500)",
+                            bgcolor: "var(--blue-50)",
+                          },
+                        }}
+                      >
+                        <Box sx={{ flex: 1, textAlign: "left" }}>
+                          <Typography variant="subtitle2" fontWeight={600}>
+                            Change Password
+                          </Typography>
+                          <Typography variant="caption" color="text.secondary">
+                            Update your account password
+                          </Typography>
+                        </Box>
+                      </Button>
+                    </Stack>
+                  </Paper>
+                </Box>
+              )}
+
               {/* Balance Section */}
               <Box sx={{ mb: 4 }}>
                 <Typography
@@ -846,6 +937,12 @@ const MyAccount = () => {
             </Box>
           </Box>
         </Paper>
+
+        {/* Change Password Dialog */}
+        <ChangePasswordDialog
+          open={showChangePassword}
+          onClose={() => setShowChangePassword(false)}
+        />
 
         {/* Top-up Dialog */}
         <TopUpDialog
