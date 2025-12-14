@@ -9,14 +9,12 @@ import {
     Box,
     Stack,
     Alert,
-    CircularProgress,
     TextField,
     Divider,
     Chip,
     IconButton,
 } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import QrCodeIcon from "@mui/icons-material/QrCode";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import { getBankInfo } from "../../payments/api/payment.api";
@@ -27,7 +25,6 @@ interface TopUpDialogProps {
     onClose: () => void;
     memberId: string;
     memberName?: string;
-    onTopUpSuccess?: () => void;
 }
 
 export const TopUpDialog: React.FC<TopUpDialogProps> = ({
@@ -35,13 +32,9 @@ export const TopUpDialog: React.FC<TopUpDialogProps> = ({
     onClose,
     memberId,
     memberName,
-    onTopUpSuccess,
 }) => {
     const [amount, setAmount] = useState<string>("");
-    const [loading, setLoading] = useState(false);
     const [bankInfo, setBankInfo] = useState<BankInfo | null>(null);
-    const [error, setError] = useState<string>("");
-    const [success, setSuccess] = useState(false);
     const [copied, setCopied] = useState<string>("");
     const [referenceCode, setReferenceCode] = useState<string>("");
 
@@ -53,8 +46,6 @@ export const TopUpDialog: React.FC<TopUpDialogProps> = ({
             loadBankInfo();
             generateReferenceCode();
             setAmount("");
-            setError("");
-            setSuccess(false);
         }
     }, [open]);
 
@@ -82,8 +73,6 @@ export const TopUpDialog: React.FC<TopUpDialogProps> = ({
 
     const handleClose = () => {
         setAmount("");
-        setError("");
-        setSuccess(false);
         onClose();
     };
 
@@ -118,20 +107,6 @@ export const TopUpDialog: React.FC<TopUpDialogProps> = ({
             </DialogTitle>
             <DialogContent>
                 <Stack spacing={3} sx={{ mt: 1 }}>
-                    {loading && (
-                        <Box sx={{ display: "flex", justifyContent: "center", py: 3 }}>
-                            <CircularProgress />
-                        </Box>
-                    )}
-
-                    {error && <Alert severity="error">{error}</Alert>}
-
-                    {success && (
-                        <Alert icon={<CheckCircleIcon fontSize="inherit" />} severity="success">
-                            Balance topped up successfully!
-                        </Alert>
-                    )}
-
                     {memberName && (
                         <Box sx={{ p: 2, bgcolor: "#f5f5f5", borderRadius: 2 }}>
                             <Typography variant="body2" color="text.secondary">
