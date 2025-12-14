@@ -140,20 +140,32 @@ const authSlice = createSlice({
       // Login
       .addCase(login.fulfilled, (state, action) => {
         const data = action.payload;
-        state.token = data.token;
-        state.refreshToken = data.refreshToken;
-        state.user = {
-          ...action.payload.user,
-          avatar_url: action.payload.user.avatar_url ?? undefined,
-        };
+        
+        // Only update auth state if login is complete (not 2FA pending)
+        // When 2FA is required, token and user will be undefined
+        if (data.token && data.user) {
+          state.token = data.token;
+          state.refreshToken = data.refreshToken ?? null;
+          state.user = {
+            id: data.user.id,
+            username: data.user.username,
+            email: data.user.email,
+            role: data.user.role,
+            avatar_url: data.user.avatar_url ?? undefined,
+          };
 
-        state.isAuthenticated = true;
+          state.isAuthenticated = true;
 
-        if (typeof window !== "undefined") {
-          localStorage.setItem("accessToken", data.token);
-          localStorage.setItem("refreshToken", data.refreshToken);
-          localStorage.setItem("user", JSON.stringify(data.user));
+          if (typeof window !== "undefined") {
+            localStorage.setItem("accessToken", data.token);
+            if (data.refreshToken) {
+              localStorage.setItem("refreshToken", data.refreshToken);
+            }
+            localStorage.setItem("user", JSON.stringify(data.user));
+          }
         }
+        // If requires_2fa is true, don't update auth state
+        // The Login component will handle the 2FA flow
       })
       // Logout
       .addCase(logoutUser.fulfilled, (state) => {
