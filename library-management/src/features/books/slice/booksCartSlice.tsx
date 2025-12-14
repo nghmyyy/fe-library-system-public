@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
 import { type Book } from "../types/books.type";
 import * as cartApi from "../api/cart.api";
-import { login } from "../../auth/slice/authSlice";
+import { login, logout } from "../../auth/slice/authSlice";
 
 interface BookCartState {
   items: Book[];
@@ -16,9 +16,16 @@ const initialState: BookCartState = {
 };
 
 // Async thunks for backend sync
-export const fetchCart = createAsyncThunk("bookCart/fetchCart", async () => {
-  const response = await cartApi.getCart();
-  return response.items;
+export const fetchCart = createAsyncThunk("bookCart/fetchCart", async (_, { rejectWithValue }) => {
+  try {
+    console.log("[CART] Fetching cart from backend...");
+    const response = await cartApi.getCart();
+    console.log("[CART] Cart fetched successfully:", response.items.length, "items");
+    return response.items;
+  } catch (error: any) {
+    console.error("[CART] Failed to fetch cart:", error);
+    return rejectWithValue(error.response?.data || error.message);
+  }
 });
 
 export const syncAddToCart = createAsyncThunk(
@@ -120,6 +127,13 @@ const bookCartSlice = createSlice({
           // We just clear the local state here to prepare for the new user's cart
           state.items = [];
         }
+      })
+
+      // Listen to logout - clear local cart (backend cart remains intact)
+      .addCase(logout, (state) => {
+        state.items = [];
+        state.loading = false;
+        state.syncing = false;
       });
   },
 });
