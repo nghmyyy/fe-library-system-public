@@ -71,7 +71,7 @@ export const TopUpDialog: React.FC<TopUpDialogProps> = ({
                 if (response.request?.status === 'completed') {
                     setIsCompleted(true);
                     setIsWaitingPayment(false);
-                    toast.success("Top-up completed successfully!");
+                    toast.success("✓ Payment confirmed! Refreshing balance...");
                     if (onTopUpSuccess) {
                         onTopUpSuccess();
                     }

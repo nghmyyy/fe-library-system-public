@@ -853,6 +853,10 @@ const MyAccount = () => {
           onClose={() => setShowTopUp(false)}
           memberId={currentAccount?.member_id || ""}
           memberName={currentAccount?.username}
+          onTopUpSuccess={() => {
+            loadBalance(); // Auto-refresh balance
+            toast.success("Balance refreshed!");
+          }}
         />
 
         {/* Payment Dialog */}
