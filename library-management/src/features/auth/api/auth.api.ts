@@ -12,6 +12,16 @@ import type {
   UserProfileResponse,
   VerifyEmailRequest,
   VerifyEmailResponse,
+  SetupTOTPRequest,
+  SetupTOTPResponse,
+  VerifyTOTPSetupRequest,
+  VerifyTOTPSetupResponse,
+  Verify2FARequest,
+  Verify2FAResponse,
+  Enable2FARequest,
+  Enable2FAResponse,
+  Disable2FARequest,
+  Disable2FAResponse,
 } from "../types/auth.type";
 
 export const autheticate = async (
@@ -76,6 +86,46 @@ export const verifyEmail = async (
   const res = await apiClient.post(API_ENDPOINTS.AUTH.VERIFY_EMAIL, {
     token: input.token,
   });
+  toast.success(res.data.message);
+  return res.data;
+};
+
+// 2FA API Functions
+export const setupTOTP = async (
+  input: SetupTOTPRequest
+): Promise<SetupTOTPResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_SETUP_TOTP, input);
+  return res.data;
+};
+
+export const verifyTOTPSetup = async (
+  input: VerifyTOTPSetupRequest
+): Promise<VerifyTOTPSetupResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_VERIFY_SETUP, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const verify2FACode = async (
+  input: Verify2FARequest
+): Promise<Verify2FAResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_VERIFY, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const enable2FA = async (
+  input: Enable2FARequest
+): Promise<Enable2FAResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_ENABLE, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const disable2FA = async (
+  input: Disable2FARequest
+): Promise<Disable2FAResponse> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.TWO_FACTOR_DISABLE, input);
   toast.success(res.data.message);
   return res.data;
 };

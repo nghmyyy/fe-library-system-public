@@ -8,6 +8,11 @@ export const API_ENDPOINTS = {
     AVATAR: "api/auth/avatar",
     ME: "api/auth/me",
     VERIFY_EMAIL: "api/auth/verify-email",
+    TWO_FACTOR_SETUP_TOTP: "api/auth/2fa/setup-totp",
+    TWO_FACTOR_VERIFY_SETUP: "api/auth/2fa/verify-totp-setup",
+    TWO_FACTOR_VERIFY: "api/auth/2fa/verify",
+    TWO_FACTOR_ENABLE: "api/auth/2fa/enable",
+    TWO_FACTOR_DISABLE: "api/auth/2fa/disable",
   },
   ACCOUNT: {
     GET_USER_BY_ID: (id: number | string) => `/api/accounts/${id}`,
