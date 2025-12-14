@@ -3,6 +3,7 @@ import type { Member } from "../type/user.type";
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ToggleOnIcon from '@mui/icons-material/ToggleOn';
+import LockResetIcon from '@mui/icons-material/LockReset';
 import { EUserStatus } from "../../../constants/enum";
 
 type UserItemProps = {
@@ -10,13 +11,14 @@ type UserItemProps = {
   onDelete: (id: string | number) => void;
   onShowDetail: (id: (string | number)) => void;
   onChangeStatus: (id: string | number) => void;
+  onResetPassword: (id: string | number, name: string) => void;
 }
 
-export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserItemProps) => {
+export const UserItem = ({ user, onDelete, onChangeStatus, onShowDetail, onResetPassword }: UserItemProps) => {
   const isActive = user.status === EUserStatus.ACTIVE;
-  
+
   return (
-    <Card sx={{ 
+    <Card sx={{
       mb: 2,
       borderRadius: '12px',
       border: '1px solid var(--border-light)',
@@ -27,7 +29,7 @@ export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserIt
         borderColor: 'var(--border-primary)',
       }
     }}>
-      <Box sx={{ 
+      <Box sx={{
         p: 2.5,
         display: 'flex',
         alignItems: 'center',
@@ -35,9 +37,9 @@ export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserIt
         flexWrap: { xs: 'wrap', sm: 'nowrap' }
       }}>
         {/* Avatar */}
-        <Avatar 
-          sx={{ 
-            width: 56, 
+        <Avatar
+          sx={{
+            width: 56,
             height: 56,
             backgroundColor: 'var(--primary)',
             fontSize: '1.5rem',
@@ -49,12 +51,12 @@ export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserIt
 
         {/* User Info */}
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography 
-            variant="h5" 
-            sx={{ 
+          <Typography
+            variant="h5"
+            sx={{
               fontWeight: 600,
               mb: 1,
-              ml:0.5,
+              ml: 0.5,
               color: 'var(--text-primary)',
               width: 'fit-content'
             }}
@@ -77,14 +79,14 @@ export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserIt
         </Box>
 
         {/* Action Buttons */}
-        <Box sx={{ 
-          display: "flex", 
+        <Box sx={{
+          display: "flex",
           gap: 1,
           flexWrap: { xs: 'wrap', sm: 'nowrap' },
           width: { xs: '100%', sm: 'auto' },
           justifyContent: { xs: 'flex-end', sm: 'flex-start' }
         }}>
-          <Button 
+          <Button
             size="small"
             startIcon={<ToggleOnIcon />}
             onClick={() => onChangeStatus(user.id)}
@@ -103,7 +105,7 @@ export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserIt
           >
             Status
           </Button>
-          <Button 
+          <Button
             size="small"
             startIcon={<InfoOutlinedIcon />}
             onClick={() => onShowDetail(user.id)}
@@ -122,7 +124,26 @@ export const UserItem = ({user, onDelete, onChangeStatus, onShowDetail} : UserIt
           >
             Details
           </Button>
-          <Button 
+          <Button
+            size="small"
+            startIcon={<LockResetIcon />}
+            onClick={() => onResetPassword(user.id, user.name || 'User')}
+            sx={{
+              textTransform: 'none',
+              borderRadius: '8px',
+              px: 2,
+              color: 'var(--warning)',
+              borderColor: 'var(--warning)',
+              '&:hover': {
+                backgroundColor: 'var(--warning-light)',
+                borderColor: 'var(--warning)',
+              }
+            }}
+            variant="outlined"
+          >
+            Password
+          </Button>
+          <Button
             size="small"
             startIcon={<DeleteOutlineIcon />}
             onClick={() => onDelete(user.id)}
