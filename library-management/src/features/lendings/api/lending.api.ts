@@ -104,3 +104,14 @@ export const rejectLendingRequest = async (
   );
   return response.data;
 };
+
+export const cancelLendingRequest = async (
+  id: number | string,
+  member_id: number | string
+): Promise<{ message: string; request_id?: string | number }> => {
+  const response = await apiClient.post(
+    API_ENDPOINTS.LENDING.CANCEL_LENDING_REQUEST(id),
+    { member_id }
+  );
+  return response.data;
+};

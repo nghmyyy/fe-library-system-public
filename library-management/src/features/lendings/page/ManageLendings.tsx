@@ -90,7 +90,6 @@ export const ManageLendings = () => {
       toast.success("Request approved successfully!");
     } catch (error) {
       console.log(error);
-      toast.error("Failed to approve request");
     }
   };
 
@@ -105,7 +104,6 @@ export const ManageLendings = () => {
       toast.success("Request rejected successfully");
     } catch (err) {
       console.log(err);
-      toast.error("Failed to reject request");
     }
   };
 
@@ -124,7 +122,6 @@ export const ManageLendings = () => {
       setShowCheckInDialog(false);
     } catch (error) {
       console.log(error);
-      toast.error("Failed to check in book");
     }
   };
 

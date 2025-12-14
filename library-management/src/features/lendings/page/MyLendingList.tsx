@@ -15,6 +15,7 @@ import {
   fetchAllLendings,
   clearCreatedRequest,
   fetchLendingRequestByMemberId,
+  cancelLendingRequest,
 } from "../slice/lendingSlice";
 import { ActiveLendingsTab } from "../components/ActiveLendingTab";
 import { LendingRequestsTab } from "../components/LendingRequestTab";
@@ -103,8 +104,18 @@ export const MyLendingList = () => {
   };
 
   const handleCancelRequest = async (requestId: string) => {
-    console.log("Cancel request:", requestId);
-    toast.info("Cancel request feature coming soon!");
+    try {
+      if (myAccount?.member_id) {
+        await dispatch(
+          cancelLendingRequest({
+            id: requestId,
+            member_id: myAccount.member_id,
+          })
+        ).unwrap();
+      }
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   const handleCloseQRDialog = () => {

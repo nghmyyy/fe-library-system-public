@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
 import type {
   LoginRequest,
   LoginResponse,
@@ -25,7 +25,7 @@ export type AuthState = {
     username: string;
     email: string;
     role: string;
-    avatar_url?: string | null;
+    avatar_url?: string | undefined;
   } | null;
   token: string | null;
   refreshToken: string | null;
@@ -109,7 +109,6 @@ const authSlice = createSlice({
       state.token = null;
       state.refreshToken = null;
       state.isAuthenticated = false;
-      // Xóa localStorage nếu cần
       if (typeof window !== "undefined") {
         localStorage.removeItem("accessToken");
         localStorage.removeItem("refreshToken");
@@ -139,39 +138,22 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Login
-      .addCase(login.pending, (state) => {
-        state.loading = true;
-      })
       .addCase(login.fulfilled, (state, action) => {
         const data = action.payload;
-
         state.token = data.token;
         state.refreshToken = data.refreshToken;
-        state.user = data.user;
+        state.user = {
+          ...action.payload.user,
+          avatar_url: action.payload.user.avatar_url ?? undefined,
+        };
+
         state.isAuthenticated = true;
-        state.loading = false;
 
         if (typeof window !== "undefined") {
           localStorage.setItem("accessToken", data.token);
           localStorage.setItem("refreshToken", data.refreshToken);
           localStorage.setItem("user", JSON.stringify(data.user));
         }
-      })
-      .addCase(login.rejected, (state) => {
-        state.loading = false;
-        state.isAuthenticated = false;
-      })
-      // Register
-      .addCase(registerUser.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(registerUser.fulfilled, (state) => {
-        state.loading = false;
-        state.isAuthenticated = false;
-      })
-      .addCase(registerUser.rejected, (state) => {
-        state.loading = false;
-        state.isAuthenticated = false;
       })
       // Logout
       .addCase(logoutUser.fulfilled, (state) => {
@@ -204,29 +186,51 @@ const authSlice = createSlice({
         }
       })
       // Upload Avatar
-      .addCase(uploadUserAvatar.pending, (state) => {
-        state.avatarUploading = true;
-      })
       .addCase(uploadUserAvatar.fulfilled, (state, action) => {
-        state.avatarUploading = false;
         if (state.user) {
           state.user.avatar_url = action.payload.avatar_url;
-          // Update localStorage
           if (typeof window !== "undefined") {
             localStorage.setItem("user", JSON.stringify(state.user));
           }
         }
       })
-      .addCase(uploadUserAvatar.rejected, (state) => {
-        state.avatarUploading = false;
-      })
       // Fetch User Profile
       .addCase(fetchUserProfile.fulfilled, (state, action) => {
-        state.user = action.payload.user;
+        state.user = {
+          ...action.payload.user,
+          avatar_url: action.payload.user.avatar_url ?? undefined,
+        };
+
         if (typeof window !== "undefined") {
           localStorage.setItem("user", JSON.stringify(action.payload.user));
         }
       });
+
+    // ========== LOADING STATES ==========
+    builder
+      .addMatcher(isAnyOf(login.pending, registerUser.pending), (state) => {
+        state.loading = true;
+      })
+      .addMatcher(
+        isAnyOf(
+          login.fulfilled,
+          login.rejected,
+          registerUser.fulfilled,
+          registerUser.rejected
+        ),
+        (state) => {
+          state.loading = false;
+        }
+      )
+      .addMatcher(isAnyOf(uploadUserAvatar.pending), (state) => {
+        state.avatarUploading = true;
+      })
+      .addMatcher(
+        isAnyOf(uploadUserAvatar.fulfilled, uploadUserAvatar.rejected),
+        (state) => {
+          state.avatarUploading = false;
+        }
+      );
   },
 });
 

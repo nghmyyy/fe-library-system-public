@@ -29,6 +29,7 @@ import PersonIcon from "@mui/icons-material/Person";
 import { useState, useEffect } from "react";
 import { EUserRole } from "../../../constants/enum";
 import { getUser } from "../../user/slice/users.slice";
+import { getRoleColor } from "../../../utils";
 
 export const ResetPassword = () => {
   const dispatch = useAppDispatch();
@@ -166,9 +167,7 @@ export const ResetPassword = () => {
                           <Chip
                             label={u.role}
                             size="small"
-                            color={
-                              u.role === EUserRole.ADMIN ? "error" : "primary"
-                            }
+                            color={getRoleColor(u.role)}
                           />
                         </TableCell>
                         <TableCell>
