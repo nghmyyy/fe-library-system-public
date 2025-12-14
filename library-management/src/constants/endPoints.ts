@@ -59,4 +59,10 @@ export const API_ENDPOINTS = {
       `/api/lendings/reject/${id}`,
     CHECKIN_BOOK: "/api/lendings/checkin",
   },
+  PAYMENT: {
+    INITIATE: "/api/payment/initiate",
+    VERIFY: "/api/payment/verify",
+    GET_STATUS: (id: number | string) => `/api/payment/status/${id}`,
+    BANK_INFO: "/api/payment/bank-info",
+  },
 };
