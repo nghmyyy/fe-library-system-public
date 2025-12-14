@@ -144,16 +144,19 @@ const MyAccount = () => {
   };
 
   const loadBalance = useCallback(async () => {
-    if (!currentAccount?.id) return;
+    if (!currentAccount?.member_id) {
+      console.log("No member_id available for this account");
+      return;
+    }
     setLoadingBalance(true);
     try {
-      const response = await getMemberBalance(currentAccount.id);
+      const response = await getMemberBalance(currentAccount.member_id);
       if (response.balance) {
         setBalance(response.balance);
       }
       // Load fines
       const finesResponse = await fetch(
-        `${import.meta.env.VITE_API_URL}/fines?member_id=${currentAccount.id}`,
+        `${import.meta.env.VITE_API_URL}/fines?member_id=${currentAccount.member_id}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -169,7 +172,7 @@ const MyAccount = () => {
     } finally {
       setLoadingBalance(false);
     }
-  }, [currentAccount?.id]);
+  }, [currentAccount?.member_id]);
 
   useEffectReact(() => {
     loadBalance();
@@ -848,7 +851,7 @@ const MyAccount = () => {
         <TopUpDialog
           open={showTopUp}
           onClose={() => setShowTopUp(false)}
-          memberId={currentAccount?.id || ""}
+          memberId={currentAccount?.member_id || ""}
           memberName={currentAccount?.username}
         />
 
