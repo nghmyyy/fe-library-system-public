@@ -24,7 +24,7 @@ import { getPdfUrl } from "../../../utils";
 import { getBookById, clearSelectedBook } from "../slice/booksSlice";
 import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
-import { addToCart } from "../slice/booksCartSlice";
+import { syncAddToCart } from "../slice/booksCartSlice";
 import { PDFReaderEmbedded } from "../components/PDFReaderEmbedded";
 
 export const DetailedBook = () => {
@@ -54,7 +54,7 @@ export const DetailedBook = () => {
     navigate(lastPage);
   };
 
-  const handleOnClick = (book: Book) => {
+  const handleOnClick = async (book: Book) => {
     const isInCart = cartItems.some((item: Book) => item.id === book.id);
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
@@ -64,7 +64,12 @@ export const DetailedBook = () => {
       toast.error("This book is currently out of stock!");
       return;
     }
-    dispatch(addToCart(book));
+    try {
+      await dispatch(syncAddToCart(book)).unwrap();
+      toast.success("Book added to cart!");
+    } catch (error) {
+      toast.error("Failed to add book to cart");
+    }
   };
 
   if (loading && !selectedBook) {

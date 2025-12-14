@@ -24,7 +24,7 @@ import { EBookStatus, EDialogMode, EUserRole } from "../../../constants/enum";
 import { EditBookDialog } from "./EditBookDialog";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
-import { addToCart } from "../slice/booksCartSlice";
+import { syncAddToCart } from "../slice/booksCartSlice";
 
 type ListBookProps = {
   userRole: EUserRole;
@@ -107,7 +107,6 @@ export const ListBook = ({
 
   const handleBorrow = async (book: Book) => {
     const isInCart = cartItems.some((item) => item.id === book.id);
-    toast.info("Add successful");
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
       return;
@@ -116,7 +115,12 @@ export const ListBook = ({
       toast.error("This book is currently out of stock!");
       return;
     }
-    dispatch(addToCart(book));
+    try {
+      await dispatch(syncAddToCart(book)).unwrap();
+      toast.success("Book added to cart!");
+    } catch (error) {
+      toast.error("Failed to add book to cart");
+    }
   };
 
   const handleEditBook = (book: Book) => {
@@ -256,35 +260,35 @@ export const ListBook = ({
               {(searchQuery ||
                 selectedGenre !== "ALL" ||
                 selectedStatus !== "ALL") && (
-                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
-                  <Chip
-                    label={`${filteredBooks.length} books`}
-                    color="primary"
-                    sx={{ fontWeight: 600 }}
-                  />
-                  {searchQuery && (
+                  <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
                     <Chip
-                      label={`Searching: "${searchQuery}"`}
-                      onDelete={() => setSearchQuery("")}
-                      sx={{ fontWeight: 500 }}
+                      label={`${filteredBooks.length} books`}
+                      color="primary"
+                      sx={{ fontWeight: 600 }}
                     />
-                  )}
-                  {selectedGenre !== "ALL" && (
-                    <Chip
-                      label={`Genre: ${selectedGenre}`}
-                      onDelete={() => setSelectedGenre("ALL")}
-                      sx={{ fontWeight: 500 }}
-                    />
-                  )}
-                  {selectedStatus !== "ALL" && (
-                    <Chip
-                      label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
-                      onDelete={() => setSelectedStatus("ALL")}
-                      sx={{ fontWeight: 500 }}
-                    />
-                  )}
-                </Stack>
-              )}
+                    {searchQuery && (
+                      <Chip
+                        label={`Searching: "${searchQuery}"`}
+                        onDelete={() => setSearchQuery("")}
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )}
+                    {selectedGenre !== "ALL" && (
+                      <Chip
+                        label={`Genre: ${selectedGenre}`}
+                        onDelete={() => setSelectedGenre("ALL")}
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )}
+                    {selectedStatus !== "ALL" && (
+                      <Chip
+                        label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
+                        onDelete={() => setSelectedStatus("ALL")}
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )}
+                  </Stack>
+                )}
             </Stack>
           </Paper>
         )}

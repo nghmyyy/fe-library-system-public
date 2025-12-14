@@ -80,4 +80,11 @@ export const API_ENDPOINTS = {
     PAY_FINE: "/api/balance/pay-fine",
     TOP_UP_STATUS: (request_id: string) => `/api/balance/top-up-status/${request_id}`,
   },
+  CART: {
+    GET: "/api/cart",
+    UPDATE: "/api/cart",
+    ADD: "/api/cart/add",
+    REMOVE: (bookId: number | string) => `/api/cart/${bookId}`,
+    CLEAR: "/api/cart",
+  },
 };

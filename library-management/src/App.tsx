@@ -6,17 +6,26 @@ import { useAppDispatch, useAppSelector } from "./store/hooks";
 import { useEffect } from "react";
 import { restoreAuth } from "./features/auth/slice/authSlice";
 import { getAccountById } from "./features/account/slice/accountSlice";
+import { fetchCart } from "./features/books/slice/booksCartSlice";
+
 function App() {
   const dispatch = useAppDispatch();
   const currentUser = useAppSelector((s) => s.auth.user);
+  const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
+
   useEffect(() => {
     dispatch(restoreAuth());
   }, [dispatch]);
+
   useEffect(() => {
     if (currentUser?.id) {
       dispatch(getAccountById(currentUser.id));
+      // Fetch user's cart when authenticated
+      if (isAuthenticated) {
+        dispatch(fetchCart());
+      }
     }
-  }, [dispatch, currentUser?.id]);
+  }, [dispatch, currentUser?.id, isAuthenticated]);
   return (
     <>
       <RouterProvider router={router} />
