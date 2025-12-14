@@ -14,6 +14,10 @@ export interface TopUpRequest {
 
 export interface TopUpResponse {
   message: string;
+  request_id?: string;
+  reference_code?: string;
+  amount?: number;
+  status?: string;
   balance?: {
     previous: number;
     added: number;

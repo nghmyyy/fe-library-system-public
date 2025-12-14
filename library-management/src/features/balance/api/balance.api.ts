@@ -39,3 +39,22 @@ export const payFineWithBalance = async (
   const response = await apiClient.post(API_ENDPOINTS.BALANCE.PAY_FINE, params);
   return response.data;
 };
+
+export const getTopUpStatus = async (
+  request_id: string
+): Promise<{
+  message: string;
+  request?: {
+    id: string;
+    status: string;
+    amount: number;
+    reference_code: string;
+    created_at: any;
+    completed_at: any;
+  };
+}> => {
+  const response = await apiClient.get(
+    API_ENDPOINTS.BALANCE.TOP_UP_STATUS(request_id)
+  );
+  return response.data;
+};

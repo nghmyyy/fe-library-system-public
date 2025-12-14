@@ -71,5 +71,6 @@ export const API_ENDPOINTS = {
     TOP_UP: "/api/balance/top-up",
     GET_BALANCE: (member_id: number | string) => `/api/balance/${member_id}`,
     PAY_FINE: "/api/balance/pay-fine",
+    TOP_UP_STATUS: (request_id: string) => `/api/balance/top-up-status/${request_id}`,
   },
 };
