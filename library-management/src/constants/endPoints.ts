@@ -67,4 +67,9 @@ export const API_ENDPOINTS = {
     GET_STATUS: (id: number | string) => `/api/payment/status/${id}`,
     BANK_INFO: "/api/payment/bank-info",
   },
+  BALANCE: {
+    TOP_UP: "/api/balance/top-up",
+    GET_BALANCE: (member_id: number | string) => `/api/balance/${member_id}`,
+    PAY_FINE: "/api/balance/pay-fine",
+  },
 };
