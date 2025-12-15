@@ -7,7 +7,17 @@ import {
   type Notification,
 } from '../features/notifications/slice/notificationSlice';
 
-const SOCKET_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:3000';
+// Extract base URL from API URL (remove /api suffix if present)
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const SOCKET_URL = API_URL.endsWith('/api') 
+  ? API_URL.slice(0, -4) 
+  : API_URL.endsWith('/api/') 
+    ? API_URL.slice(0, -5)
+    : API_URL.endsWith('/')
+      ? API_URL.slice(0, -1)
+      : API_URL;
+
+console.log('Socket.IO connecting to:', SOCKET_URL);
 
 class SocketService {
   private socket: Socket | null = null;
@@ -17,6 +27,9 @@ class SocketService {
       console.log('Socket already connected');
       return;
     }
+
+    console.log('Attempting to connect to Socket.IO at:', SOCKET_URL);
+    console.log('With token:', token ? token.substring(0, 20) + '...' : 'NO TOKEN');
 
     this.socket = io(SOCKET_URL, {
       auth: {
@@ -28,25 +41,28 @@ class SocketService {
     });
 
     this.socket.on('connect', () => {
-      console.log('Socket connected');
+      console.log('✅ Socket connected successfully!');
+      console.log('Socket ID:', this.socket?.id);
       store.dispatch(setConnectionStatus(true));
       // Fetch unread count on connection
       store.dispatch(fetchUnreadCount());
     });
 
     this.socket.on('disconnect', () => {
-      console.log('Socket disconnected');
+      console.log('❌ Socket disconnected');
       store.dispatch(setConnectionStatus(false));
     });
 
     this.socket.on('connect_error', (error) => {
-      console.error('Socket connection error:', error);
+      console.error('❌ Socket connection error:', error);
+      console.error('Error message:', error.message);
       store.dispatch(setConnectionStatus(false));
     });
 
     // Listen for new lending request notifications (for librarians/admins)
     this.socket.on('new_lending_request', (data: any) => {
-      console.log('New lending request received:', data);
+      console.log('📬 New lending request received:', data);
+      console.log('Redux store state before dispatch:', store.getState().notifications);
       
       const notification: Notification = {
         id: `temp_${Date.now()}`, // Temporary ID until we get the real one
@@ -59,7 +75,9 @@ class SocketService {
         created_at: data.created_at,
       };
 
+      console.log('Dispatching notification:', notification);
       store.dispatch(addNotification(notification));
+      console.log('Redux store state after dispatch:', store.getState().notifications);
       
       // Play notification sound
       this.playNotificationSound();
