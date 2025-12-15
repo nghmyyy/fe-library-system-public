@@ -14,7 +14,6 @@ import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import LocalMallIcon from "@mui/icons-material/LocalMall";
-import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoreIcon from "@mui/icons-material/MoreVert";
 import Avatar from "@mui/material/Avatar";
 import { LeftSideBar } from "./LeftSideBar";
@@ -24,6 +23,7 @@ import { logout } from "../features/auth/slice/authSlice";
 import { toast } from "react-toastify";
 import { BookCartDrawer } from "../features/books/components/BookCartDrawer";
 import { EUserRole } from "../constants/enum";
+import NotificationBell from "../features/notifications/components/NotificationBell";
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -252,9 +252,7 @@ export const HeaderBar = () => {
                 <LocalMallIcon />
               </Badge>
             </IconButton>
-            <IconButton size="large" color="inherit">
-              <NotificationsIcon />
-            </IconButton>
+            <NotificationBell />
             <IconButton
               size="large"
               edge="end"
