@@ -42,11 +42,9 @@ const NotificationItem: React.FC<NotificationItemProps> = ({ notification }) => 
 
         // Navigate based on notification type
         if (notification.type === 'lending_request' && notification.request_id) {
-            navigate('/lendings'); // Navigate to lendings page where librarians can view requests
+            navigate('/app/manage-lendings'); // Navigate to lendings page where librarians can view requests
         } else if (notification.type === 'lending_rejected' && notification.request_id) {
-            navigate('/my-account'); // Navigate to member's account/requests page
-        } else if (notification.type === 'overdue_book' && notification.lending_id) {
-            navigate('/my-account'); // Navigate to member's borrowed books
+            navigate('/app/my-lending-list'); // Navigate to member's borrowed books
         }
     };
 

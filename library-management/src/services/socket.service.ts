@@ -87,7 +87,7 @@ class SocketService {
         pauseOnHover: true,
         draggable: true,
         onClick: () => {
-          window.location.href = '/app/lendings';
+          window.location.href = '/app/manage-lendings';
         },
       });
       
@@ -123,7 +123,7 @@ class SocketService {
         pauseOnHover: true,
         draggable: true,
         onClick: () => {
-          window.location.href = '/app/my-account';
+          window.location.href = '/app/my-lending-list';
         },
       });
       
@@ -159,7 +159,7 @@ class SocketService {
         pauseOnHover: true,
         draggable: true,
         onClick: () => {
-          window.location.href = '/app/my-account';
+          window.location.href = '/app/my-lending-list';
         },
       });
       
