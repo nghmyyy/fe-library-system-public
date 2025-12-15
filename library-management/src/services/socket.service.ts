@@ -7,16 +7,14 @@ import {
   type Notification,
 } from '../features/notifications/slice/notificationSlice';
 
-// Extract base URL from API URL (remove /api suffix if present)
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-const SOCKET_URL = API_URL.endsWith('/api') 
-  ? API_URL.slice(0, -4) 
-  : API_URL.endsWith('/api/') 
-    ? API_URL.slice(0, -5)
-    : API_URL.endsWith('/')
-      ? API_URL.slice(0, -1)
-      : API_URL;
+// Get the API URL from environment (includes /api)
+// Socket.IO server is on the base URL without /api
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
 
+// Remove /api suffix to get base server URL for Socket.IO
+const SOCKET_URL = API_URL.replace(/\/api\/?$/, '');
+
+console.log('API URL:', API_URL);
 console.log('Socket.IO connecting to:', SOCKET_URL);
 
 class SocketService {
