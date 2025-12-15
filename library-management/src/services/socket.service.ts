@@ -6,6 +6,7 @@ import {
   fetchUnreadCount,
   type Notification,
 } from '../features/notifications/slice/notificationSlice';
+import { toast } from 'react-toastify';
 
 // Get the API URL from environment (includes /api)
 // Socket.IO server is on the base URL without /api
@@ -77,6 +78,19 @@ class SocketService {
       store.dispatch(addNotification(notification));
       console.log('Redux store state after dispatch:', store.getState().notifications);
       
+      // Show toast notification
+      toast.info(`📚 ${data.message}`, {
+        position: 'top-right',
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        onClick: () => {
+          window.location.href = '/app/lendings';
+        },
+      });
+      
       // Play notification sound
       this.playNotificationSound();
       
@@ -100,6 +114,19 @@ class SocketService {
 
       store.dispatch(addNotification(notification));
       
+      // Show toast notification
+      toast.error(`❌ ${data.content}`, {
+        position: 'top-right',
+        autoClose: 7000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        onClick: () => {
+          window.location.href = '/app/my-account';
+        },
+      });
+      
       this.playNotificationSound();
       this.showBrowserNotification('Request Rejected', data.content);
     });
@@ -122,6 +149,19 @@ class SocketService {
       };
 
       store.dispatch(addNotification(notification));
+      
+      // Show toast notification
+      toast.warn(`⚠️ ${data.content}`, {
+        position: 'top-right',
+        autoClose: 8000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        onClick: () => {
+          window.location.href = '/app/my-account';
+        },
+      });
       
       this.playNotificationSound();
       this.showBrowserNotification('Overdue Book', data.content);
