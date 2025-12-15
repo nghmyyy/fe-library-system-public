@@ -1,45 +1,20 @@
-import axios from 'axios';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+import apiClient from '../../../api/apiClient';
+import { API_ENDPOINTS } from '../../../constants/endPoints';
 
 export const notificationAPI = {
   getNotifications: () => {
-    return axios.get(`${API_URL}/notifications`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    });
+    return apiClient.get(API_ENDPOINTS.NOTIFICATIONS.GET_ALL);
   },
 
   getUnreadCount: () => {
-    return axios.get(`${API_URL}/notifications/unread-count`, {
-      headers: {
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-    });
+    return apiClient.get(API_ENDPOINTS.NOTIFICATIONS.GET_UNREAD_COUNT);
   },
 
   markAsRead: (notificationId: string) => {
-    return axios.patch(
-      `${API_URL}/notifications/${notificationId}/read`,
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      }
-    );
+    return apiClient.patch(API_ENDPOINTS.NOTIFICATIONS.MARK_AS_READ(notificationId));
   },
 
   markAllAsRead: () => {
-    return axios.post(
-      `${API_URL}/notifications/mark-all-read`,
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('token')}`,
-        },
-      }
-    );
+    return apiClient.post(API_ENDPOINTS.NOTIFICATIONS.MARK_ALL_AS_READ);
   },
 };
