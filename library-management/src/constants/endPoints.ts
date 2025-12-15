@@ -87,4 +87,11 @@ export const API_ENDPOINTS = {
     REMOVE: (bookId: number | string) => `/api/cart/${bookId}`,
     CLEAR: "/api/cart",
   },
+  NOTIFICATIONS: {
+    GET_ALL: "/api/notifications",
+    GET_UNREAD_COUNT: "/api/notifications/unread-count",
+    GET_BY_ID: (id: number | string) => `/api/notifications/${id}`,
+    MARK_AS_READ: (id: number | string) => `/api/notifications/${id}/read`,
+    MARK_ALL_AS_READ: "/api/notifications/mark-all-read",
+  },
 };

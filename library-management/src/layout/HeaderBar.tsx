@@ -24,6 +24,7 @@ import { logout } from "../features/auth/slice/authSlice";
 import { toast } from "react-toastify";
 import { BookCartDrawer } from "../features/books/components/BookCartDrawer";
 import { EUserRole } from "../constants/enum";
+import NotificationBell from "../features/notifications/components/NotificationBell";
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -252,9 +253,7 @@ export const HeaderBar = () => {
                 <LocalMallIcon />
               </Badge>
             </IconButton>
-            <IconButton size="large" color="inherit">
-              <NotificationsIcon />
-            </IconButton>
+            <NotificationBell />
             <IconButton
               size="large"
               edge="end"
