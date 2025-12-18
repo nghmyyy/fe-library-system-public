@@ -225,8 +225,8 @@ export const QRScanner: React.FC<QRScannerProps> = ({
               sx={{
                 py: 2,
                 borderRadius: 2,
-                bgcolor: "#4a6fa5",
-                "&:hover": { bgcolor: "#3a5a91" },
+                bgcolor: "var(--blue-500)",
+                "&:hover": { bgcolor: "var(--blue-600)" },
               }}
             >
               Quét bằng Camera
@@ -241,15 +241,15 @@ export const QRScanner: React.FC<QRScannerProps> = ({
               sx={{
                 py: 2,
                 borderRadius: 2,
-                borderColor: "#4a6fa5",
-                color: "#4a6fa5",
+                borderColor: "var(--blue-500)",
+                color: "var(--blue-500)",
                 "&:hover": {
-                  borderColor: "#3a5a91",
-                  bgcolor: "#f0f4f8",
+                  borderColor: "var(--blue-600)",
+                  bgcolor: "var(--info-light)",
                 },
               }}
             >
-              Chọn ảnh từ thư viện
+              Select an image from the library.
             </Button>
           </Stack>
         )}
@@ -271,7 +271,8 @@ export const QRScanner: React.FC<QRScannerProps> = ({
         {isScanning && (
           <Box sx={{ mt: 2 }}>
             <Alert severity="info">
-              Hướng camera vào mã QR để quét. Mã QR sẽ tự động được nhận diện.
+              Point your camera at the QR code to scan it. The QR code will be
+              automatically recognized.
             </Alert>
           </Box>
         )}
@@ -288,7 +289,7 @@ export const QRScanner: React.FC<QRScannerProps> = ({
       {scanMode === "camera" && !isInitializing && (
         <DialogActions sx={{ p: 2.5 }}>
           <Button onClick={handleClose} variant="outlined" fullWidth>
-            Đóng
+            Close
           </Button>
         </DialogActions>
       )}

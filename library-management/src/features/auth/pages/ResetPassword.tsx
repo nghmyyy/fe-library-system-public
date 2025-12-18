@@ -207,7 +207,8 @@ export const ResetPassword = () => {
             sx={{
               p: 4,
               borderRadius: 2,
-              background: "linear-gradient(to bottom, #ffffff, #f5f5f5)",
+              background:
+                "linear-gradient(to bottom, var(--bg-primary), var(--bg-secondary))",
             }}
           >
             {/* Header */}

@@ -39,9 +39,7 @@ const getStatusColor = (status: ELendingStatus) => {
       return "success";
     case ELendingStatus.RETURNED:
       return "default";
-    case ELendingStatus.PENDING:
-      return "warning";
-    case ELendingStatus.REJECTED:
+    case ELendingStatus.OVERDUE:
       return "error";
     default:
       return "default";
@@ -56,16 +54,14 @@ const isOverdue = (dueDate: Date, status: ELendingStatus) => {
 const statusOrder: Record<ELendingStatus, number> = {
   [ELendingStatus.ACTIVE]: 1,
   [ELendingStatus.RETURNED]: 2,
-  [ELendingStatus.PENDING]: 3,
-  [ELendingStatus.REJECTED]: 4,
+  [ELendingStatus.OVERDUE]: 3,
 };
 
 const filterOptions = [
   { value: "all", label: "All" },
   { value: ELendingStatus.ACTIVE, label: "Active" },
   { value: ELendingStatus.RETURNED, label: "Returned" },
-  { value: ELendingStatus.PENDING, label: "Pending" },
-  { value: ELendingStatus.REJECTED, label: "rejected" },
+  { value: ELendingStatus.OVERDUE, label: "Overdue" },
 ] as const;
 
 export const ActiveLendingsTab: React.FC<ActiveLendingsTabProps> = ({
@@ -183,7 +179,7 @@ export const ActiveLendingsTab: React.FC<ActiveLendingsTabProps> = ({
         /* Table */
         <TableContainer sx={{ maxHeight: 500 }}>
           <Table stickyHeader>
-            <TableHead sx={{ bgcolor: "#f8fafc" }}>
+            <TableHead sx={{ bgcolor: "var(--gray-50)" }}>
               <TableRow>
                 {showMemberInfo && (
                   <TableCell>

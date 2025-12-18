@@ -83,7 +83,8 @@ export const LendingRequestDialog = ({
       <DialogTitle
         sx={{
           pb: 1,
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          background:
+            "linear-gradient(135deg, var(--blue-500) 0%, var(--gradient-purple-end) 100%)",
           color: "white",
         }}
       >

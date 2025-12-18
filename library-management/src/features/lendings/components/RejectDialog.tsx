@@ -72,15 +72,7 @@ export const RejectDialog: React.FC<RejectDialogProps> = ({
         <Button onClick={handleClose} variant="outlined">
           Cancel
         </Button>
-        <Button
-          onClick={handleConfirm}
-          variant="contained"
-          color="error"
-          sx={{
-            bgcolor: "#d32f2f",
-            "&:hover": { bgcolor: "#c62828" },
-          }}
-        >
+        <Button onClick={handleConfirm} variant="contained" color="error">
           Reject Request
         </Button>
       </DialogActions>

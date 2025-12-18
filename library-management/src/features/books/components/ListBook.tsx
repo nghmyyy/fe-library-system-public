@@ -144,7 +144,7 @@ export const ListBook = ({
   };
 
   return (
-    <Box sx={{ minHeight: "100vh", bgcolor: "#f8fafc", py: 4 }}>
+    <Box sx={{ minHeight: "100vh", bgcolor: "var(--bg-secondary)", py: 4 }}>
       <Container maxWidth={containerMaxWidth}>
         {/* Search & Filters Section */}
         {showFilters && (
@@ -157,6 +157,8 @@ export const ListBook = ({
               mt: -2,
               position: "relative",
               zIndex: 10,
+              bgcolor: "var(--surface)",
+              color: "var(--text-primary)",
             }}
           >
             <Stack spacing={2}>
@@ -180,7 +182,7 @@ export const ListBook = ({
                     borderRadius: 2,
                     fontSize: "1rem",
                     "&.Mui-focused fieldset": {
-                      borderColor: "#4a6fa5",
+                      borderColor: "var(--blue-500)",
                       borderWidth: 2,
                     },
                   },
@@ -198,7 +200,7 @@ export const ListBook = ({
                     sx={{
                       borderRadius: 2,
                       "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                        borderColor: "#4a6fa5",
+                        borderColor: "var(--blue-500)",
                       },
                     }}
                   >
@@ -219,7 +221,10 @@ export const ListBook = ({
                     sx={{
                       borderRadius: 2,
                       "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                        borderColor: "#4a6fa5",
+                        "&:hover": {
+                          borderColor: "var(--blue-500)",
+                          bgcolor: "var(--surface-hover)",
+                        },
                       },
                     }}
                   >
@@ -241,14 +246,14 @@ export const ListBook = ({
                   onClick={handleResetFilters}
                   sx={{
                     borderRadius: 2,
-                    borderColor: "#cbd5e1",
-                    color: "#64748b",
+                    borderColor: "var(--gray-300)",
+                    color: "var(--gray-500)",
                     fontWeight: 600,
                     textTransform: "none",
                     px: 3,
                     "&:hover": {
-                      borderColor: "#4a6fa5",
-                      bgcolor: "#f8fafc",
+                      borderColor: "var(--blue-500)",
+                      bgcolor: "var(--gray-50)",
                     },
                   }}
                 >
@@ -260,35 +265,35 @@ export const ListBook = ({
               {(searchQuery ||
                 selectedGenre !== "ALL" ||
                 selectedStatus !== "ALL") && (
-                  <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                  <Chip
+                    label={`${filteredBooks.length} books`}
+                    color="primary"
+                    sx={{ fontWeight: 600 }}
+                  />
+                  {searchQuery && (
                     <Chip
-                      label={`${filteredBooks.length} books`}
-                      color="primary"
-                      sx={{ fontWeight: 600 }}
+                      label={`Searching: "${searchQuery}"`}
+                      onDelete={() => setSearchQuery("")}
+                      sx={{ fontWeight: 500 }}
                     />
-                    {searchQuery && (
-                      <Chip
-                        label={`Searching: "${searchQuery}"`}
-                        onDelete={() => setSearchQuery("")}
-                        sx={{ fontWeight: 500 }}
-                      />
-                    )}
-                    {selectedGenre !== "ALL" && (
-                      <Chip
-                        label={`Genre: ${selectedGenre}`}
-                        onDelete={() => setSelectedGenre("ALL")}
-                        sx={{ fontWeight: 500 }}
-                      />
-                    )}
-                    {selectedStatus !== "ALL" && (
-                      <Chip
-                        label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
-                        onDelete={() => setSelectedStatus("ALL")}
-                        sx={{ fontWeight: 500 }}
-                      />
-                    )}
-                  </Stack>
-                )}
+                  )}
+                  {selectedGenre !== "ALL" && (
+                    <Chip
+                      label={`Genre: ${selectedGenre}`}
+                      onDelete={() => setSelectedGenre("ALL")}
+                      sx={{ fontWeight: 500 }}
+                    />
+                  )}
+                  {selectedStatus !== "ALL" && (
+                    <Chip
+                      label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
+                      onDelete={() => setSelectedStatus("ALL")}
+                      sx={{ fontWeight: 500 }}
+                    />
+                  )}
+                </Stack>
+              )}
             </Stack>
           </Paper>
         )}
@@ -303,7 +308,7 @@ export const ListBook = ({
               minHeight: "400px",
             }}
           >
-            <CircularProgress size={60} sx={{ color: "#4a6fa5" }} />
+            <CircularProgress size={60} sx={{ color: "var(--blue-500)" }} />
           </Box>
         )}
 
@@ -355,11 +360,11 @@ export const ListBook = ({
                 variant="contained"
                 onClick={handleResetFilters}
                 sx={{
-                  bgcolor: "#4a6fa5",
+                  bgcolor: "var(--blue-500)",
                   fontWeight: 600,
                   textTransform: "none",
                   "&:hover": {
-                    bgcolor: "#3a5a91",
+                    bgcolor: "var(--blue-600)",
                   },
                 }}
               >
@@ -423,9 +428,9 @@ export const ListBook = ({
                     "& .MuiPaginationItem-root": {
                       fontWeight: 600,
                       "&.Mui-selected": {
-                        bgcolor: "#4a6fa5",
+                        bgcolor: "var(--blue-500)",
                         "&:hover": {
-                          bgcolor: "#3a5a91",
+                          bgcolor: "var(--blue-600)",
                         },
                       },
                     },

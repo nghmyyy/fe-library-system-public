@@ -87,6 +87,7 @@ export const ManageLendings = () => {
   const handleApprove = async (requestId: string) => {
     try {
       await dispatch(confirmLendingRequest(requestId)).unwrap();
+      await dispatch(fetchAllLendings());
       toast.success("Request approved successfully!");
     } catch (error) {
       console.log(error);
@@ -191,8 +192,8 @@ export const ManageLendings = () => {
             variant="contained"
             onClick={() => setShowCheckInDialog(true)}
             sx={{
-              bgcolor: "#4a6fa5",
-              "&:hover": { bgcolor: "#3a5a91" },
+              bgcolor: "var(--blue-500)",
+              "&:hover": { bgcolor: "var(--blue-600)" },
             }}
           >
             Check In Book

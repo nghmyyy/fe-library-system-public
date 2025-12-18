@@ -25,7 +25,9 @@ const Login = () => {
 
   // 2FA state
   const [show2FADialog, setShow2FADialog] = useState(false);
-  const [twoFactorMethod, setTwoFactorMethod] = useState<'email' | 'totp'>('email');
+  const [twoFactorMethod, setTwoFactorMethod] = useState<"email" | "totp">(
+    "email"
+  );
   const [tempToken, setTempToken] = useState("");
   const [verifying2FA, setVerifying2FA] = useState(false);
 
@@ -95,17 +97,17 @@ const Login = () => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        background: "var(--bg-secondary)",
+        bgcolor: "background.default",
       }}
     >
       <Box
         sx={{
-          boxShadow: "var(--shadow-xl)",
+          boxShadow: 4,
           maxWidth: "450px",
           width: "100%",
-          backdropFilter: "blur(10px)",
-          background: "rgba(255, 255, 255, 0.95)",
-          borderRadius: "1.5rem",
+          bgcolor: "background.paper",
+          borderRadius: 3,
+          overflow: "hidden",
           mt: 2,
         }}
       >
@@ -114,11 +116,8 @@ const Login = () => {
           sx={{
             textAlign: "center",
             p: 4,
-            borderTopLeftRadius: "1.5rem",
-            borderTopRightRadius: "1.5rem",
-            background:
-              "linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)",
-            zIndex: 1,
+            background: (theme) =>
+              `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
           }}
         >
           <MenuBookIcon sx={{ fontSize: 48, color: "white", mb: 1 }} />
@@ -126,7 +125,7 @@ const Login = () => {
             Library
           </Typography>
           <Typography variant="subtitle1" color="white">
-            Your digital library — Unlocking knowledge, empowering minds
+            Your digital library – Unlocking knowledge, empowering minds
           </Typography>
         </Box>
 
@@ -137,7 +136,9 @@ const Login = () => {
               fullWidth
               sx={{ mb: 2 }}
               label="Email or Username"
-              {...register("identifier", { required: "Email or Username is required!" })}
+              {...register("identifier", {
+                required: "Email or Username is required!",
+              })}
               error={!!errors.identifier}
               helperText={errors.identifier?.message}
               InputProps={{
@@ -209,8 +210,6 @@ const Login = () => {
                 borderWidth: 2,
                 "&:hover": {
                   borderWidth: 2,
-                  bgcolor: "primary.light",
-                  color: "white",
                 },
               }}
             >

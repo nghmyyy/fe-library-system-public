@@ -47,18 +47,18 @@ const Register = () => {
         display: "flex",
         justifyContent: "center",
         alignItems: "center",
-        background: "var(--bg-secondary)",
+        bgcolor: "background.default",
         py: 4,
       }}
     >
       <Box
         sx={{
-          boxShadow: "var(--shadow-xl)",
+          boxShadow: 4,
           maxWidth: "450px",
           width: "100%",
-          backdropFilter: "blur(10px)",
-          background: "rgba(255, 255, 255, 0.95)",
-          borderRadius: "1.5rem",
+          bgcolor: "background.paper",
+          borderRadius: 3,
+          overflow: "hidden",
           my: 2,
         }}
       >
@@ -67,11 +67,8 @@ const Register = () => {
           sx={{
             textAlign: "center",
             p: 4,
-            borderTopLeftRadius: "1.5rem",
-            borderTopRightRadius: "1.5rem",
-            background:
-              "linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)",
-            zIndex: 1,
+            background: (theme) =>
+              `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
           }}
         >
           <Typography variant="h4" fontWeight="bold" sx={{ color: "white" }}>
@@ -209,8 +206,6 @@ const Register = () => {
                 borderWidth: 2,
                 "&:hover": {
                   borderWidth: 2,
-                  bgcolor: "primary.light",
-                  color: "white",
                 },
               }}
             >

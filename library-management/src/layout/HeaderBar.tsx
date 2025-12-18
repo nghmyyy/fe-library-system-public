@@ -14,7 +14,8 @@ import MenuIcon from "@mui/icons-material/Menu";
 import SearchIcon from "@mui/icons-material/Search";
 import AccountCircle from "@mui/icons-material/AccountCircle";
 import LocalMallIcon from "@mui/icons-material/LocalMall";
-import NotificationsIcon from "@mui/icons-material/Notifications";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import Brightness7Icon from "@mui/icons-material/Brightness7";
 import MoreIcon from "@mui/icons-material/MoreVert";
 import Avatar from "@mui/material/Avatar";
 import { LeftSideBar } from "./LeftSideBar";
@@ -25,6 +26,7 @@ import { toast } from "react-toastify";
 import { BookCartDrawer } from "../features/books/components/BookCartDrawer";
 import { EUserRole } from "../constants/enum";
 import NotificationBell from "../features/notifications/components/NotificationBell";
+import { useTheme } from "../theme/ThemeContext";
 
 const Search = styled("div")(({ theme }) => ({
   position: "relative",
@@ -73,6 +75,8 @@ export const HeaderBar = () => {
   const currentUser = useAppSelector((state) => state.auth.user);
   const cartItems = useAppSelector((state) => state.bookCart.items);
   const myAccount = useAppSelector((s) => s.account.account);
+  const { mode, toggleTheme } = useTheme(); // Add theme context
+
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileMoreAnchorEl, setMobileMoreAnchorEl] =
     React.useState<null | HTMLElement>(null);
@@ -172,17 +176,11 @@ export const HeaderBar = () => {
         </IconButton>
         <p>Lending Book Cart</p>
       </MenuItem>
-      <MenuItem>
-        <IconButton
-          size="large"
-          aria-label="show 17 new notifications"
-          color="inherit"
-        >
-          <Badge badgeContent={17} color="error">
-            <NotificationsIcon />
-          </Badge>
+      <MenuItem onClick={toggleTheme}>
+        <IconButton size="large" color="inherit">
+          {mode === "dark" ? <Brightness7Icon /> : <Brightness4Icon />}
         </IconButton>
-        <p>Notifications</p>
+        <p>{mode === "dark" ? "Light Mode" : "Dark Mode"}</p>
       </MenuItem>
       <MenuItem onClick={handleProfileMenuOpen}>
         <IconButton
@@ -209,7 +207,7 @@ export const HeaderBar = () => {
 
   return (
     <Box sx={{ flexGrow: 1 }}>
-      <AppBar position="static">
+      <AppBar position="fixed">
         <Toolbar>
           <IconButton
             size="large"
@@ -242,7 +240,13 @@ export const HeaderBar = () => {
             />
           </Search>
           <Box sx={{ flexGrow: 1 }} />
-          <Box sx={{ display: { xs: "none", md: "flex" } }}>
+          <Box
+            sx={{
+              display: { xs: "none", md: "flex" },
+              alignItems: "center",
+              gap: 1,
+            }}
+          >
             <IconButton
               size="large"
               color="inherit"
@@ -254,9 +258,17 @@ export const HeaderBar = () => {
               </Badge>
             </IconButton>
             <NotificationBell />
+            {/* Theme Toggle Button */}
             <IconButton
               size="large"
-              edge="end"
+              color="inherit"
+              onClick={toggleTheme}
+              aria-label="toggle theme"
+            >
+              {mode === "dark" ? <Brightness7Icon /> : <Brightness4Icon />}
+            </IconButton>
+            <IconButton
+              size="large"
               aria-label="account of current user"
               aria-controls={menuId}
               aria-haspopup="true"

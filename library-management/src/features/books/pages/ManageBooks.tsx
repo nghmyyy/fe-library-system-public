@@ -62,24 +62,26 @@ export const ManageBooks = () => {
         alignItems="center"
         minHeight="400px"
       >
-        <CircularProgress size={60} sx={{ color: "#4a6fa5" }} />
+        <CircularProgress size={60} sx={{ color: "var(--primary)" }} />
       </Box>
     );
   }
 
   return (
-    <Box sx={{ bgcolor: "white", minHeight: "100vh", py: 4 }}>
+    <Box sx={{ bgcolor: "var(--bg-primary)", minHeight: "100vh", py: 4 }}>
       <Container maxWidth="xl">
         {/* Hero Header Section */}
         <Paper
           elevation={0}
           sx={{
-            color: "white",
+            background:
+              "linear-gradient(135deg, var(--gradient-purple-start) 0%, var(--gradient-purple-end) 100%)",
+            color: "var(--text-inverse)",
             p: 4,
             borderRadius: 3,
             mb: 4,
             my: 2,
-            boxShadow: "0 4px 20px rgba(102, 126, 234, 0.15)",
+            boxShadow: "var(--shadow-xl)",
             position: "relative",
             overflow: "hidden",
             "&::before": {
@@ -146,19 +148,19 @@ export const ManageBooks = () => {
               startIcon={<AddIcon />}
               onClick={handleShowAddBookDialog}
               sx={{
-                bgcolor: "white",
-                color: "#667eea",
+                bgcolor: "var(--surface)",
+                color: "var(--primary)",
                 fontWeight: 700,
                 fontSize: "1rem",
                 textTransform: "none",
                 px: 4,
                 py: 1.5,
                 borderRadius: 2,
-                boxShadow: "0 4px 14px rgba(0, 0, 0, 0.15)",
+                boxShadow: "var(--shadow-lg)",
                 "&:hover": {
-                  bgcolor: "rgba(255, 255, 255, 0.95)",
+                  bgcolor: "var(--surface-hover)",
                   transform: "translateY(-2px)",
-                  boxShadow: "0 6px 20px rgba(0, 0, 0, 0.2)",
+                  boxShadow: "var(--shadow-xl)",
                 },
                 transition: "all 0.3s ease",
               }}
@@ -187,15 +189,15 @@ export const ManageBooks = () => {
             sx={{
               p: 3,
               borderRadius: 3,
-              bgcolor: "white",
-              border: "2px solid #667eea",
+              bgcolor: "var(--surface)",
+              border: "2px solid var(--primary)",
               position: "relative",
               overflow: "hidden",
               transition: "all 0.3s ease",
               "&:hover": {
                 transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(102, 126, 234, 0.15)",
-                borderColor: "#764ba2",
+                boxShadow: "var(--shadow-xl)",
+                borderColor: "var(--primary-hover)",
               },
             }}
           >
@@ -205,19 +207,21 @@ export const ManageBooks = () => {
                   sx={{
                     p: 1,
                     borderRadius: 2,
-                    bgcolor: "rgba(102, 126, 234, 0.1)",
+                    bgcolor: "var(--primary-lightest)",
                     display: "flex",
                     alignItems: "center",
                   }}
                 >
-                  <MenuBookIcon sx={{ fontSize: 28, color: "#667eea" }} />
+                  <MenuBookIcon
+                    sx={{ fontSize: 28, color: "var(--primary)" }}
+                  />
                 </Box>
                 <Chip
                   label="Total"
                   size="small"
                   sx={{
-                    bgcolor: "rgba(102, 126, 234, 0.1)",
-                    color: "#667eea",
+                    bgcolor: "var(--primary-lightest)",
+                    color: "var(--primary)",
                     fontWeight: 600,
                     fontSize: "0.7rem",
                   }}
@@ -228,7 +232,7 @@ export const ManageBooks = () => {
                 sx={{
                   fontWeight: 800,
                   fontSize: "2.5rem",
-                  color: "#667eea",
+                  color: "var(--primary)",
                 }}
               >
                 {stats.total}
@@ -236,7 +240,7 @@ export const ManageBooks = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "text.secondary",
+                  color: "var(--text-secondary)",
                   fontWeight: 500,
                 }}
               >
@@ -250,15 +254,15 @@ export const ManageBooks = () => {
             sx={{
               p: 3,
               borderRadius: 3,
-              bgcolor: "white",
-              border: "2px solid #11998e",
+              bgcolor: "var(--surface)",
+              border: "2px solid var(--status-available)",
               position: "relative",
               overflow: "hidden",
               transition: "all 0.3s ease",
               "&:hover": {
                 transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(17, 153, 142, 0.15)",
-                borderColor: "#38ef7d",
+                boxShadow: "var(--shadow-xl)",
+                borderColor: "var(--status-available-hover)",
               },
             }}
           >
@@ -268,19 +272,21 @@ export const ManageBooks = () => {
                   sx={{
                     p: 1,
                     borderRadius: 2,
-                    bgcolor: "rgba(17, 153, 142, 0.1)",
+                    bgcolor: "var(--status-available-light)",
                     display: "flex",
                     alignItems: "center",
                   }}
                 >
-                  <CheckCircleIcon sx={{ fontSize: 28, color: "#11998e" }} />
+                  <CheckCircleIcon
+                    sx={{ fontSize: 28, color: "var(--status-available)" }}
+                  />
                 </Box>
                 <Chip
                   label="Available"
                   size="small"
                   sx={{
-                    bgcolor: "rgba(17, 153, 142, 0.1)",
-                    color: "#11998e",
+                    bgcolor: "var(--status-available-light)",
+                    color: "var(--status-available)",
                     fontWeight: 600,
                     fontSize: "0.7rem",
                   }}
@@ -291,7 +297,7 @@ export const ManageBooks = () => {
                 sx={{
                   fontWeight: 800,
                   fontSize: "2.5rem",
-                  color: "#11998e",
+                  color: "var(--status-available)",
                 }}
               >
                 {stats.available}
@@ -299,7 +305,7 @@ export const ManageBooks = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "text.secondary",
+                  color: "var(--text-secondary)",
                   fontWeight: 500,
                 }}
               >
@@ -313,15 +319,15 @@ export const ManageBooks = () => {
             sx={{
               p: 3,
               borderRadius: 3,
-              bgcolor: "white",
-              border: "2px solid #f093fb",
+              bgcolor: "var(--surface)",
+              border: "2px solid var(--status-checked-out)",
               position: "relative",
               overflow: "hidden",
               transition: "all 0.3s ease",
               "&:hover": {
                 transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(240, 147, 251, 0.15)",
-                borderColor: "#f093fb",
+                boxShadow: "var(--shadow-xl)",
+                borderColor: "var(--status-checked-out-hover)",
               },
             }}
           >
@@ -331,19 +337,21 @@ export const ManageBooks = () => {
                   sx={{
                     p: 1,
                     borderRadius: 2,
-                    bgcolor: "rgba(240, 147, 251, 0.1)",
+                    bgcolor: "var(--status-checked-out-light)",
                     display: "flex",
                     alignItems: "center",
                   }}
                 >
-                  <HourglassEmptyIcon sx={{ fontSize: 28, color: "#f093fb" }} />
+                  <HourglassEmptyIcon
+                    sx={{ fontSize: 28, color: "var(--status-checked-out)" }}
+                  />
                 </Box>
                 <Chip
                   label="Checked Out"
                   size="small"
                   sx={{
-                    bgcolor: "rgba(240, 147, 251, 0.1)",
-                    color: "#f093fb",
+                    bgcolor: "var(--status-checked-out-light)",
+                    color: "var(--status-checked-out)",
                     fontWeight: 600,
                     fontSize: "0.7rem",
                   }}
@@ -354,7 +362,7 @@ export const ManageBooks = () => {
                 sx={{
                   fontWeight: 800,
                   fontSize: "2.5rem",
-                  color: "#f093fb",
+                  color: "var(--status-checked-out)",
                 }}
               >
                 {stats.allCheckedOut}
@@ -362,7 +370,7 @@ export const ManageBooks = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "text.secondary",
+                  color: "var(--text-secondary)",
                   fontWeight: 500,
                 }}
               >
@@ -376,15 +384,15 @@ export const ManageBooks = () => {
             sx={{
               p: 3,
               borderRadius: 3,
-              bgcolor: "white",
-              border: "2px solid #fa709a",
+              bgcolor: "var(--surface)",
+              border: "2px solid var(--status-no-copies)",
               position: "relative",
               overflow: "hidden",
               transition: "all 0.3s ease",
               "&:hover": {
                 transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(250, 112, 154, 0.15)",
-                borderColor: "#fa709a",
+                boxShadow: "var(--shadow-xl)",
+                borderColor: "var(--status-no-copies-hover)",
               },
             }}
           >
@@ -394,19 +402,21 @@ export const ManageBooks = () => {
                   sx={{
                     p: 1,
                     borderRadius: 2,
-                    bgcolor: "rgba(250, 112, 154, 0.1)",
+                    bgcolor: "var(--status-no-copies-light)",
                     display: "flex",
                     alignItems: "center",
                   }}
                 >
-                  <CancelIcon sx={{ fontSize: 28, color: "#fa709a" }} />
+                  <CancelIcon
+                    sx={{ fontSize: 28, color: "var(--status-no-copies)" }}
+                  />
                 </Box>
                 <Chip
                   label="No Copies"
                   size="small"
                   sx={{
-                    bgcolor: "rgba(250, 112, 154, 0.1)",
-                    color: "#fa709a",
+                    bgcolor: "var(--status-no-copies-light)",
+                    color: "var(--status-no-copies)",
                     fontWeight: 600,
                     fontSize: "0.7rem",
                   }}
@@ -417,7 +427,7 @@ export const ManageBooks = () => {
                 sx={{
                   fontWeight: 800,
                   fontSize: "2.5rem",
-                  color: "#fa709a",
+                  color: "var(--status-no-copies)",
                 }}
               >
                 {stats.noCopies}
@@ -425,7 +435,7 @@ export const ManageBooks = () => {
               <Typography
                 variant="body2"
                 sx={{
-                  color: "text.secondary",
+                  color: "var(--text-secondary)",
                   fontWeight: 500,
                 }}
               >
