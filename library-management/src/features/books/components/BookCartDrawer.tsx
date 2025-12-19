@@ -139,7 +139,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
               justifyContent: "space-between",
               borderBottom: 1,
               borderColor: "divider",
-              bgcolor: "#4a6fa5",
+              bgcolor: "var(--blue-500)",
               color: "white",
             }}
           >
@@ -159,7 +159,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   textAlign: "center",
                   py: 8,
                   px: 2,
-                  bgcolor: "#f8fafc",
+                  bgcolor: "var(--gray-50)",
                 }}
               >
                 <Typography variant="h3" sx={{ mb: 2 }}>
@@ -178,7 +178,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   <Box key={book.id}>
                     <ListItem
                       sx={{
-                        bgcolor: "#f8fafc",
+                        bgcolor: "var(--gray-50)",
                         borderRadius: 2,
                         mb: 2,
                         p: 2,
@@ -203,13 +203,13 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                       <ListItemAvatar>
                         <Avatar
                           variant="rounded"
-                          src={getPdfUrl(book.id)}
+                          src={getPdfUrl(book.cover_url)}
                           alt={book.title}
                           sx={{
                             width: 60,
                             height: 80,
                             mr: 1,
-                            bgcolor: "#e0e7ff",
+                            bgcolor: "var(--gray-50)",
                           }}
                         >
                           📖
@@ -241,8 +241,8 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                               sx={{
                                 px: 1,
                                 py: 0.25,
-                                bgcolor: "#dbeafe",
-                                color: "#1e40af",
+                                bgcolor: "var(--bg-secondary)",
+                                color: "var(--info)",
                                 borderRadius: 1,
                                 display: "inline-block",
                                 fontWeight: 600,
@@ -269,7 +269,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                 p: 2,
                 borderTop: 1,
                 borderColor: "divider",
-                bgcolor: "#f8fafc",
+                bgcolor: "var(--gray-50)",
               }}
             >
               <Stack spacing={2}>
@@ -289,7 +289,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   <Typography
                     variant="h6"
                     fontWeight={700}
-                    sx={{ color: "#4a6fa5" }}
+                    sx={{ color: "var(--blue-500)" }}
                   >
                     {cartItems.length}
                   </Typography>
@@ -302,12 +302,12 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   startIcon={<ShoppingCartCheckoutIcon />}
                   onClick={handleCheckout}
                   sx={{
-                    bgcolor: "#4a6fa5",
+                    bgcolor: "var(--blue-500)",
                     fontWeight: 600,
                     textTransform: "none",
                     py: 1.5,
                     "&:hover": {
-                      bgcolor: "#3a5a91",
+                      bgcolor: "var(--blue-600)",
                     },
                   }}
                 >
@@ -319,13 +319,13 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   fullWidth
                   onClick={handleClearCart}
                   sx={{
-                    borderColor: "#ef4444",
-                    color: "#ef4444",
+                    borderColor: "var(--error)",
+                    color: "var(--error)",
                     fontWeight: 600,
                     textTransform: "none",
                     "&:hover": {
-                      borderColor: "#dc2626",
-                      bgcolor: "#fee2e2",
+                      borderColor: "var(--error-dark)",
+                      bgcolor: "var(--error-light)",
                     },
                   }}
                 >

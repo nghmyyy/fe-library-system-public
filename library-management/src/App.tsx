@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { restoreAuth } from "./features/auth/slice/authSlice";
 import { getAccountById } from "./features/account/slice/accountSlice";
 import { fetchCart } from "./features/books/slice/booksCartSlice";
+import { ThemeProvider } from "./theme/ThemeContext";
 
 function App() {
   const dispatch = useAppDispatch();
@@ -28,15 +29,17 @@ function App() {
   }, [dispatch, currentUser?.id, isAuthenticated]);
   return (
     <>
-      <RouterProvider router={router} />
-      <ToastContainer
-        position="top-right"
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop={false}
-        closeOnClick
-        pauseOnHover
-      />
+      <ThemeProvider>
+        <RouterProvider router={router} />
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop={false}
+          closeOnClick
+          pauseOnHover
+        />
+      </ThemeProvider>
     </>
   );
 }

@@ -62,7 +62,7 @@ export const QRCodeDialog: React.FC<QRCodeDialogProps> = ({
                 QR Code generated successfully!
               </Alert>
 
-              <Box sx={{ bgcolor: "#f8fafc", p: 2, borderRadius: 2 }}>
+              <Box sx={{ bgcolor: "var(--gray-50)", p: 2, borderRadius: 2 }}>
                 <Typography variant="body2" color="text.secondary" gutterBottom>
                   Request ID:
                 </Typography>
@@ -96,11 +96,11 @@ export const QRCodeDialog: React.FC<QRCodeDialogProps> = ({
           onClick={onDownload}
           variant="outlined"
           sx={{
-            borderColor: "#4a6fa5",
-            color: "#4a6fa5",
+            borderColor: "var(--blue-500)",
+            color: "var(--blue-500)",
             "&:hover": {
-              borderColor: "#3a5a91",
-              bgcolor: "#f0f4f8",
+              borderColor: "var(--blue-600)",
+              bgcolor: "var(--gray-50)",
             },
           }}
         >
@@ -110,8 +110,8 @@ export const QRCodeDialog: React.FC<QRCodeDialogProps> = ({
           onClick={onClose}
           variant="contained"
           sx={{
-            bgcolor: "#4a6fa5",
-            "&:hover": { bgcolor: "#3a5a91" },
+            bgcolor: "var(--blue-500)",
+            "&:hover": { bgcolor: "var(--blue-600)" },
           }}
         >
           Done

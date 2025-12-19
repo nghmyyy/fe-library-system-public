@@ -65,8 +65,8 @@ export const ConfirmLendingDialog: React.FC<ConfirmLendingDialogProps> = ({
           onClick={onConfirm}
           variant="contained"
           sx={{
-            bgcolor: "#4a6fa5",
-            "&:hover": { bgcolor: "#3a5a91" },
+            bgcolor: "var(--blue-500)",
+            "&:hover": { bgcolor: "var(--blue-600)" },
           }}
         >
           Confirm Request

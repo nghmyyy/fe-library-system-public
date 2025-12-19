@@ -41,7 +41,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Dashboard /> },
           { path: "my-account/:id", element: <MyAccount /> },
-          { path: "manage-users", element: <ManageUsers /> },
+          { path: "manage-members", element: <ManageUsers /> },
           { path: "manage-books", element: <ManageBooks /> },
           { path: "book/:id/preview/", element: <DetailedBook /> },
           { path: "change-role", element: <ChangeRoles /> },

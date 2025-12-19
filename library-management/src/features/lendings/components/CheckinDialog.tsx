@@ -107,7 +107,7 @@ export const CheckInDialog: React.FC<CheckInDialogProps> = ({
                       {option.book_title}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      Member: {option.member_name} • Barcode:{" "}
+                      Member: {option.member_name} â€¢ Barcode:{" "}
                       {option.book_item_barcode}
                     </Typography>
                   </Stack>
@@ -120,7 +120,7 @@ export const CheckInDialog: React.FC<CheckInDialogProps> = ({
             <Box
               sx={{
                 p: 2,
-                bgcolor: "#f8fafc",
+                bgcolor: "var(--gray-50)",
                 borderRadius: 2,
                 border: "1px solid",
                 borderColor: "divider",
@@ -158,8 +158,8 @@ export const CheckInDialog: React.FC<CheckInDialogProps> = ({
           variant="contained"
           disabled={!barcode.trim()}
           sx={{
-            bgcolor: "#4a6fa5",
-            "&:hover": { bgcolor: "#3a5a91" },
+            bgcolor: "var(--blue-500)",
+            "&:hover": { bgcolor: "var(--blue-600)" },
           }}
         >
           Check In

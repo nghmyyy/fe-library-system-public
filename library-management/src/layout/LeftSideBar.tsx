@@ -33,7 +33,7 @@ const menuItems: Record<
   ],
   librarian: [
     { icon: "✏️", label: "Manage Books", path: "/app/manage-books" },
-    { icon: "👥", label: "Manage Users", path: "/app/manage-users" },
+    { icon: "👥", label: "Manage Members", path: "/app/manage-members" },
     { icon: "📊", label: "Manage Lendings", path: "/app/manage-lendings" },
   ],
   admin: [

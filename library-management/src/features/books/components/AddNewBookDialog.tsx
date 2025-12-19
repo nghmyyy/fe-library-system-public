@@ -161,7 +161,8 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
     >
       <DialogTitle
         sx={{
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          background:
+            "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-700) 100%)",
           color: "white",
           display: "flex",
           alignItems: "center",
@@ -270,20 +271,22 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
           {/* PDF File Upload */}
           <Box
             sx={{
-              border: "2px dashed #e0e0e0",
+              border: "2px dashed var(--gray-300)",
               borderRadius: 2,
               p: 2.5,
-              bgcolor: "#f8f9fa",
+              bgcolor: "var(--gray-100)",
               transition: "all 0.3s",
               "&:hover": {
-                borderColor: "#667eea",
-                bgcolor: "#f0f4ff",
+                borderColor: "var(--blue-400)",
+                bgcolor: "var(--muted)",
               },
             }}
           >
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <PictureAsPdfIcon sx={{ color: "#667eea", fontSize: 28 }} />
+                <PictureAsPdfIcon
+                  sx={{ color: "var(--blue-400)", fontSize: 28 }}
+                />
                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                   PDF Book File
                 </Typography>
@@ -294,10 +297,10 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
                 disabled={loading}
                 sx={{
                   textTransform: "none",
-                  borderColor: "#667eea",
-                  color: "#667eea",
+                  borderColor: "var(--blue-400)",
+                  color: "var(--blue-400)",
                   "&:hover": {
-                    borderColor: "#5568d3",
+                    borderColor: "var(blue-500)",
                     bgcolor: "rgba(102, 126, 234, 0.04)",
                   },
                 }}
@@ -322,20 +325,20 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
           {/* Cover Image File Upload */}
           <Box
             sx={{
-              border: "2px dashed #e0e0e0",
+              border: "2px dashed var(--gray-300)",
               borderRadius: 2,
               p: 2.5,
-              bgcolor: "#f8f9fa",
+              bgcolor: "var(--gray-100)",
               transition: "all 0.3s",
               "&:hover": {
-                borderColor: "#764ba2",
-                bgcolor: "#faf5ff",
+                borderColor: "var(--blue-700)",
+                bgcolor: "var(--bg-primary)",
               },
             }}
           >
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <ImageIcon sx={{ color: "#764ba2", fontSize: 28 }} />
+                <ImageIcon sx={{ color: "var(--blue-700)", fontSize: 28 }} />
                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                   Cover Image File
                 </Typography>
@@ -346,10 +349,10 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
                 disabled={loading}
                 sx={{
                   textTransform: "none",
-                  borderColor: "#764ba2",
-                  color: "#764ba2",
+                  borderColor: "var(--blue-700)",
+                  color: "var(--blue-700)",
                   "&:hover": {
-                    borderColor: "#6a3f8f",
+                    borderColor: "var(--blue-800)",
                     bgcolor: "rgba(118, 75, 162, 0.04)",
                   },
                 }}
@@ -404,7 +407,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
         </Stack>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2, bgcolor: "#f5f5f5" }}>
+      <DialogActions sx={{ px: 3, py: 2, bgcolor: "var(--bg-primary)" }}>
         <Button
           onClick={handleClose}
           disabled={loading}
@@ -419,11 +422,13 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
             loading || !formData.title.trim() || !formData.author.trim()
           }
           sx={{
-            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            background:
+              "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-700) 100%)",
             textTransform: "none",
             px: 4,
             "&:hover": {
-              background: "linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%)",
+              background:
+                "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-800) 100%)",
             },
           }}
         >

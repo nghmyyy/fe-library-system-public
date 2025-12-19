@@ -72,7 +72,7 @@ export const ManageUsers = () => {
               textShadow: "0 2px 4px rgba(0,0,0,0.1)",
             }}
           >
-            👥 User Management
+            👥 Member Management
           </Typography>
           <Typography
             variant="body1"
@@ -96,19 +96,19 @@ export const ManageUsers = () => {
           <StatCard
             icon="👥"
             value={totalUsers}
-            label="Total Users"
+            label="Total Members"
             color="var(--primary-lighter)"
           />
           <StatCard
             icon="✓"
             value={activeUsers}
-            label="Active Users"
+            label="Active Members"
             color="var(--success-light)"
           />
           <StatCard
             icon="🚫"
             value={inactiveUsers}
-            label="Inactive Users"
+            label="Inactive Members"
             color="var(--error-light)"
           />
         </Box>
@@ -135,7 +135,7 @@ export const ManageUsers = () => {
               variant="h5"
               sx={{ fontWeight: 600, color: "var(--text-primary)" }}
             >
-              All Users
+              All Members
             </Typography>
             <Button
               variant="contained"
@@ -155,7 +155,7 @@ export const ManageUsers = () => {
                 },
               }}
             >
-              Add User
+              Add Member
             </Button>
           </Box>
 

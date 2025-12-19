@@ -32,8 +32,7 @@ export type EBookStatus = (typeof EBookStatus)[keyof typeof EBookStatus];
 export const ELendingStatus = {
   ACTIVE: "active",
   RETURNED: "returned",
-  PENDING: "pending",
-  REJECTED: "rejected",
+  OVERDUE: "overdue",
 };
 export type ELendingStatus =
   (typeof ELendingStatus)[keyof typeof ELendingStatus];

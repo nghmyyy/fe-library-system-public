@@ -82,7 +82,7 @@ export const DetailedBook = () => {
           minHeight: "100vh",
         }}
       >
-        <CircularProgress size={60} sx={{ color: "#667eea" }} />
+        <CircularProgress size={60} sx={{ color: "var(--blue-500)" }} />
       </Box>
     );
   }
@@ -120,7 +120,7 @@ export const DetailedBook = () => {
           onClick={handleBack}
           sx={{
             mb: 3,
-            color: "#667eea",
+            color: "var(--blue-500)",
             fontWeight: 600,
             "&:hover": {
               bgcolor: "rgba(102, 126, 234, 0.1)",
@@ -178,13 +178,13 @@ export const DetailedBook = () => {
 
                 <Typography
                   variant="h5"
-                  sx={{ fontWeight: 700, mb: 1, color: "#1e293b" }}
+                  sx={{ fontWeight: 700, mb: 1, color: "var(--gray-800)" }}
                 >
                   {selectedBook.title}
                 </Typography>
 
                 <Stack direction="row" spacing={1} alignItems="center" mb={2}>
-                  <PersonIcon sx={{ fontSize: 20, color: "#64748b" }} />
+                  <PersonIcon sx={{ fontSize: 20, color: "var(--gray-500)" }} />
                   <Typography variant="body1" color="text.secondary">
                     {selectedBook.author}
                   </Typography>
@@ -202,7 +202,7 @@ export const DetailedBook = () => {
 
                 <Box
                   sx={{
-                    bgcolor: "#f8fafc",
+                    bgcolor: "var(--gray-50)",
                     p: 2,
                     borderRadius: 2,
                     mb: 3,
@@ -224,14 +224,14 @@ export const DetailedBook = () => {
                     disabled={!selectedBook.available_copies}
                     onClick={() => handleOnClick(selectedBook)}
                     sx={{
-                      bgcolor: "#667eea",
+                      bgcolor: "var(--blue-500)",
                       fontWeight: 600,
                       py: 1.5,
                       "&:hover": {
-                        bgcolor: "#764ba2",
+                        bgcolor: "var(--blue-700)",
                       },
                       "&:disabled": {
-                        bgcolor: "#e2e8f0",
+                        bgcolor: "var(--gray-200)",
                       },
                     }}
                   >
@@ -246,12 +246,12 @@ export const DetailedBook = () => {
                       href={selectedBook.pdf_url}
                       target="_blank"
                       sx={{
-                        borderColor: "#667eea",
-                        color: "#667eea",
+                        borderColor: "var(--blue-500)",
+                        color: "var(--blue-500)",
                         fontWeight: 600,
                         py: 1.5,
                         "&:hover": {
-                          borderColor: "#764ba2",
+                          borderColor: "var(--blue-700)",
                           bgcolor: "rgba(102, 126, 234, 0.05)",
                         },
                       }}
@@ -281,7 +281,9 @@ export const DetailedBook = () => {
 
                   {selectedBook.genre && (
                     <Stack direction="row" spacing={1} alignItems="center">
-                      <CategoryIcon sx={{ fontSize: 18, color: "#64748b" }} />
+                      <CategoryIcon
+                        sx={{ fontSize: 18, color: "var(--gray-500)" }}
+                      />
                       <Box>
                         <Typography
                           variant="caption"
@@ -299,7 +301,9 @@ export const DetailedBook = () => {
 
                   {selectedBook.publisher && (
                     <Stack direction="row" spacing={1} alignItems="center">
-                      <BusinessIcon sx={{ fontSize: 18, color: "#64748b" }} />
+                      <BusinessIcon
+                        sx={{ fontSize: 18, color: "var(--gray-500)" }}
+                      />
                       <Box>
                         <Typography
                           variant="caption"
@@ -337,7 +341,7 @@ export const DetailedBook = () => {
                       size="small"
                       sx={{
                         bgcolor: "rgba(17, 153, 142, 0.1)",
-                        color: "#11998e",
+                        color: "var(--success-dark)",
                         fontWeight: 600,
                       }}
                     />
@@ -353,7 +357,7 @@ export const DetailedBook = () => {
                   <CardContent sx={{ p: 3 }}>
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 700, mb: 2, color: "#1e293b" }}
+                      sx={{ fontWeight: 700, mb: 2, color: "var(--gray-800)" }}
                     >
                       Description
                     </Typography>
@@ -361,7 +365,7 @@ export const DetailedBook = () => {
                       variant="body1"
                       sx={{
                         lineHeight: 1.8,
-                        color: "#475569",
+                        color: "var(--gray-600)",
                         whiteSpace: "pre-line",
                       }}
                     >
@@ -377,7 +381,7 @@ export const DetailedBook = () => {
                   <CardContent sx={{ p: 3 }}>
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 700, color: "#1e293b", mb: 3 }}
+                      sx={{ fontWeight: 700, color: "var(--gray-800)", mb: 3 }}
                     >
                       Book Preview (First 10 Pages)
                     </Typography>
@@ -395,7 +399,7 @@ export const DetailedBook = () => {
                           href={getPdfUrl(selectedBook.pdf_url)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          style={{ color: "#667eea", fontWeight: 600 }}
+                          style={{ color: "var(--blue-500)", fontWeight: 600 }}
                         >
                           view full PDF
                         </a>

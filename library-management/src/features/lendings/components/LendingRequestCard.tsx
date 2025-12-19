@@ -41,37 +41,37 @@ const getStatusConfig = (status: string) => {
     case "completed":
       return {
         color: "success" as const,
-        bg: "#dcfce7",
-        border: "#86efac",
-        text: "#166534",
+        bg: "var(--success-light)",
+        border: "#10b981", // var(--success)
+        text: "var(--success-dark)",
       };
     case "pending":
       return {
         color: "warning" as const,
-        bg: "#fef3c7",
-        border: "#fcd34d",
-        text: "#92400e",
+        bg: "var(--warning-light)",
+        border: "#f59e0b", // var(--warning)
+        text: "var(--warning-dark)",
       };
     case "expired":
       return {
         color: "error" as const,
-        bg: "#fee2e2",
-        border: "#fca5a5",
-        text: "#991b1b",
+        bg: "var(--error-light)",
+        border: "#ef4444", // var(--error)
+        text: "var(--error-dark)",
       };
     case "cancelled":
       return {
         color: "default" as const,
-        bg: "#f1f5f9",
-        border: "#cbd5e1",
-        text: "#475569",
+        bg: "var(--gray-100)",
+        border: "#94a3b8", // var(--gray-400)
+        text: "var(--text-secondary)",
       };
     default:
       return {
         color: "default" as const,
-        bg: "#f1f5f9",
-        border: "#cbd5e1",
-        text: "#475569",
+        bg: "var(--gray-100)",
+        border: "#94a3b8", // var(--gray-400)
+        text: "var(--text-secondary)",
       };
   }
 };
@@ -125,13 +125,13 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
       sx={{
         position: "relative",
         overflow: "hidden",
-        border: "1px solid",
-        borderColor: "divider",
+        border: "1px solid var(--border-light)",
         borderRadius: 3,
+        bgcolor: "var(--surface)",
         transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
         "&:hover": {
-          borderColor: "primary.main",
-          boxShadow: "0 8px 24px rgba(102, 126, 234, 0.15)",
+          borderColor: "var(--primary)",
+          boxShadow: "var(--shadow-xl)",
           transform: "translateY(-2px)",
         },
         "&::before": {
@@ -141,10 +141,7 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
           left: 0,
           right: 0,
           height: "4px",
-          background: `linear-gradient(90deg, ${statusConfig.border}, ${alpha(
-            statusConfig.border,
-            0.5
-          )})`,
+          background: `linear-gradient(90deg, ${statusConfig.border}, ${statusConfig.border}80)`,
         },
       }}
     >
@@ -161,7 +158,7 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
               sx={{
                 width: 48,
                 height: 48,
-                bgcolor: alpha(statusConfig.border, 0.2),
+                bgcolor: statusConfig.bg,
                 color: statusConfig.text,
               }}
             >
@@ -178,8 +175,11 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
             >
               <Typography
                 variant="body2"
-                color="text.secondary"
-                sx={{ fontSize: "0.75rem", mb: 0.5 }}
+                sx={{
+                  fontSize: "0.75rem",
+                  mb: 0.5,
+                  color: "var(--text-secondary)",
+                }}
               >
                 Request ID
               </Typography>
@@ -190,7 +190,7 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                   fontFamily: "monospace",
                   fontSize: "0.95rem",
                   letterSpacing: "0.5px",
-                  color: "primary.main",
+                  color: "var(--primary)",
                 }}
               >
                 {request.id}
@@ -216,10 +216,11 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                 size="small"
                 onClick={handleMenuClick}
                 sx={{
-                  bgcolor: "background.paper",
-                  border: "1px solid",
-                  borderColor: "divider",
-                  "&:hover": { bgcolor: "action.hover" },
+                  bgcolor: "var(--surface)",
+                  border: "1px solid var(--border-light)",
+                  "&:hover": {
+                    bgcolor: "var(--surface-hover)",
+                  },
                 }}
               >
                 <MoreVertIcon fontSize="small" />
@@ -235,9 +236,8 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
             sx={{
               p: 2,
               mb: 2,
-              bgcolor: alpha("#667eea", 0.05),
-              border: "1px solid",
-              borderColor: alpha("#667eea", 0.1),
+              bgcolor: "var(--primary-lightest)",
+              border: "1px solid var(--primary-lighter)",
               borderRadius: 2,
             }}
           >
@@ -249,17 +249,23 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
             >
               {/* LEFT: Member Info */}
               <Stack direction="row" spacing={1.5} alignItems="center" flex={1}>
-                <PersonIcon sx={{ color: "primary.main", fontSize: 20 }} />
+                <PersonIcon sx={{ color: "var(--primary)", fontSize: 20 }} />
                 <Box sx={{ textAlign: "left", pl: "10px" }}>
-                  <Typography variant="body2" fontWeight={600}>
+                  <Typography
+                    variant="body2"
+                    fontWeight={600}
+                    sx={{ color: "var(--text-primary)" }}
+                  >
                     {request.member_name}
                   </Typography>
 
                   {request.member_email && (
                     <Typography
                       variant="caption"
-                      color="text.secondary"
-                      sx={{ fontSize: "0.7rem" }}
+                      sx={{
+                        fontSize: "0.7rem",
+                        color: "var(--text-secondary)",
+                      }}
                     >
                       {request.member_email}
                     </Typography>
@@ -267,14 +273,17 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                 </Box>
               </Stack>
 
-              {/* RIGHT: Time Info (align left INSIDE, but positioned right externally) */}
+              {/* RIGHT: Time Info */}
               <Stack spacing={0.6} sx={{ minWidth: 160 }}>
                 {/* Created */}
                 <Stack direction="row" spacing={0.5} alignItems="center">
                   <AccessTimeIcon
-                    sx={{ fontSize: 16, color: "text.secondary" }}
+                    sx={{ fontSize: 16, color: "var(--text-muted)" }}
                   />
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography
+                    variant="caption"
+                    sx={{ color: "var(--text-secondary)" }}
+                  >
                     Created:{" "}
                     <strong>{formatDateTimestamp(request.created_at)}</strong>
                   </Typography>
@@ -284,9 +293,12 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                 {request.expires_at && (
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <AccessTimeIcon
-                      sx={{ fontSize: 16, color: "warning.main" }}
+                      sx={{ fontSize: 16, color: "var(--warning)" }}
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      sx={{ color: "var(--text-secondary)" }}
+                    >
                       Expires:{" "}
                       <strong>{formatDateTimestamp(request.expires_at)}</strong>
                     </Typography>
@@ -297,9 +309,12 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                 {request.completed_at && (
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <CheckCircleIcon
-                      sx={{ fontSize: 16, color: "success.main" }}
+                      sx={{ fontSize: 16, color: "var(--success)" }}
                     />
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      sx={{ color: "var(--text-secondary)" }}
+                    >
                       Completed:{" "}
                       <strong>
                         {formatDateTimestamp(request.completed_at)}
@@ -312,7 +327,7 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
           </Paper>
         )}
 
-        <Divider sx={{ my: 2 }} />
+        <Divider sx={{ my: 2, borderColor: "var(--border-light)" }} />
 
         {/* Books Section */}
         <Box>
@@ -325,7 +340,7 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
             <Typography
               variant="subtitle2"
               fontWeight={700}
-              color="text.primary"
+              sx={{ color: "var(--text-primary)" }}
             >
               Books
             </Typography>
@@ -336,8 +351,8 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                 height: 22,
                 fontSize: "0.7rem",
                 fontWeight: 600,
-                bgcolor: alpha("#667eea", 0.1),
-                color: "primary.main",
+                bgcolor: "var(--primary-lightest)",
+                color: "var(--primary)",
               }}
             />
           </Stack>
@@ -350,14 +365,13 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                   elevation={0}
                   sx={{
                     p: 1.5,
-                    bgcolor: alpha("#f8fafc", 0.5),
-                    border: "1px solid",
-                    borderColor: "divider",
+                    bgcolor: "var(--bg-muted)",
+                    border: "1px solid var(--border-light)",
                     borderRadius: 1.5,
                     transition: "all 0.2s",
                     "&:hover": {
-                      bgcolor: alpha("#667eea", 0.05),
-                      borderColor: alpha("#667eea", 0.3),
+                      bgcolor: "var(--primary-lightest)",
+                      borderColor: "var(--primary-lighter)",
                     },
                   }}
                 >
@@ -377,22 +391,30 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                         <Chip
                           label={`#${index + 1}`}
                           size="small"
-                          color="primary"
-                          variant="outlined"
+                          sx={{
+                            bgcolor: "var(--primary)",
+                            color: "var(--text-inverse)",
+                            fontWeight: 600,
+                          }}
                         />
                         <Box>
                           <Typography
                             variant="subtitle2"
                             fontWeight={600}
-                            sx={{ textAlign: "left" }}
+                            sx={{
+                              textAlign: "left",
+                              color: "var(--text-primary)",
+                            }}
                           >
                             {item.title}
                           </Typography>
 
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ textAlign: "left" }}
+                            sx={{
+                              textAlign: "left",
+                              color: "var(--text-secondary)",
+                            }}
                           >
                             {item.author}
                           </Typography>
@@ -401,17 +423,15 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
 
                       <Typography
                         variant="caption"
-                        color="text.secondary"
                         sx={{
                           fontFamily: "monospace",
                           fontSize: "0.75rem",
+                          color: "var(--text-muted)",
                         }}
                       >
                         {item.barcode}
                       </Typography>
                     </Box>
-
-                    {/* Title + Author */}
                   </Stack>
                 </Paper>
               ))}
@@ -419,11 +439,11 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
           ) : (
             <Typography
               variant="body2"
-              color="text.secondary"
               sx={{
                 textAlign: "center",
                 py: 2,
                 fontStyle: "italic",
+                color: "var(--text-secondary)",
               }}
             >
               {request.items?.length || 0} book(s) reserved
@@ -439,7 +459,10 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
             sx={{
               mt: 2,
               borderRadius: 2,
+              bgcolor: "var(--info-light)",
+              color: "var(--info-dark)",
               "& .MuiAlert-message": { fontSize: "0.8rem" },
+              "& .MuiAlert-icon": { color: "var(--info)" },
             }}
           >
             Please show your QR code to the librarian to complete this request.
@@ -454,7 +477,10 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
               sx={{
                 mt: 2,
                 borderRadius: 2,
+                bgcolor: "var(--warning-light)",
+                color: "var(--warning-dark)",
                 "& .MuiAlert-message": { fontSize: "0.8rem" },
+                "& .MuiAlert-icon": { color: "var(--warning)" },
               }}
             >
               This request is waiting for approval. Please review and take
@@ -477,6 +503,12 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                   textTransform: "none",
                   fontWeight: 600,
                   py: 1,
+                  borderColor: "var(--primary)",
+                  color: "var(--primary)",
+                  "&:hover": {
+                    borderColor: "var(--primary-hover)",
+                    bgcolor: "var(--primary-lightest)",
+                  },
                 }}
               >
                 View QR
@@ -486,7 +518,6 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
               <Button
                 size="small"
                 variant="contained"
-                color="success"
                 startIcon={<CheckCircleIcon />}
                 onClick={() => onApprove(request.id)}
                 sx={{
@@ -495,9 +526,12 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                   textTransform: "none",
                   fontWeight: 600,
                   py: 1,
-                  boxShadow: "0 2px 8px rgba(34, 197, 94, 0.25)",
+                  bgcolor: "var(--success)",
+                  color: "white",
+                  boxShadow: "0 2px 8px rgba(16, 185, 129, 0.25)",
                   "&:hover": {
-                    boxShadow: "0 4px 12px rgba(34, 197, 94, 0.35)",
+                    bgcolor: "var(--success-dark)",
+                    boxShadow: "0 4px 12px rgba(16, 185, 129, 0.35)",
                   },
                 }}
               >
@@ -508,7 +542,6 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
               <Button
                 size="small"
                 variant="outlined"
-                color="error"
                 startIcon={<CancelIcon />}
                 onClick={() => onReject(request.id)}
                 sx={{
@@ -517,6 +550,12 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                   textTransform: "none",
                   fontWeight: 600,
                   py: 1,
+                  borderColor: "var(--error)",
+                  color: "var(--error)",
+                  "&:hover": {
+                    borderColor: "var(--error-dark)",
+                    bgcolor: "var(--error-light)",
+                  },
                 }}
               >
                 Reject
@@ -526,7 +565,6 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
               <Button
                 size="small"
                 variant="outlined"
-                color="warning"
                 startIcon={<CancelIcon />}
                 onClick={() => onCancel(request.id)}
                 sx={{
@@ -535,6 +573,12 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
                   textTransform: "none",
                   fontWeight: 600,
                   py: 1,
+                  borderColor: "var(--warning)",
+                  color: "var(--warning)",
+                  "&:hover": {
+                    borderColor: "var(--warning-dark)",
+                    bgcolor: "var(--warning-light)",
+                  },
                 }}
               >
                 Cancel
@@ -561,28 +605,44 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
           sx: {
             borderRadius: 2,
             minWidth: 180,
-            boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
+            boxShadow: "var(--shadow-lg)",
+            bgcolor: "var(--surface)",
+            border: "1px solid var(--border-light)",
           },
         }}
       >
         {canViewQR && (
           <MenuItem
             onClick={() => handleAction(() => onViewQR(request.id))}
-            sx={{ py: 1.5 }}
+            sx={{
+              py: 1.5,
+              color: "var(--text-primary)",
+              "&:hover": {
+                bgcolor: "var(--surface-hover)",
+              },
+            }}
           >
-            <QrCodeIcon fontSize="small" sx={{ mr: 1.5 }} />
+            <QrCodeIcon
+              fontSize="small"
+              sx={{ mr: 1.5, color: "var(--primary)" }}
+            />
             <Typography variant="body2">View QR Code</Typography>
           </MenuItem>
         )}
         {canApprove && (
           <MenuItem
             onClick={() => handleAction(() => onApprove(request.id))}
-            sx={{ py: 1.5 }}
+            sx={{
+              py: 1.5,
+              color: "var(--text-primary)",
+              "&:hover": {
+                bgcolor: "var(--surface-hover)",
+              },
+            }}
           >
             <CheckCircleIcon
               fontSize="small"
-              sx={{ mr: 1.5 }}
-              color="success"
+              sx={{ mr: 1.5, color: "var(--success)" }}
             />
             <Typography variant="body2">Approve Request</Typography>
           </MenuItem>
@@ -590,18 +650,36 @@ export const LendingRequestCard: React.FC<LendingRequestCardProps> = ({
         {canReject && (
           <MenuItem
             onClick={() => handleAction(() => onReject(request.id))}
-            sx={{ py: 1.5 }}
+            sx={{
+              py: 1.5,
+              color: "var(--text-primary)",
+              "&:hover": {
+                bgcolor: "var(--surface-hover)",
+              },
+            }}
           >
-            <CancelIcon fontSize="small" sx={{ mr: 1.5 }} color="error" />
+            <CancelIcon
+              fontSize="small"
+              sx={{ mr: 1.5, color: "var(--error)" }}
+            />
             <Typography variant="body2">Reject Request</Typography>
           </MenuItem>
         )}
         {canCancel && (
           <MenuItem
             onClick={() => handleAction(() => onCancel(request.id))}
-            sx={{ py: 1.5 }}
+            sx={{
+              py: 1.5,
+              color: "var(--text-primary)",
+              "&:hover": {
+                bgcolor: "var(--surface-hover)",
+              },
+            }}
           >
-            <CancelIcon fontSize="small" sx={{ mr: 1.5 }} color="warning" />
+            <CancelIcon
+              fontSize="small"
+              sx={{ mr: 1.5, color: "var(--warning)" }}
+            />
             <Typography variant="body2">Cancel Request</Typography>
           </MenuItem>
         )}
