@@ -18,11 +18,36 @@ import { useState } from "react";
 import { useAppDispatch } from "../../../store/hooks";
 import { addNewBook } from "../slice/booksSlice";
 import { toast } from "react-toastify";
-
 interface AddNewBookDialogProps {
   open: boolean;
   onClose: () => void;
 }
+const textFieldSx = {
+  "& .MuiOutlinedInput-root": {
+    bgcolor: "action.hover",
+
+    "& fieldset": {
+      borderColor: "divider",
+    },
+
+    "&:hover fieldset": {
+      borderColor: "text.secondary",
+    },
+
+    "&.Mui-focused fieldset": {
+      borderColor: "primary.main",
+      borderWidth: 1.5,
+    },
+  },
+
+  "& .MuiInputLabel-root": {
+    color: "text.secondary",
+  },
+
+  "& .MuiInputLabel-root.Mui-focused": {
+    color: "primary.main",
+  },
+};
 
 export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
   const dispatch = useAppDispatch();
@@ -115,7 +140,6 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
 
       // Send to API
       await dispatch(addNewBook(formDataToSend)).unwrap();
-      //await dispatch(getAllBooks());
       toast.success("Add Book successful");
       handleClose();
     } catch (err) {
@@ -160,15 +184,16 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
       }}
     >
       <DialogTitle
-        sx={{
-          background:
-            "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-700) 100%)",
-          color: "white",
+        sx={(theme) => ({
+          background: `linear-gradient(135deg, 
+    ${theme.palette.primary.light} 0%, 
+    ${theme.palette.primary.main} 100%)`,
+          color: theme.palette.primary.contrastText,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           py: 2,
-        }}
+        })}
       >
         <Typography variant="h6" sx={{ fontWeight: 700 }}>
           Add New Book
@@ -196,7 +221,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               value={formData.title}
               onChange={(e) => handleInputChange("title", e.target.value)}
               disabled={loading}
-              sx={{ flex: 2 }}
+              sx={{ ...textFieldSx, flex: 2 }}
             />
             <TextField
               label="Physical Copies"
@@ -206,7 +231,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               onChange={(e) => handleInputChange("copies", e.target.value)}
               disabled={loading}
               inputProps={{ min: 0, max: 100 }}
-              sx={{ width: "150px" }}
+              sx={{ ...textFieldSx, width: "150px" }}
             />
           </Box>
 
@@ -219,6 +244,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               value={formData.author}
               onChange={(e) => handleInputChange("author", e.target.value)}
               disabled={loading}
+              sx={{ ...textFieldSx }}
             />
             <TextField
               fullWidth
@@ -226,6 +252,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               value={formData.isbn}
               onChange={(e) => handleInputChange("isbn", e.target.value)}
               disabled={loading}
+              sx={{ ...textFieldSx }}
             />
           </Box>
 
@@ -237,6 +264,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               value={formData.publisher}
               onChange={(e) => handleInputChange("publisher", e.target.value)}
               disabled={loading}
+              sx={{ ...textFieldSx }}
             />
             <TextField
               fullWidth
@@ -245,6 +273,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               onChange={(e) => handleInputChange("genre", e.target.value)}
               disabled={loading}
               placeholder="e.g., Fiction, Science, History"
+              sx={{ ...textFieldSx }}
             />
           </Box>
 
@@ -255,6 +284,7 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
             value={formData.subject}
             onChange={(e) => handleInputChange("subject", e.target.value)}
             disabled={loading}
+            sx={{ ...textFieldSx }}
           />
 
           {/* Description */}
@@ -266,26 +296,27 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
             value={formData.description}
             onChange={(e) => handleInputChange("description", e.target.value)}
             disabled={loading}
+            sx={{ ...textFieldSx }}
           />
 
           {/* PDF File Upload */}
           <Box
-            sx={{
-              border: "2px dashed var(--gray-300)",
+            sx={(theme) => ({
+              border: "2px dashed",
+              borderColor: theme.palette.divider,
               borderRadius: 2,
               p: 2.5,
-              bgcolor: "var(--gray-100)",
+              bgcolor: theme.palette.background.default,
               transition: "all 0.3s",
-              "&:hover": {
-                borderColor: "var(--blue-400)",
-                bgcolor: "var(--muted)",
-              },
-            }}
+            })}
           >
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <PictureAsPdfIcon
-                  sx={{ color: "var(--blue-400)", fontSize: 28 }}
+                  sx={(theme) => ({
+                    color: theme.palette.primary.main,
+                    fontSize: 28,
+                  })}
                 />
                 <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                   PDF Book File
@@ -294,16 +325,15 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               <Button
                 variant="outlined"
                 component="label"
-                disabled={loading}
-                sx={{
+                sx={(theme) => ({
                   textTransform: "none",
-                  borderColor: "var(--blue-400)",
-                  color: "var(--blue-400)",
+                  borderColor: theme.palette.primary.main,
+                  color: theme.palette.primary.main,
                   "&:hover": {
-                    borderColor: "var(blue-500)",
-                    bgcolor: "rgba(102, 126, 234, 0.04)",
+                    bgcolor: theme.palette.action.hover,
+                    borderColor: theme.palette.primary.dark,
                   },
-                }}
+                })}
               >
                 {pdfFile ? "Change PDF File" : "Select PDF File"}
                 <input
@@ -324,17 +354,14 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
 
           {/* Cover Image File Upload */}
           <Box
-            sx={{
-              border: "2px dashed var(--gray-300)",
+            sx={(theme) => ({
+              border: "2px dashed",
+              borderColor: theme.palette.divider,
               borderRadius: 2,
               p: 2.5,
-              bgcolor: "var(--gray-100)",
+              bgcolor: theme.palette.background.default,
               transition: "all 0.3s",
-              "&:hover": {
-                borderColor: "var(--blue-700)",
-                bgcolor: "var(--bg-primary)",
-              },
-            }}
+            })}
           >
             <Stack spacing={1.5}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -346,16 +373,15 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
               <Button
                 variant="outlined"
                 component="label"
-                disabled={loading}
-                sx={{
+                sx={(theme) => ({
                   textTransform: "none",
-                  borderColor: "var(--blue-700)",
-                  color: "var(--blue-700)",
+                  borderColor: theme.palette.primary.main,
+                  color: theme.palette.primary.main,
                   "&:hover": {
-                    borderColor: "var(--blue-800)",
-                    bgcolor: "rgba(118, 75, 162, 0.04)",
+                    bgcolor: theme.palette.action.hover,
+                    borderColor: theme.palette.primary.dark,
                   },
-                }}
+                })}
               >
                 {coverFile ? "Change Cover Image" : "Select Cover Image"}
                 <input
@@ -377,7 +403,6 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
                     mt: 2,
                     textAlign: "center",
                     p: 2,
-                    bgcolor: "white",
                     borderRadius: 1,
                   }}
                 >
@@ -421,16 +446,18 @@ export const AddNewBookDialog = ({ open, onClose }: AddNewBookDialogProps) => {
           disabled={
             loading || !formData.title.trim() || !formData.author.trim()
           }
-          sx={{
-            background:
-              "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-700) 100%)",
+          sx={(theme) => ({
+            background: `linear-gradient(135deg,
+    ${theme.palette.primary.light} 0%,
+    ${theme.palette.primary.main} 100%)`,
             textTransform: "none",
             px: 4,
             "&:hover": {
-              background:
-                "linear-gradient(135deg, var(--blue-400) 0%, var(--blue-800) 100%)",
+              background: `linear-gradient(135deg,
+      ${theme.palette.primary.main} 0%,
+      ${theme.palette.primary.dark} 100%)`,
             },
-          }}
+          })}
         >
           {loading ? (
             <>
