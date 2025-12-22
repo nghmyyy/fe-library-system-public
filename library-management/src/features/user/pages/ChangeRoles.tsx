@@ -102,13 +102,37 @@ const ChangeRoles = () => {
       <TableContainer component={Paper} elevation={3}>
         <Table>
           <TableHead>
-            <TableRow sx={{ bgcolor: "grey.100" }}>
-              <TableCell>ID</TableCell>
-              <TableCell>Username</TableCell>
-              <TableCell>Email</TableCell>
-              <TableCell>Current Role</TableCell>
-              <TableCell>Created At</TableCell>
-              <TableCell align="center">Actions</TableCell>
+            <TableRow
+              sx={(theme) => ({
+                bgcolor:
+                  theme.palette.mode === "light"
+                    ? theme.palette.grey[100]
+                    : theme.palette.background.paper,
+                borderBottom: "2px solid",
+                borderColor: theme.palette.divider,
+              })}
+            >
+              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
+                ID
+              </TableCell>
+              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
+                Username
+              </TableCell>
+              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
+                Email
+              </TableCell>
+              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
+                Current Role
+              </TableCell>
+              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
+                Created At
+              </TableCell>
+              <TableCell
+                align="center"
+                sx={{ fontWeight: 700, color: "text.primary" }}
+              >
+                Actions
+              </TableCell>
             </TableRow>
           </TableHead>
           <TableBody>

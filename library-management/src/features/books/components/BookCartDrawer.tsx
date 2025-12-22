@@ -126,6 +126,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
         PaperProps={{
           sx: {
             width: { xs: "100%", sm: 400 },
+            bgcolor: "background.default",
           },
         }}
       >
@@ -139,14 +140,21 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
               justifyContent: "space-between",
               borderBottom: 1,
               borderColor: "divider",
-              bgcolor: "var(--blue-500)",
-              color: "white",
+              bgcolor: "primary.main",
+              color: "primary.contrastText",
             }}
           >
-            <Typography variant="h6" fontWeight={600}>
+            <Typography
+              variant="h6"
+              fontWeight={600}
+              color="primary.constrastText"
+            >
               Lending Cart ({cartItems.length})
             </Typography>
-            <IconButton onClick={onClose} sx={{ color: "white" }}>
+            <IconButton
+              onClick={onClose}
+              sx={{ color: "primary.contrastText" }}
+            >
               <CloseIcon />
             </IconButton>
           </Box>
@@ -159,7 +167,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   textAlign: "center",
                   py: 8,
                   px: 2,
-                  bgcolor: "var(--gray-50)",
+                  bgcolor: "background.paper",
                 }}
               >
                 <Typography variant="h3" sx={{ mb: 2 }}>
@@ -178,7 +186,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   <Box key={book.id}>
                     <ListItem
                       sx={{
-                        bgcolor: "var(--gray-50)",
+                        bgcolor: "background.paper",
                         borderRadius: 2,
                         mb: 2,
                         p: 2,
@@ -209,7 +217,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                             width: 60,
                             height: 80,
                             mr: 1,
-                            bgcolor: "var(--gray-50)",
+                            bgcolor: "background.paper",
                           }}
                         >
                           📖
@@ -241,8 +249,8 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                               sx={{
                                 px: 1,
                                 py: 0.25,
-                                bgcolor: "var(--bg-secondary)",
-                                color: "var(--info)",
+                                bgcolor: "action.selected",
+                                color: "info.main",
                                 borderRadius: 1,
                                 display: "inline-block",
                                 fontWeight: 600,
@@ -269,7 +277,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                 p: 2,
                 borderTop: 1,
                 borderColor: "divider",
-                bgcolor: "var(--gray-50)",
+                bgcolor: "background.paper",
               }}
             >
               <Stack spacing={2}>
@@ -279,18 +287,14 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                     justifyContent: "space-between",
                     alignItems: "center",
                     p: 2,
-                    bgcolor: "white",
+                    bgcolor: "background.default",
                     borderRadius: 2,
                   }}
                 >
                   <Typography variant="subtitle1" fontWeight={600}>
                     Total number of books:
                   </Typography>
-                  <Typography
-                    variant="h6"
-                    fontWeight={700}
-                    sx={{ color: "var(--blue-500)" }}
-                  >
+                  <Typography variant="h6" fontWeight={700}>
                     {cartItems.length}
                   </Typography>
                 </Box>
@@ -302,7 +306,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
                   startIcon={<ShoppingCartCheckoutIcon />}
                   onClick={handleCheckout}
                   sx={{
-                    bgcolor: "var(--blue-500)",
+                    bgcolor: "primary.main",
                     fontWeight: 600,
                     textTransform: "none",
                     py: 1.5,

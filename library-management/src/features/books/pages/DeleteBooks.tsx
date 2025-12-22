@@ -137,7 +137,7 @@ export const DeleteBook = () => {
               variant="body2"
               fontWeight="medium"
               noWrap
-              color="var(--text-primary)"
+              color="text.primary"
             >
               {book.title}
             </Typography>
@@ -152,10 +152,14 @@ export const DeleteBook = () => {
         </Box>
         <Box sx={{ width: "20%", minWidth: 100, px: 1 }}>
           <Chip
-            label={book.genre}
+            label={book.genre || "Unknown"}
             size="small"
-            color="primary"
-            variant="outlined"
+            sx={{
+              bgcolor: "var(--blue-100)",
+              color: "var(--blue-500)",
+              fontWeight: 600,
+              fontSize: "0.75rem",
+            }}
           />
         </Box>
         <Box sx={{ width: "17%", minWidth: 120, px: 1, textAlign: "center" }}>
@@ -175,7 +179,7 @@ export const DeleteBook = () => {
 
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
-      <Box>
+      <Box mb={2}>
         <Typography variant="h4" component="h1" fontWeight="bold" gutterBottom>
           Delete Books
         </Typography>
@@ -236,15 +240,17 @@ export const DeleteBook = () => {
       <Paper elevation={3} sx={{ borderRadius: 2, overflow: "hidden" }}>
         {/* Fixed Table Header */}
         <Box
-          sx={{
-            bgcolor: "grey.100",
-            borderBottom: 2,
-            borderColor: "divider",
+          sx={(theme) => ({
+            bgcolor:
+              theme.palette.mode === "light"
+                ? theme.palette.grey[100]
+                : theme.palette.background.paper,
+            borderBottom: "2px solid",
+            borderColor: theme.palette.divider,
             position: "sticky",
             top: 0,
             zIndex: 10,
-            pl: 1,
-          }}
+          })}
         >
           <Box
             sx={{
@@ -254,28 +260,28 @@ export const DeleteBook = () => {
               py: 1.5,
             }}
           >
-            <Box sx={{ width: "10%", minWidth: 80 }}>
+            <Box sx={{ width: "8%", minWidth: 60 }}>
               <Typography variant="subtitle2" fontWeight="bold">
                 ID
               </Typography>
             </Box>
-            <Box sx={{ width: "32%", minWidth: 180, px: 1 }}>
+            <Box sx={{ width: "30%", minWidth: 150, px: 1 }}>
               <Typography variant="subtitle2" fontWeight="bold">
                 Title
               </Typography>
             </Box>
-            <Box sx={{ width: "28%", minWidth: 150, px: 1 }}>
+            <Box sx={{ width: "25%", minWidth: 120, px: 1 }}>
               <Typography variant="subtitle2" fontWeight="bold">
                 Author
               </Typography>
             </Box>
-            <Box sx={{ width: "15%", minWidth: 100, px: 1 }}>
+            <Box sx={{ width: "20%", minWidth: 100, px: 1 }}>
               <Typography variant="subtitle2" fontWeight="bold">
                 Genre
               </Typography>
             </Box>
             <Box
-              sx={{ width: "15%", minWidth: 120, px: 1, textAlign: "center" }}
+              sx={{ width: "17%", minWidth: 120, px: 1, textAlign: "center" }}
             >
               <Typography variant="subtitle2" fontWeight="bold">
                 Actions

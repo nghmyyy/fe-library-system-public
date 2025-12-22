@@ -117,11 +117,21 @@ const Login = () => {
             textAlign: "center",
             p: 4,
             background: (theme) =>
-              `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
+              theme.palette.mode === "dark"
+                ? theme.palette.background.paper
+                : `linear-gradient(135deg,
+        ${theme.palette.primary.main} 0%,
+        ${theme.palette.primary.dark} 100%)`,
           }}
         >
-          <MenuBookIcon sx={{ fontSize: 48, color: "white", mb: 1 }} />
-          <Typography variant="h4" fontWeight="bold" sx={{ color: "white" }}>
+          <MenuBookIcon
+            sx={{ fontSize: 48, color: "primary.contrastText", mb: 1 }}
+          />
+          <Typography
+            variant="h4"
+            fontWeight="bold"
+            sx={{ color: "primary.contrastText" }}
+          >
             Library
           </Typography>
           <Typography variant="subtitle1" color="white">
@@ -210,6 +220,10 @@ const Login = () => {
                 borderWidth: 2,
                 "&:hover": {
                   borderWidth: 2,
+                  bgcolor: (theme) =>
+                    theme.palette.mode === "dark"
+                      ? "rgba(144, 202, 249, 0.12)"
+                      : theme.palette.action.hover,
                 },
               }}
             >

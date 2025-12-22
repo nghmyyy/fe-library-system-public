@@ -246,14 +246,13 @@ export const ListBook = ({
                   onClick={handleResetFilters}
                   sx={{
                     borderRadius: 2,
-                    borderColor: "var(--gray-300)",
-                    color: "var(--gray-500)",
+                    color: "text.secondary",
                     fontWeight: 600,
                     textTransform: "none",
                     px: 3,
                     "&:hover": {
-                      borderColor: "var(--blue-500)",
-                      bgcolor: "var(--gray-50)",
+                      borderColor: "primary.main",
+                      bgcolor: "action.hover",
                     },
                   }}
                 >

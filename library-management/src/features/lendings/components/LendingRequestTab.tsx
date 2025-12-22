@@ -90,7 +90,7 @@ export const LendingRequestsTab: React.FC<LendingRequestsTabProps> = ({
   return (
     <Box>
       {/* Filter Button */}
-      <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-start" }}>
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-start", ml: 2 }}>
         <Badge
           badgeContent={statusFilter !== "all" ? filteredRequests.length : 0}
           color="primary"
@@ -99,7 +99,20 @@ export const LendingRequestsTab: React.FC<LendingRequestsTabProps> = ({
             variant="outlined"
             startIcon={<FilterListIcon />}
             onClick={handleOpenMenu}
-            size="small"
+            size="medium"
+            sx={{
+              fontWeight: 600,
+              color: "text.primary",
+              borderColor: "divider",
+              textTransform: "none",
+              borderWidth: 2,
+              "&:hover": {
+                borderColor: "primary.main",
+                bgcolor: "action.hover",
+                borderWidth: 2,
+              },
+              boxShadow: "0 1px 1px white",
+            }}
           >
             {activeFilterLabel}
           </Button>

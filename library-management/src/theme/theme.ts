@@ -110,10 +110,10 @@ export const darkTheme = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: getCssVar("--primary", "#4a6fa5"),
-      light: getCssVar("--primary-light", "#729fcf"),
+      main: getCssVar("--primary-dark", "#425e80ff"),
+      light: getCssVar("--primary", "#4a6fa5"),
       dark: getCssVar("--primary-active", "#2e4f72"),
-      contrastText: getCssVar("--text-inverse", "#ffffff"),
+      contrastText: "#e5edff",
     },
     secondary: {
       main: getCssVar("--secondary", "#729fcf"),
