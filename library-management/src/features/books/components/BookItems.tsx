@@ -126,7 +126,10 @@ export const BookItems = ({
             position: "absolute",
             bottom: 12,
             right: 12,
-            bgcolor: "rgba(255, 255, 255, 0.9)",
+            bgcolor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "background.paper"
+                : "background.default",
             fontWeight: 600,
             fontSize: "0.7rem",
             backdropFilter: "blur(10px)",
@@ -207,19 +210,9 @@ export const BookItems = ({
                   onBorrow?.(book);
                 }}
                 sx={{
-                  bgcolor: "var(--blue-500)",
                   fontWeight: 600,
                   fontSize: "0.875rem",
                   textTransform: "none",
-                  boxShadow: "0 2px 6px rgba(74, 111, 165, 0.3)",
-                  "&:hover": {
-                    bgcolor: "var(--blue-600)",
-                    transform: "translateY(-1px)",
-                    boxShadow: "0 4px 12px rgba(74, 111, 165, 0.4)",
-                  },
-                  "&:disabled": {
-                    bgcolor: "var(--gray-300)",
-                  },
                 }}
                 startIcon={<span>📚</span>}
               >
@@ -233,13 +226,9 @@ export const BookItems = ({
                   onViewDetail?.(book);
                 }}
                 sx={{
-                  bgcolor: "var(--blue-500)",
                   fontWeight: 600,
                   fontSize: "0.875rem",
                   textTransform: "none",
-                  "&:hover": {
-                    bgcolor: "var(--blue-600)",
-                  },
                 }}
                 startIcon={<span>📖</span>}
               >
@@ -261,10 +250,10 @@ export const BookItems = ({
                   fontWeight: 600,
                   fontSize: "0.875rem",
                   textTransform: "none",
-                  "&:hover": {
-                    borderColor: "var(--blue-500)",
-                    bgcolor: "var(--gray-50)",
-                  },
+                  // "&:hover": {
+                  //   borderColor: "var(--blue-500)",
+                  //   bgcolor: "var(--gray-50)",
+                  // },
                 }}
                 startIcon={<span>⚙️</span>}
               >
@@ -278,13 +267,9 @@ export const BookItems = ({
                   onViewDetail?.(book);
                 }}
                 sx={{
-                  bgcolor: "var(--blue-500)",
                   fontWeight: 600,
                   fontSize: "0.875rem",
                   textTransform: "none",
-                  "&:hover": {
-                    bgcolor: "var(--blue-600)",
-                  },
                 }}
                 startIcon={<span>📖</span>}
               >

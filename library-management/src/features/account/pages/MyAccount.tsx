@@ -213,7 +213,7 @@ const MyAccount = () => {
           minHeight: "60vh",
         }}
       >
-        <CircularProgress size={60} sx={{ color: "var(--blue-500)" }} />
+        <CircularProgress size={60} sx={{ color: "primary" }} />
       </Box>
     );
   }
@@ -239,7 +239,8 @@ const MyAccount = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: "var(--bg-soft)",
+        bgcolor: (theme) => theme.palette.background.paper,
+        border: (theme) => `1px solid ${theme.palette.divider}`,
         py: 4,
         px: 2,
       }}
@@ -255,8 +256,12 @@ const MyAccount = () => {
         >
           <Box
             sx={{
-              background:
-                "linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)",
+              background: (theme) =>
+                theme.palette.mode === "dark"
+                  ? theme.palette.background.paper
+                  : `linear-gradient(135deg,
+        ${theme.palette.primary.light} 0%,
+        ${theme.palette.primary.main} 100%)`,
               color: "white",
               p: 3,
               position: "relative",
@@ -319,7 +324,7 @@ const MyAccount = () => {
                           "&:hover": {
                             bgcolor: "var(--blue-50)",
                           },
-                          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.15)",
+                          boxShadow: (theme) => theme.shadows[3],
                         }}
                       >
                         {avatarUploading ? (
@@ -346,7 +351,7 @@ const MyAccount = () => {
                   variant="h5"
                   fontWeight={600}
                   gutterBottom
-                  sx={{ color: "var(--text-inverse)" }}
+                  sx={{ color: "text.primary" }}
                 >
                   {currentAccount.username}
                 </Typography>
@@ -377,7 +382,7 @@ const MyAccount = () => {
                 <Typography
                   variant="h6"
                   fontWeight={600}
-                  color="var(--blue-700)"
+                  color="text.primary"
                   sx={{
                     mb: 2,
                     display: "flex",
@@ -392,9 +397,9 @@ const MyAccount = () => {
                   variant="outlined"
                   sx={{
                     p: 2.5,
-                    bgcolor: "var(--bg-soft)",
+                    bgcolor: (theme) => theme.palette.background.paper,
+                    border: (theme) => `1px solid ${theme.palette.divider}`,
                     borderRadius: 2,
-                    borderColor: "var(--border-light)",
                   }}
                 >
                   <Stack spacing={2.5}>
@@ -409,7 +414,7 @@ const MyAccount = () => {
                     >
                       <Stack direction="row" spacing={1} alignItems="center">
                         <PersonIcon
-                          sx={{ fontSize: 18, color: "var(--text-secondary)" }}
+                          sx={{ fontSize: 18, color: "text.secondary" }}
                         />
                         <Typography
                           variant="caption"
@@ -449,7 +454,7 @@ const MyAccount = () => {
                         mb={0.5}
                       >
                         <EmailIcon
-                          sx={{ fontSize: 18, color: "var(--text-secondary)" }}
+                          sx={{ fontSize: 18, color: "text.secondary" }}
                         />
                         <Typography
                           variant="caption"
@@ -489,7 +494,7 @@ const MyAccount = () => {
                         mb={0.5}
                       >
                         <BadgeIcon
-                          sx={{ fontSize: 18, color: "var(--text-secondary)" }}
+                          sx={{ fontSize: 18, color: "text.secondary" }}
                         />
                         <Typography
                           variant="caption"
@@ -520,7 +525,7 @@ const MyAccount = () => {
                   <Typography
                     variant="h6"
                     fontWeight={600}
-                    color="var(--blue-700)"
+                    color="text.primary"
                     sx={{
                       mb: 2,
                       display: "flex",
@@ -552,10 +557,6 @@ const MyAccount = () => {
                           textTransform: "none",
                           borderColor: "var(--border-light)",
                           color: "var(--text-primary)",
-                          "&:hover": {
-                            borderColor: "var(--blue-500)",
-                            bgcolor: "var(--blue-50)",
-                          },
                         }}
                       >
                         <Box sx={{ flex: 1, textAlign: "left" }}>
@@ -579,10 +580,6 @@ const MyAccount = () => {
                           textTransform: "none",
                           borderColor: "var(--border-light)",
                           color: "var(--text-primary)",
-                          "&:hover": {
-                            borderColor: "var(--blue-500)",
-                            bgcolor: "var(--blue-50)",
-                          },
                         }}
                       >
                         <Box sx={{ flex: 1, textAlign: "left" }}>
@@ -604,7 +601,7 @@ const MyAccount = () => {
                 <Typography
                   variant="h6"
                   fontWeight={600}
-                  color="var(--blue-700)"
+                  color="text.primary"
                   sx={{
                     mb: 2,
                     display: "flex",
@@ -811,7 +808,7 @@ const MyAccount = () => {
                   <Typography
                     variant="h6"
                     fontWeight={600}
-                    color="var(--blue-700)"
+                    color="text.primary"
                     sx={{
                       mb: 2,
                       display: "flex",
@@ -826,11 +823,9 @@ const MyAccount = () => {
                     variant="outlined"
                     sx={{
                       p: 2.5,
-                      bgcolor: isDirty ? "var(--bg-soft-highlight)" : "white",
+                      bgcolor: isDirty ? "action.selected" : "background.paper",
                       borderRadius: 2,
-                      borderColor: isDirty
-                        ? "var(--blue-500)"
-                        : "var(--border-light)",
+                      borderColor: isDirty ? "primary.main" : "divider",
                       borderWidth: isDirty ? 2 : 1,
                       transition: "all 0.3s ease",
                     }}
@@ -847,7 +842,7 @@ const MyAccount = () => {
                         sx={{
                           "& .MuiOutlinedInput-root": {
                             "&.Mui-focused fieldset": {
-                              borderColor: "var(--blue-500)",
+                              borderColor: "primary.main",
                             },
                           },
                         }}
@@ -905,7 +900,7 @@ const MyAccount = () => {
                         sx={{
                           "& .MuiOutlinedInput-root": {
                             "&.Mui-focused fieldset": {
-                              borderColor: "var(--blue-500)",
+                              borderColor: "primary.main",
                             },
                           },
                         }}
@@ -940,7 +935,7 @@ const MyAccount = () => {
                         sx={{
                           "& .MuiOutlinedInput-root": {
                             "&.Mui-focused fieldset": {
-                              borderColor: "var(--blue-500)",
+                              borderColor: "primary.main",
                             },
                           },
                         }}
@@ -952,7 +947,7 @@ const MyAccount = () => {
                           sx={{
                             borderRadius: 1.5,
                             "& .MuiAlert-icon": {
-                              color: "var(--blue-500)",
+                              color: "primary.main",
                             },
                           }}
                         >

@@ -132,20 +132,64 @@ export const ResetPassword = () => {
               <Table stickyHeader>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: "bold", bgcolor: "grey.100" }}>
+                    <TableCell
+                      sx={(theme) => ({
+                        fontWeight: "bold",
+                        bgcolor:
+                          theme.palette.mode === "light"
+                            ? theme.palette.grey[100]
+                            : theme.palette.background.paper,
+                        color: theme.palette.text.primary,
+                        borderBottom: `1px solid ${theme.palette.divider}`,
+                      })}
+                    >
                       Username
                     </TableCell>
-                    <TableCell sx={{ fontWeight: "bold", bgcolor: "grey.100" }}>
+
+                    <TableCell
+                      sx={(theme) => ({
+                        fontWeight: "bold",
+                        bgcolor:
+                          theme.palette.mode === "light"
+                            ? theme.palette.grey[100]
+                            : theme.palette.background.paper,
+                        color: theme.palette.text.primary,
+                        borderBottom: `1px solid ${theme.palette.divider}`,
+                      })}
+                    >
                       Email
                     </TableCell>
-                    <TableCell sx={{ fontWeight: "bold", bgcolor: "grey.100" }}>
+
+                    <TableCell
+                      sx={(theme) => ({
+                        fontWeight: "bold",
+                        bgcolor:
+                          theme.palette.mode === "light"
+                            ? theme.palette.grey[100]
+                            : theme.palette.background.paper,
+                        color: theme.palette.text.primary,
+                        borderBottom: `1px solid ${theme.palette.divider}`,
+                      })}
+                    >
                       Role
                     </TableCell>
-                    <TableCell sx={{ fontWeight: "bold", bgcolor: "grey.100" }}>
+
+                    <TableCell
+                      sx={(theme) => ({
+                        fontWeight: "bold",
+                        bgcolor:
+                          theme.palette.mode === "light"
+                            ? theme.palette.grey[100]
+                            : theme.palette.background.paper,
+                        color: theme.palette.text.primary,
+                        borderBottom: `1px solid ${theme.palette.divider}`,
+                      })}
+                    >
                       Action
                     </TableCell>
                   </TableRow>
                 </TableHead>
+
                 <TableBody>
                   {filteredUsers && filteredUsers.length > 0 ? (
                     filteredUsers.map((u) => (
@@ -226,7 +270,17 @@ export const ResetPassword = () => {
 
             {/* Selected User Info */}
             {selectedUser && (
-              <Alert severity="info" sx={{ mb: 3 }}>
+              <Alert
+                severity="info"
+                sx={(theme) => ({
+                  mb: 3,
+                  textAlign: "left",
+                  color:
+                    theme.palette.mode === "light"
+                      ? theme.palette.primary.main
+                      : theme.palette.common.white,
+                })}
+              >
                 Selected user: <strong>{selectedUser.username}</strong> (
                 {selectedUser.email})
               </Alert>
