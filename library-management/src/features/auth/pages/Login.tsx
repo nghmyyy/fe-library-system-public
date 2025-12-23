@@ -12,6 +12,7 @@ import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { useEffect, useState } from "react";
 import TwoFactorVerificationDialog from "../components/TwoFactorVerificationDialog";
 import { verify2FACode } from "../api/auth.api";
+import { toast } from "react-toastify";
 
 const Login = () => {
   const dispatch = useAppDispatch();
@@ -39,17 +40,64 @@ const Login = () => {
 
   const onSubmit = async (data: LoginRequest) => {
     try {
+      console.log("🚀 Starting login with:", data.identifier);
       const response = await dispatch(login(data)).unwrap();
+      console.log("✅ Login response:", response);
+
+      // Check if email is required (user has no email)
+      if (response.email_required === true) {
+        console.log("📧 Email required, navigating to setup...");
+        navigate("/app/enter-email", {
+          state: {
+            username: data.identifier,
+            requiresPassword: true,
+          },
+        });
+        return;
+      }
+
+      // Check if email verification is required
+      if (response.email_verified === false && !response.email_required) {
+        console.log("⚠️ Email not verified");
+        toast.warning("Please verify your email before logging in");
+        return;
+      }
 
       // Check if 2FA is required
       if (response.requires_2fa && response.temp_token && response.method) {
+        console.log("🔐 2FA required, showing dialog...");
         setShow2FADialog(true);
         setTwoFactorMethod(response.method);
         setTempToken(response.temp_token);
       }
     } catch (error: any) {
-      console.log("Login error:", error);
-      // Error toast is handled by the API
+      console.error("❌ Login error caught:", error);
+      console.log("Error keys:", Object.keys(error || {}));
+      console.log("email_required:", error?.email_required);
+      console.log("email_verified:", error?.email_verified);
+
+      // Check if error response indicates email is required
+      if (error?.email_required === true) {
+        console.log("📧 Email required from error, navigating...");
+        navigate("/auth/enter-email", {
+          state: {
+            username: data.identifier,
+            requiresPassword: true,
+          },
+        });
+        return; // Don't show error toast, user is being redirected
+      }
+
+      // Email not verified case
+      if (error?.email_verified === false && !error?.email_required) {
+        console.log("⚠️ Email not verified from error");
+        toast.warning(error?.message || "Please verify your email");
+        return;
+      }
+
+      // Other errors are already handled by toast in auth.api.ts
+      // So we don't need to show another toast here
+      console.log("🔴 Other login error:", error?.message);
     }
   };
 
@@ -135,7 +183,7 @@ const Login = () => {
             Library
           </Typography>
           <Typography variant="subtitle1" color="white">
-            Your digital library – Unlocking knowledge, empowering minds
+            Your digital library — Unlocking knowledge, empowering minds
           </Typography>
         </Box>
 

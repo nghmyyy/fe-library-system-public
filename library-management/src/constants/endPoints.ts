@@ -7,6 +7,7 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: "api/auth/reset-password",
     AVATAR: "api/auth/avatar",
     ME: "api/auth/me",
+    SETUP_EMAIL: "api/auth/setup-email",
     VERIFY_EMAIL: "api/auth/verify-email",
     TWO_FACTOR_SETUP_TOTP: "api/auth/2fa/setup-totp",
     TWO_FACTOR_VERIFY_SETUP: "api/auth/2fa/verify-totp-setup",
@@ -50,6 +51,7 @@ export const API_ENDPOINTS = {
   USERS: {
     GET: "/api/users",
     CHANGE_ROLE: (id: number | string) => `api/users/${id}/role`,
+    CREATE_USER_BY_ADMIN: "/api/users/admin-create",
   },
   LENDING: {
     GET_ALL_LENDINGS: "/api/lendings",
@@ -78,7 +80,8 @@ export const API_ENDPOINTS = {
     TOP_UP: "/api/balance/top-up",
     GET_BALANCE: (member_id: number | string) => `/api/balance/${member_id}`,
     PAY_FINE: "/api/balance/pay-fine",
-    TOP_UP_STATUS: (request_id: string) => `/api/balance/top-up-status/${request_id}`,
+    TOP_UP_STATUS: (request_id: string) =>
+      `/api/balance/top-up-status/${request_id}`,
   },
   CART: {
     GET: "/api/cart",

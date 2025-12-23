@@ -4,6 +4,8 @@ import type { EUserRole } from "../../../constants/enum";
 import type {
   CreateMemberRequest,
   CreateMemberResponse,
+  CreateUserByAdminResponse,
+  CreateUserByAdminRequest,
   DeleteMemberResponse,
   GetMemberByIdResponse,
   GetMembersResponse,
@@ -77,5 +79,15 @@ export const changeUserRole = async (
     newRole: EUserRole;
   }>(API_ENDPOINTS.USERS.CHANGE_ROLE(userId), { role });
 
+  return res.data;
+};
+
+export const createUserByAdmin = async (
+  data: CreateUserByAdminRequest
+): Promise<CreateUserByAdminResponse> => {
+  const res = await apiClient.post<CreateUserByAdminResponse>(
+    API_ENDPOINTS.USERS.CREATE_USER_BY_ADMIN,
+    data
+  );
   return res.data;
 };

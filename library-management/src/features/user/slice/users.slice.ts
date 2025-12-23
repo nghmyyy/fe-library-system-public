@@ -15,6 +15,8 @@ import {
   type UpdateMemberRequest,
   type GetUsersResponse,
   type User,
+  type CreateUserByAdminRequest,
+  type CreateUserByAdminResponse,
 } from "../type/user.type";
 import {
   changeUserRole,
@@ -24,6 +26,7 @@ import {
   fetchMemberById,
   fetchUser,
   updateMember,
+  createUserByAdmin,
 } from "../api/users.api";
 import type { EUserRole } from "../../../constants/enum";
 
@@ -104,6 +107,14 @@ export const updateUserRole = createAsyncThunk<
   };
 });
 
+export const createSystemUser = createAsyncThunk<
+  CreateUserByAdminResponse,
+  CreateUserByAdminRequest
+>("users/createSystemUser", async (data) => {
+  const response = await createUserByAdmin(data);
+  return response;
+});
+
 const userSlice = createSlice({
   name: "users",
   initialState,
@@ -153,10 +164,12 @@ const userSlice = createSlice({
         );
         state.loading = false;
       })
+
       .addCase(getUser.fulfilled, (state, action) => {
         state.systemUsers = action.payload.users ?? [];
         state.loading = false;
       })
+
       .addCase(updateUserRole.fulfilled, (state, action) => {
         const { userId, newRole } = action.payload;
 
@@ -171,6 +184,13 @@ const userSlice = createSlice({
         state.loading = false;
       })
 
+      .addCase(createSystemUser.fulfilled, (state, action) => {
+        if (action.payload.user) {
+          state.systemUsers.push(action.payload.user);
+        }
+        state.loading = false;
+      })
+
       .addMatcher(
         isPending(
           getAllUsers,
@@ -179,7 +199,8 @@ const userSlice = createSlice({
           updateUser,
           deleteUser,
           getUser,
-          updateUserRole
+          updateUserRole,
+          createSystemUser
         ),
         (state) => {
           state.loading = true;
@@ -194,7 +215,8 @@ const userSlice = createSlice({
           updateUser,
           deleteUser,
           getUser,
-          updateUserRole
+          updateUserRole,
+          createSystemUser
         ),
         (state) => {
           state.loading = false;
