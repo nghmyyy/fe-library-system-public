@@ -91,3 +91,14 @@ export const createUserByAdmin = async (
   );
   return res.data;
 };
+
+export const deleteUserByAdmin = async (
+  userId: string | number
+): Promise<{ message: string; userId: string | number }> => {
+  const res = await apiClient.delete<{
+    message: string;
+    userId: string | number;
+  }>(API_ENDPOINTS.USERS.DELETE_USER_BY_ADMIN(userId));
+
+  return res.data;
+};

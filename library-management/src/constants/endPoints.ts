@@ -55,6 +55,7 @@ export const API_ENDPOINTS = {
     GET: "/api/users",
     CHANGE_ROLE: (id: number | string) => `api/users/${id}/role`,
     CREATE_USER_BY_ADMIN: "/api/users/admin-create",
+    DELETE_USER_BY_ADMIN: (id: number | string) => `/api/users/${id}`,
   },
   LENDING: {
     GET_ALL_LENDINGS: "/api/lendings",

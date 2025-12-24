@@ -27,6 +27,7 @@ import {
   fetchUser,
   updateMember,
   createUserByAdmin,
+  deleteUserByAdmin,
 } from "../api/users.api";
 import type { EUserRole } from "../../../constants/enum";
 
@@ -115,6 +116,14 @@ export const createSystemUser = createAsyncThunk<
   return response;
 });
 
+export const deleteSystemUser = createAsyncThunk<
+  { message: string; userId: string | number },
+  string | number
+>("users/deleteSystemUser", async (userId) => {
+  const response = await deleteUserByAdmin(userId);
+  return response;
+});
+
 const userSlice = createSlice({
   name: "users",
   initialState,
@@ -190,6 +199,13 @@ const userSlice = createSlice({
         }
         state.loading = false;
       })
+      .addCase(deleteSystemUser.fulfilled, (state, action) => {
+        const deletedId = action.meta.arg;
+        state.systemUsers = state.systemUsers.filter(
+          (u) => String(u.id) !== String(deletedId)
+        );
+        state.loading = false;
+      })
 
       .addMatcher(
         isPending(
@@ -200,7 +216,8 @@ const userSlice = createSlice({
           deleteUser,
           getUser,
           updateUserRole,
-          createSystemUser
+          createSystemUser,
+          deleteSystemUser
         ),
         (state) => {
           state.loading = true;
@@ -216,7 +233,8 @@ const userSlice = createSlice({
           deleteUser,
           getUser,
           updateUserRole,
-          createSystemUser
+          createSystemUser,
+          deleteSystemUser
         ),
         (state) => {
           state.loading = false;

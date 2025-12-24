@@ -1,6 +1,10 @@
 import { useEffect, useState, useMemo } from "react";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { getUser, updateUserRole } from "../slice/users.slice";
+import {
+  deleteSystemUser,
+  getUser,
+  updateUserRole,
+} from "../slice/users.slice";
 import { EUserRole } from "../../../constants/enum";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -98,8 +102,14 @@ const ManageUsersByAdmin = () => {
   };
 
   const handleDeleteUser = async () => {
-    //TODO
-    toast.info("update soon");
+    if (selectedUser) {
+      try {
+        await dispatch(deleteSystemUser(selectedUser.id));
+        toast.success("Delete user successful");
+      } catch (err) {
+        console.log(err);
+      }
+    }
   };
 
   const handleCloseRoleDialog = () => {
