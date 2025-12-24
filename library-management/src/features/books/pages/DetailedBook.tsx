@@ -13,12 +13,15 @@ import {
   Card,
   CardContent,
   Alert,
+  Grid,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PersonIcon from "@mui/icons-material/Person";
 import CategoryIcon from "@mui/icons-material/Category";
 import BusinessIcon from "@mui/icons-material/Business";
 import LanguageIcon from "@mui/icons-material/Language";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
+import FingerprintIcon from "@mui/icons-material/Fingerprint";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { getPdfUrl } from "../../../utils";
 import { getBookById, clearSelectedBook } from "../slice/booksSlice";
@@ -37,6 +40,7 @@ export const DetailedBook = () => {
     (location.state as { lastPage?: string })?.lastPage || "/app";
 
   const selectedBook = useAppSelector((state) => state.books.selectedBook);
+  console.log(selectedBook);
   const loading = useAppSelector((state) => state.books.loading);
   const cartItems = useAppSelector((s) => s.bookCart.items);
 
@@ -113,19 +117,31 @@ export const DetailedBook = () => {
   const status = getAvailabilityStatus();
 
   return (
-    <Box sx={{ bgcolor: "white", minHeight: "100vh", py: 4 }}>
+    <Box
+      sx={(theme) => ({
+        bgcolor:
+          theme.palette.mode === "light"
+            ? theme.palette.grey[50]
+            : theme.palette.background.default,
+        minHeight: "100vh",
+        py: 4,
+      })}
+    >
       <Container maxWidth="xl">
         <Button
           startIcon={<ArrowBackIcon />}
           onClick={handleBack}
-          sx={{
+          sx={(theme) => ({
             mb: 3,
-            color: "var(--blue-500)",
             fontWeight: 600,
+            color:
+              theme.palette.mode === "dark"
+                ? theme.palette.primary.light
+                : theme.palette.primary.main,
             "&:hover": {
-              bgcolor: "rgba(102, 126, 234, 0.1)",
+              bgcolor: "action.hover",
             },
-          }}
+          })}
         >
           Back to Books
         </Button>
@@ -147,7 +163,21 @@ export const DetailedBook = () => {
                 height: "fit-content",
               }}
             >
-              <Paper elevation={2} sx={{ p: 3, borderRadius: 3 }}>
+              <Paper
+                elevation={0}
+                sx={(theme) => ({
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor:
+                    theme.palette.mode === "dark"
+                      ? theme.palette.background.paper
+                      : "white",
+                  boxShadow:
+                    theme.palette.mode === "dark"
+                      ? "0 8px 24px rgba(0,0,0,0.4)"
+                      : "0 4px 12px rgba(0,0,0,0.08)",
+                })}
+              >
                 <Box
                   sx={{
                     width: "100%",
@@ -178,7 +208,11 @@ export const DetailedBook = () => {
 
                 <Typography
                   variant="h5"
-                  sx={{ fontWeight: 700, mb: 1, color: "var(--gray-800)" }}
+                  sx={{
+                    fontWeight: 700,
+                    mb: 1,
+                    color: "text.primary",
+                  }}
                 >
                   {selectedBook.title}
                 </Typography>
@@ -202,7 +236,10 @@ export const DetailedBook = () => {
 
                 <Box
                   sx={{
-                    bgcolor: "var(--gray-50)",
+                    bgcolor: (theme) =>
+                      theme.palette.mode === "dark"
+                        ? "rgba(255,255,255,0.06)"
+                        : theme.palette.grey[100],
                     p: 2,
                     borderRadius: 2,
                     mb: 3,
@@ -237,116 +274,239 @@ export const DetailedBook = () => {
                   >
                     Borrow Book
                   </Button>
-
-                  {/* {selectedBook.is_available_online && selectedBook.pdf_url && (
-                    <Button
-                      variant="outlined"
-                      fullWidth
-                      startIcon={<PictureAsPdfIcon />}
-                      href={selectedBook.pdf_url}
-                      target="_blank"
-                      sx={{
-                        borderColor: "var(--blue-500)",
-                        color: "var(--blue-500)",
-                        fontWeight: 600,
-                        py: 1.5,
-                        "&:hover": {
-                          borderColor: "var(--blue-700)",
-                          bgcolor: "rgba(102, 126, 234, 0.05)",
-                        },
-                      }}
-                    >
-                      View Full PDF
-                    </Button>
-                  )} */}
                 </Stack>
 
                 <Divider sx={{ my: 3 }} />
 
-                <Stack spacing={2}>
-                  {selectedBook.isbn && (
-                    <Box>
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ fontWeight: 600 }}
+                {/* ✨ IMPROVED BOOK DETAILS SECTION */}
+                <Box>
+                  <Typography
+                    variant="subtitle2"
+                    sx={{
+                      fontWeight: 700,
+                      mb: 2,
+                      color: "text.primary",
+                      fontSize: "0.875rem",
+                      textTransform: "uppercase",
+                      letterSpacing: 0.5,
+                    }}
+                  >
+                    Book Details
+                  </Typography>
+
+                  <Stack spacing={2.5}>
+                    {selectedBook.isbn && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 1.5,
+                        }}
                       >
-                        ISBN
-                      </Typography>
-                      <Typography variant="body2">
-                        {selectedBook.isbn}
-                      </Typography>
-                    </Box>
-                  )}
-
-                  {selectedBook.genre && (
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <CategoryIcon
-                        sx={{ fontSize: 18, color: "var(--gray-500)" }}
-                      />
-                      <Box>
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ fontWeight: 600 }}
-                        >
-                          Genre
-                        </Typography>
-                        <Typography variant="body2">
-                          {selectedBook.genre}
-                        </Typography>
+                        <FingerprintIcon
+                          sx={{
+                            fontSize: 20,
+                            color: "var(--gray-500)",
+                            mt: 0.3,
+                          }}
+                        />
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              fontWeight: 600,
+                              display: "block",
+                              mb: 0.5,
+                              textTransform: "uppercase",
+                              fontSize: "0.7rem",
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            ISBN
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontWeight: 500, color: "text.primary" }}
+                          >
+                            {selectedBook.isbn}
+                          </Typography>
+                        </Box>
                       </Box>
-                    </Stack>
-                  )}
+                    )}
 
-                  {selectedBook.publisher && (
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <BusinessIcon
-                        sx={{ fontSize: 18, color: "var(--gray-500)" }}
-                      />
-                      <Box>
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                          sx={{ fontWeight: 600 }}
-                        >
-                          Publisher
-                        </Typography>
-                        <Typography variant="body2">
-                          {selectedBook.publisher}
-                        </Typography>
-                      </Box>
-                    </Stack>
-                  )}
-
-                  {selectedBook.format && (
-                    <Box>
-                      <Typography
-                        variant="caption"
-                        color="text.secondary"
-                        sx={{ fontWeight: 600 }}
+                    {selectedBook.genre && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 1.5,
+                        }}
                       >
-                        Format
-                      </Typography>
-                      <Typography variant="body2">
-                        {selectedBook.format}
-                      </Typography>
-                    </Box>
-                  )}
+                        <CategoryIcon
+                          sx={{
+                            fontSize: 20,
+                            color: "var(--gray-500)",
+                            mt: 0.3,
+                          }}
+                        />
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              fontWeight: 600,
+                              display: "block",
+                              mb: 0.5,
+                              textTransform: "uppercase",
+                              fontSize: "0.7rem",
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            Genre
+                          </Typography>
+                          <Chip
+                            label={selectedBook.genre}
+                            size="small"
+                            sx={{
+                              bgcolor: "rgba(102, 126, 234, 0.1)",
+                              color: "var(--blue-700)",
+                              fontWeight: 600,
+                              fontSize: "0.75rem",
+                              height: 24,
+                            }}
+                          />
+                        </Box>
+                      </Box>
+                    )}
 
-                  {selectedBook.is_available_online && (
-                    <Chip
-                      icon={<LanguageIcon />}
-                      label="Available Online"
-                      size="small"
-                      sx={{
-                        bgcolor: "rgba(17, 153, 142, 0.1)",
-                        color: "var(--success-dark)",
-                        fontWeight: 600,
-                      }}
-                    />
-                  )}
-                </Stack>
+                    {selectedBook.publisher && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 1.5,
+                        }}
+                      >
+                        <BusinessIcon
+                          sx={{
+                            fontSize: 20,
+                            color: "var(--gray-500)",
+                            mt: 0.3,
+                          }}
+                        />
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              fontWeight: 600,
+                              display: "block",
+                              mb: 0.5,
+                              textTransform: "uppercase",
+                              fontSize: "0.7rem",
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            Publisher
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontWeight: 500, color: "text.primary" }}
+                          >
+                            {selectedBook.publisher}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    )}
+
+                    {selectedBook.format && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 1.5,
+                        }}
+                      >
+                        <MenuBookIcon
+                          sx={{
+                            fontSize: 20,
+                            color: "var(--gray-500)",
+                            mt: 0.3,
+                          }}
+                        />
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              fontWeight: 600,
+                              display: "block",
+                              mb: 0.5,
+                              textTransform: "uppercase",
+                              fontSize: "0.7rem",
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            Format
+                          </Typography>
+                          <Typography
+                            variant="body2"
+                            sx={{ fontWeight: 500, color: "text.primary" }}
+                          >
+                            {selectedBook.format}
+                          </Typography>
+                        </Box>
+                      </Box>
+                    )}
+
+                    {selectedBook.is_available_online && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "flex-start",
+                          gap: 1.5,
+                        }}
+                      >
+                        <LanguageIcon
+                          sx={{
+                            fontSize: 20,
+                            color: "var(--success-dark)",
+                            mt: 0.3,
+                          }}
+                        />
+                        <Box sx={{ flex: 1 }}>
+                          <Typography
+                            variant="caption"
+                            color="text.secondary"
+                            sx={{
+                              fontWeight: 600,
+                              display: "block",
+                              mb: 0.5,
+                              textTransform: "uppercase",
+                              fontSize: "0.7rem",
+                              letterSpacing: 0.5,
+                            }}
+                          >
+                            Access
+                          </Typography>
+                          <Chip
+                            icon={<LanguageIcon sx={{ fontSize: 16 }} />}
+                            label="Available Online"
+                            size="small"
+                            sx={{
+                              bgcolor: "rgba(17, 153, 142, 0.1)",
+                              color: "var(--success-dark)",
+                              fontWeight: 600,
+                              fontSize: "0.75rem",
+                              height: 24,
+                            }}
+                          />
+                        </Box>
+                      </Box>
+                    )}
+                  </Stack>
+                </Box>
               </Paper>
             </Box>
 
@@ -357,7 +517,7 @@ export const DetailedBook = () => {
                   <CardContent sx={{ p: 3 }}>
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 700, mb: 2, color: "var(--gray-800)" }}
+                      sx={{ fontWeight: 700, mb: 2, color: "text.primary" }}
                     >
                       Description
                     </Typography>
@@ -365,7 +525,7 @@ export const DetailedBook = () => {
                       variant="body1"
                       sx={{
                         lineHeight: 1.8,
-                        color: "var(--gray-600)",
+                        color: "text.secondary",
                         whiteSpace: "pre-line",
                       }}
                     >
@@ -376,12 +536,12 @@ export const DetailedBook = () => {
               )}
 
               {/* PDF Preview Section */}
-              {selectedBook.is_available_online && selectedBook.pdf_url && (
+              {selectedBook.pdf_url && (
                 <Card sx={{ borderRadius: 3 }}>
                   <CardContent sx={{ p: 3 }}>
                     <Typography
                       variant="h6"
-                      sx={{ fontWeight: 700, color: "var(--gray-800)", mb: 3 }}
+                      sx={{ fontWeight: 700, color: "text.primary", mb: 3 }}
                     >
                       Book Preview (First 10 Pages)
                     </Typography>
@@ -390,22 +550,6 @@ export const DetailedBook = () => {
                       fileUrl={getPdfUrl(selectedBook.pdf_url)}
                       maxPages={10}
                     />
-
-                    <Alert severity="info" sx={{ mt: 3 }}>
-                      <Typography variant="body2">
-                        <strong>Preview Mode:</strong> You can view the first 10
-                        pages. Borrow to read more or{" "}
-                        <a
-                          href={getPdfUrl(selectedBook.pdf_url)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ color: "var(--blue-500)", fontWeight: 600 }}
-                        >
-                          view full PDF
-                        </a>
-                        .
-                      </Typography>
-                    </Alert>
                   </CardContent>
                 </Card>
               )}
