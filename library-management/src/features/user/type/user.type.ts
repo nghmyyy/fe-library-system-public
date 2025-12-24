@@ -57,6 +57,10 @@ export type User = {
   email: string;
   role: EUserRole;
   created_at: string;
+  email_verified: boolean;
+  password: string;
+  two_factor_enabled: boolean;
+  two_factor_method: string | null;
 };
 
 export type GetUsersResponse = {
