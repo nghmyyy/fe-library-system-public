@@ -175,3 +175,35 @@ export const setupEmail = async (
   toast.success(res.data.message);
   return res.data;
 };
+// Self-deactivation API
+export const deactivateSelf = async (input: {
+  password: string;
+}): Promise<{ message: string }> => {
+  const res = await apiClient.post(API_ENDPOINTS.AUTH.DEACTIVATE_SELF, input);
+  toast.success(res.data.message);
+  return res.data;
+};
+
+// Reactivation API
+export const requestReactivation = async (input: {
+  username?: string;
+  email?: string;
+}): Promise<{ message: string }> => {
+  const res = await apiClient.post(
+    API_ENDPOINTS.AUTH.REACTIVATE_REQUEST,
+    input
+  );
+  toast.success(res.data.message);
+  return res.data;
+};
+
+export const confirmReactivation = async (input: {
+  token: string;
+}): Promise<{ message: string }> => {
+  const res = await apiClient.post(
+    API_ENDPOINTS.AUTH.REACTIVATE_CONFIRM,
+    input
+  );
+  toast.success(res.data.message);
+  return res.data;
+};

@@ -98,6 +98,15 @@ const Login = () => {
       // Other errors are already handled by toast in auth.api.ts
       // So we don't need to show another toast here
       console.log("🔴 Other login error:", error?.message);
+      console.log("Login error:", error);
+      // Handle deactivated account
+      if (error?.deactivated_by === "user" && error?.can_reactivate) {
+        // Navigate to reactivation request page with username pre-filled
+        navigate("/auth/request-reactivation", {
+          state: { identifier: error.username },
+        });
+      }
+      // Admin-deactivated users will see the error toast from API
     }
   };
 

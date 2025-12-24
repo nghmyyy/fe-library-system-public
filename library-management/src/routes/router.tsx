@@ -16,6 +16,9 @@ import VerifyEmail from "../features/auth/pages/VerifyEmail";
 import TwoFactorSettings from "../features/account/pages/TwoFactorSettings";
 import { EnterEmail } from "../features/auth/pages/EnterEmail";
 import ManageUsersByAdmin from "../features/user/pages/ManageUsersByAdmin";
+import ReactivateAccount from "../features/auth/pages/ReactivateAccount";
+import RequestReactivation from "../features/auth/pages/RequestReactivation";
+import DeactivateAccount from "../features/account/pages/DeactivateAccount";
 
 export const router = createBrowserRouter([
   {
@@ -27,11 +30,16 @@ export const router = createBrowserRouter([
     element: <VerifyEmail />,
   },
   {
+    path: "/reactivate-account",
+    element: <ReactivateAccount />,
+  },
+  {
     path: "/auth",
     children: [
       { path: "login", element: <Login /> },
       { path: "register", element: <Register /> },
       { path: "enter-email", element: <EnterEmail /> },
+      { path: "request-reactivation", element: <RequestReactivation /> },
     ],
   },
   {
@@ -52,6 +60,7 @@ export const router = createBrowserRouter([
           { path: "reset-password", element: <ResetPassword /> },
           { path: "2fa-settings", element: <TwoFactorSettings /> },
           { path: "manage-users", element: <ManageUsersByAdmin /> },
+          { path: "deactivate-account", element: <DeactivateAccount /> },
         ],
       },
     ],
