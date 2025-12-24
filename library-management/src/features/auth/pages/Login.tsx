@@ -49,7 +49,14 @@ const Login = () => {
       }
     } catch (error: any) {
       console.log("Login error:", error);
-      // Error toast is handled by the API
+      // Handle deactivated account
+      if (error?.deactivated_by === "user" && error?.can_reactivate) {
+        // Navigate to reactivation request page with username pre-filled
+        navigate("/auth/request-reactivation", {
+          state: { identifier: error.username }
+        });
+      }
+      // Admin-deactivated users will see the error toast from API
     }
   };
 
