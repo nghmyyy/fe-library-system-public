@@ -36,6 +36,7 @@ const menuItems: Record<
     //{ icon: "👥", label: "Manage Members", path: "/app/manage-members" },
     { icon: "🗑️", label: "Delete Books", path: "/app/delete-books" },
     { icon: "📊", label: "Manage Lendings", path: "/app/manage-lendings" },
+    { icon: "📑", label: "Manage Racks", path: "/app/manage-racks" },
   ],
   admin: [
     { icon: "👥", label: "Manage Users", path: "/app/manage-users" },

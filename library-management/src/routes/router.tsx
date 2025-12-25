@@ -19,6 +19,7 @@ import ManageUsersByAdmin from "../features/user/pages/ManageUsersByAdmin";
 import ReactivateAccount from "../features/auth/pages/ReactivateAccount";
 import RequestReactivation from "../features/auth/pages/RequestReactivation";
 import DeactivateAccount from "../features/account/pages/DeactivateAccount";
+import { ManageRacks } from "../features/racks/page/ManageRacks";
 
 export const router = createBrowserRouter([
   {
@@ -61,6 +62,7 @@ export const router = createBrowserRouter([
           { path: "2fa-settings", element: <TwoFactorSettings /> },
           { path: "manage-users", element: <ManageUsersByAdmin /> },
           { path: "deactivate-account", element: <DeactivateAccount /> },
+          { path: "manage-racks", element: <ManageRacks /> },
         ],
       },
     ],

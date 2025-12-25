@@ -101,4 +101,11 @@ export const API_ENDPOINTS = {
     MARK_AS_READ: (id: number | string) => `/api/notifications/${id}/read`,
     MARK_ALL_AS_READ: "/api/notifications/mark-all-read",
   },
+  RACKS: {
+    GET_ALL: "/api/racks",
+    CREATE_RACK: "/api/racks",
+    GET_RACK_BY_ID: (id: string) => `/api/racks/${id}`,
+    UPDATE_RACK: (id: string) => `/api/racks/${id}`,
+    DELETE_RACK: (id: string) => `/api/racks/${id}`,
+  },
 };
