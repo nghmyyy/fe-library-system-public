@@ -1,13 +1,15 @@
 import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
-import type {
-  LoginRequest,
-  LoginResponse,
-  RegisterRequest,
-  RegisterResponse,
-  RefreshTokenRequest,
-  RefreshTokenResponse,
-  ResetPasswordRequest,
-  UserProfileResponse,
+import {
+  type LoginRequest,
+  type LoginResponse,
+  type RegisterRequest,
+  type RegisterResponse,
+  type RefreshTokenRequest,
+  type RefreshTokenResponse,
+  type ResetPasswordRequest,
+  type UserProfileResponse,
+  type SetupEmailResponse,
+  type SetupEmailRequest,
 } from "../types/auth.type";
 import {
   autheticate,
@@ -17,6 +19,7 @@ import {
   resetPassword as resetPasswordApi,
   uploadAvatar as uploadAvatarApi,
   getUserProfile as getUserProfileApi,
+  setupEmail as setupEmailApi,
 } from "../api/auth.api";
 
 export type AuthState = {
@@ -47,9 +50,13 @@ const initialState: AuthState = {
 
 export const login = createAsyncThunk<LoginResponse, LoginRequest>(
   "auth/login",
-  async (data) => {
-    const res = await autheticate(data);
-    return res;
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await autheticate(data);
+      return res;
+    } catch (error) {
+      return rejectWithValue(error);
+    }
   }
 );
 
@@ -100,6 +107,14 @@ export const fetchUserProfile = createAsyncThunk<UserProfileResponse, void>(
   }
 );
 
+export const setupUserEmail = createAsyncThunk<
+  SetupEmailResponse,
+  SetupEmailRequest
+>("auth/setupEmail", async (data) => {
+  const res = await setupEmailApi(data);
+  return res;
+});
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -140,7 +155,7 @@ const authSlice = createSlice({
       // Login
       .addCase(login.fulfilled, (state, action) => {
         const data = action.payload;
-        
+
         // Only update auth state if login is complete (not 2FA pending)
         // When 2FA is required, token and user will be undefined
         if (data.token && data.user) {
@@ -220,15 +235,20 @@ const authSlice = createSlice({
 
     // ========== LOADING STATES ==========
     builder
-      .addMatcher(isAnyOf(login.pending, registerUser.pending), (state) => {
-        state.loading = true;
-      })
+      .addMatcher(
+        isAnyOf(login.pending, registerUser.pending, setupUserEmail.pending),
+        (state) => {
+          state.loading = true;
+        }
+      )
       .addMatcher(
         isAnyOf(
           login.fulfilled,
           login.rejected,
           registerUser.fulfilled,
-          registerUser.rejected
+          registerUser.rejected,
+          setupUserEmail.fulfilled,
+          setupUserEmail.rejected
         ),
         (state) => {
           state.loading = false;

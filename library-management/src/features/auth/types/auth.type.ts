@@ -8,7 +8,7 @@ export type LoginResponse = {
   token?: string;
   refreshToken?: string;
   requires_2fa?: boolean;
-  method?: 'email' | 'totp';
+  method?: "email" | "totp";
   temp_token?: string;
   user?: {
     id: number | string;
@@ -17,8 +17,10 @@ export type LoginResponse = {
     role: string;
     avatar_url?: string | null;
     two_factor_enabled?: boolean;
-    two_factor_method?: 'email' | 'totp' | null;
+    two_factor_method?: "email" | "totp" | null;
   };
+  email_verified?: boolean;
+  email_required?: boolean;
 };
 
 export type RegisterRequest = {
@@ -61,7 +63,7 @@ export type UserProfileResponse = {
     avatar_url: string | null;
     email_verified: boolean;
     two_factor_enabled: boolean;
-    two_factor_method: 'email' | 'totp' | null;
+    two_factor_method: "email" | "totp" | null;
     backup_codes_remaining?: number;
     created_at: any;
   };
@@ -76,7 +78,7 @@ export type VerifyEmailResponse = {
 };
 
 // 2FA Types
-export type TwoFactorMethod = 'email' | 'totp';
+export type TwoFactorMethod = "email" | "totp";
 
 export type SetupTOTPRequest = {
   password: string;
@@ -97,7 +99,7 @@ export type VerifyTOTPSetupResponse = {
   message: string;
   backup_codes: string[];
   two_factor_enabled: boolean;
-  two_factor_method: 'totp';
+  two_factor_method: "totp";
 };
 
 export type Verify2FARequest = {
@@ -143,3 +145,13 @@ export type RegenerateBackupCodesResponse = {
   backup_codes: string[];
 };
 
+export type SetupEmailRequest = {
+  username: string;
+  password: string;
+  email: string;
+};
+
+export type SetupEmailResponse = {
+  message: string;
+  verification_email_sent: boolean;
+};

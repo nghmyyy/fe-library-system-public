@@ -54,7 +54,7 @@ export type DeleteMemberResponse = {
 export type User = {
   id: number;
   username: string;
-  email: string;
+  email?: string;
   role: EUserRole;
   created_at: string;
   email_verified: boolean;
@@ -66,4 +66,15 @@ export type User = {
 export type GetUsersResponse = {
   message: string;
   users?: User[];
+};
+
+export type CreateUserByAdminRequest = {
+  username: string;
+  password: string;
+  role: EUserRole;
+};
+
+export type CreateUserByAdminResponse = {
+  message: string;
+  user?: User;
 };

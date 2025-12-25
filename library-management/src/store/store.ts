@@ -9,6 +9,7 @@ import notificationSlice from "../features/notifications/slice/notificationSlice
 import storage from "redux-persist/lib/storage";
 import { persistReducer, persistStore } from "redux-persist";
 import { combineReducers } from "redux";
+import racksSlice from "../features/racks/slice/racks.slice";
 
 const rootReducer = combineReducers({
   auth: authSlice,
@@ -18,6 +19,7 @@ const rootReducer = combineReducers({
   bookCart: bookCartSlice,
   lendings: lendingSlice,
   notifications: notificationSlice,
+  racks: racksSlice,
 });
 
 const persistConfig = {

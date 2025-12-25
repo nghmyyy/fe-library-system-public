@@ -167,7 +167,8 @@ const MyAccount = () => {
       }
       // Load fines
       const finesResponse = await fetch(
-        `${import.meta.env.VITE_API_URL}/fines?member_id=${currentAccount.member_id
+        `${import.meta.env.VITE_API_URL}/fines?member_id=${
+          currentAccount.member_id
         }`,
         {
           headers: {
@@ -606,7 +607,11 @@ const MyAccount = () => {
                         }}
                       >
                         <Box sx={{ flex: 1, textAlign: "left" }}>
-                          <Typography variant="subtitle2" fontWeight={600} color="error">
+                          <Typography
+                            variant="subtitle2"
+                            fontWeight={600}
+                            color="error"
+                          >
                             Deactivate Account
                           </Typography>
                           <Typography variant="caption" color="text.secondary">

@@ -33,12 +33,13 @@ const menuItems: Record<
   ],
   librarian: [
     { icon: "✏️", label: "Manage Books", path: "/app/manage-books" },
-    { icon: "👥", label: "Manage Members", path: "/app/manage-members" },
+    //{ icon: "👥", label: "Manage Members", path: "/app/manage-members" },
+    { icon: "🗑️", label: "Delete Books", path: "/app/delete-books" },
     { icon: "📊", label: "Manage Lendings", path: "/app/manage-lendings" },
+    { icon: "📑", label: "Manage Racks", path: "/app/manage-racks" },
   ],
   admin: [
-    { icon: "🔧", label: "Change Roles", path: "/app/change-role" },
-    { icon: "🗑️", label: "Delete Books", path: "/app/delete-books" },
+    { icon: "👥", label: "Manage Users", path: "/app/manage-users" },
     { icon: "⚙️", label: "Reset Password", path: "/app/reset-password" },
   ],
 };
