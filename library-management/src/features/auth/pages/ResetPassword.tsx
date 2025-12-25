@@ -68,7 +68,7 @@ export const ResetPassword = () => {
   // Hàm chọn user từ danh sách
   const handleSelectUser = (selectedUser: User) => {
     setSelectedUser(selectedUser);
-    setValue("email", selectedUser.email);
+    setValue("email", selectedUser.email ?? "");
   };
 
   // Filter users based on search query
@@ -76,7 +76,7 @@ export const ResetPassword = () => {
     const query = searchQuery.toLowerCase();
     return (
       u.username.toLowerCase().includes(query) ||
-      u.email.toLowerCase().includes(query) ||
+      u.email?.toLowerCase().includes(query) ||
       u.role.toLowerCase().includes(query)
     );
   });
