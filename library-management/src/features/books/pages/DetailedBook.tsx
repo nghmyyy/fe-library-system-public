@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
@@ -28,6 +28,8 @@ import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
 import { PDFReaderEmbedded } from "../components/PDFReaderEmbedded";
+import { EUserRole } from "../../../constants/enum";
+import { logBookEvent } from "../../../services/events.service";
 
 export const DetailedBook = () => {
   const { id } = useParams<{ id: string }>();
@@ -35,10 +37,14 @@ export const DetailedBook = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
 
+  const hasLoggedView = useRef(false);
+  const viewTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const lastPage =
     (location.state as { lastPage?: string })?.lastPage || "/app";
 
   const selectedBook = useAppSelector((state) => state.books.selectedBook);
+  const myRole = useAppSelector((state) => state.account.account?.role);
   console.log(selectedBook);
   const loading = useAppSelector((state) => state.books.loading);
   const cartItems = useAppSelector((s) => s.bookCart.items);
@@ -53,11 +59,39 @@ export const DetailedBook = () => {
     };
   }, [id, dispatch]);
 
+  //log view events
+  useEffect(() => {
+    if (selectedBook && myRole === EUserRole.MEMBER && !hasLoggedView.current) {
+      // Set timer to log view event after 5 seconds
+      viewTimerRef.current = setTimeout(() => {
+        logBookEvent({
+          bookId: selectedBook.id,
+          event_type: "view",
+          source: "book_detail",
+        });
+        hasLoggedView.current = true;
+      }, 5000); // 5 seconds
+    }
+
+    return () => {
+      if (viewTimerRef.current) {
+        clearTimeout(viewTimerRef.current);
+      }
+    };
+  }, [selectedBook, myRole]);
+
   const handleBack = () => {
     navigate(lastPage);
   };
 
   const handleOnClick = async (book: Book) => {
+    if (myRole === EUserRole.MEMBER) {
+      logBookEvent({
+        bookId: book.id,
+        event_type: "click",
+        source: "book_detail",
+      });
+    }
     const isInCart = cartItems.some((item: Book) => item.id === book.id);
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
@@ -257,7 +291,10 @@ export const DetailedBook = () => {
                   <Button
                     variant="contained"
                     fullWidth
-                    disabled={!selectedBook.available_copies}
+                    disabled={
+                      !selectedBook.available_copies ||
+                      myRole != EUserRole.MEMBER
+                    }
                     onClick={() => handleOnClick(selectedBook)}
                     sx={{
                       bgcolor: "var(--blue-500)",

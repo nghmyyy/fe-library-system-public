@@ -5,6 +5,7 @@ import type {
   BookDetailResponse,
   BooksRequestBody,
   BooksResponse,
+  RecommendationResponse,
   UpdateBookRequestBody,
 } from "../types/books.type";
 
@@ -114,4 +115,13 @@ export const fetchBookPreviewByIdByPage = async (
     page: Number(page),
     pdfUrl: endpoint,
   };
+};
+
+export const fetchRecommendations = async (
+  k?: number
+): Promise<RecommendationResponse> => {
+  const response = await apiClient.get<RecommendationResponse>(
+    API_ENDPOINTS.BOOKS.RECOMMENDATIONS(k)
+  );
+  return response.data;
 };

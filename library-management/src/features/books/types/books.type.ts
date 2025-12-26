@@ -37,6 +37,7 @@ export type Book = {
   total_copies: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   created_at?: any; // Firestore Timestamp
+  scores?: number;
 };
 
 export type BooksResponse = {
@@ -116,4 +117,11 @@ export type BookCoverResponse = {
 export type BookPreviewResponse = {
   page: number;
   file: string;
+};
+
+export type RecommendationResponse = {
+  strategy: string;
+  note: string;
+  used_events: number;
+  books: Book[];
 };

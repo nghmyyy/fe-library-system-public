@@ -2,7 +2,10 @@ import { Outlet } from "react-router";
 import { HeaderBar } from "./HeaderBar";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import { useEffect } from "react";
-import { getAllBooks } from "../features/books/slice/booksSlice";
+import {
+  getAllBooks,
+  getRecommendBooks,
+} from "../features/books/slice/booksSlice";
 import { socketService } from "../services/socket.service";
 import {
   fetchNotifications,
@@ -17,6 +20,7 @@ export default function MainLayout() {
 
   useEffect(() => {
     dispatch(getAllBooks());
+    dispatch(getRecommendBooks());
   }, [dispatch]);
 
   // Set up Socket.IO connection

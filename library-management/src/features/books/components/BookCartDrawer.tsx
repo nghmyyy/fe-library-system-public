@@ -26,6 +26,7 @@ import type { Book } from "../types/books.type";
 import { useNavigate } from "react-router";
 import { EUserRole } from "../../../constants/enum";
 import { ConfirmLendingDialog } from "../../lendings/components/ConfirmLendingRequest";
+import { logBookEvent } from "../../../services/events.service";
 
 interface BookCartDrawerProps {
   open: boolean;
@@ -93,6 +94,14 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
     try {
       const book_ids = cartItems.map((book) => String(book.id));
       if (myAccount?.member_id) {
+        // log checkout events for each books
+        cartItems.forEach((book) => {
+          logBookEvent({
+            bookId: book.id,
+            event_type: "checkout",
+            source: "cart_checkout",
+          });
+        });
         await dispatch(
           createLendingRequest({
             member_id: myAccount.member_id,

@@ -16,11 +16,13 @@ import {
   fetchBookPreviewByIdByPage,
   fetchCoverByBookId,
   fetchPdfByBookId,
+  fetchRecommendations,
   patchBookById,
 } from "../api/books.api";
 
 type BookState = {
   books: Book[];
+  recommendBooks: Book[];
   selectedBook: Book | null;
   availableBooksData: BookAvailabilitySummaryResponse | null;
   bookAvailability: BookAvailabilityResponse["book"] | null;
@@ -32,6 +34,7 @@ type BookState = {
 
 const initialState: BookState = {
   books: [],
+  recommendBooks: [],
   selectedBook: null,
   availableBooksData: null,
   bookAvailability: null,
@@ -134,6 +137,14 @@ export const getBookPreviewByPage = createAsyncThunk(
   }
 );
 
+export const getRecommendBooks = createAsyncThunk(
+  "book/fetchRecommendBooks",
+  async (k?: number) => {
+    const data = await fetchRecommendations(k);
+    return data;
+  }
+);
+
 const bookSlice = createSlice({
   name: "books",
   initialState,
@@ -184,6 +195,14 @@ const bookSlice = createSlice({
         if (state.selectedBook?.id === updatedBook.id) {
           state.selectedBook = updatedBook;
         }
+
+        //update Recommendations
+        const recIndex = state.recommendBooks.findIndex(
+          (b) => b.id === updatedBook.id
+        );
+        if (recIndex !== -1) {
+          state.recommendBooks[recIndex] = updatedBook;
+        }
       })
       .addCase(removeBookById.fulfilled, (state, action) => {
         state.books = state.books.filter(
@@ -192,6 +211,10 @@ const bookSlice = createSlice({
         if (state.selectedBook?.id === action.payload.id.toString()) {
           state.selectedBook = null;
         }
+        //update recommendations
+        state.recommendBooks = state.recommendBooks.filter(
+          (b) => b.id !== action.payload.id.toString()
+        );
       })
       .addCase(getAvailableBooks.fulfilled, (state, action) => {
         state.availableBooksData = action.payload;
@@ -211,6 +234,9 @@ const bookSlice = createSlice({
           pdfUrl: action.payload.pdfUrl,
         };
       })
+      .addCase(getRecommendBooks.fulfilled, (state, action) => {
+        state.recommendBooks = action.payload.books;
+      })
       .addMatcher(
         isAnyOf(
           getAllBooks.pending,
@@ -222,7 +248,8 @@ const bookSlice = createSlice({
           getBookAvailabilityById.pending,
           getPdfByBookId.pending,
           getCoverByBookId.pending,
-          getBookPreviewByPage.pending
+          getBookPreviewByPage.pending,
+          getRecommendBooks.pending
         ),
         (state) => {
           state.loading = true;
@@ -249,7 +276,9 @@ const bookSlice = createSlice({
           getPdfByBookId.rejected,
           getCoverByBookId.rejected,
           getBookPreviewByPage.fulfilled,
-          getBookPreviewByPage.rejected
+          getBookPreviewByPage.rejected,
+          getRecommendBooks.rejected,
+          getRecommendBooks.fulfilled
         ),
         (state) => {
           state.loading = false;

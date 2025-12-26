@@ -50,6 +50,8 @@ export const API_ENDPOINTS = {
       id: number | string,
       page: number | string
     ) => `/api/books/${id}/preview/${page}`,
+    RECOMMENDATIONS: (k?: number) =>
+      `/api/books/recommendations${k ? `?k=${k}` : ""}`,
   },
   USERS: {
     GET: "/api/users",
