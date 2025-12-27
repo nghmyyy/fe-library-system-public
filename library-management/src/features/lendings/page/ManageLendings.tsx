@@ -198,6 +198,16 @@ export const ManageLendings = () => {
           >
             Check In Book
           </Button>
+          <Button
+            variant="contained"
+            onClick={() => window.location.href = '/app/checkin-monitor'} // Quick nav for now, preferably useNavigate
+            sx={{
+              bgcolor: "var(--green-500)",
+              "&:hover": { bgcolor: "var(--green-600)" },
+            }}
+          >
+            QR Monitor
+          </Button>
         </Stack>
       </Stack>
 

@@ -20,6 +20,7 @@ import ReactivateAccount from "../features/auth/pages/ReactivateAccount";
 import RequestReactivation from "../features/auth/pages/RequestReactivation";
 import DeactivateAccount from "../features/account/pages/DeactivateAccount";
 import { ManageRacks } from "../features/racks/page/ManageRacks";
+import { CheckinMonitor } from "../features/lendings/page/CheckinMonitor";
 
 export const router = createBrowserRouter([
   {
@@ -63,6 +64,7 @@ export const router = createBrowserRouter([
           { path: "manage-users", element: <ManageUsersByAdmin /> },
           { path: "deactivate-account", element: <DeactivateAccount /> },
           { path: "manage-racks", element: <ManageRacks /> },
+          { path: "checkin-monitor", element: <CheckinMonitor /> },
         ],
       },
     ],
