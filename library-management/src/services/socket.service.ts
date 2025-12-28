@@ -34,6 +34,7 @@ class SocketService {
       auth: {
         token,
       },
+      transports: ['websocket'], // Force WebSocket only - avoids "Session ID unknown" errors from long-polling
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionAttempts: 5,
