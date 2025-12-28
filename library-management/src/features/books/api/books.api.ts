@@ -115,3 +115,27 @@ export const fetchBookPreviewByIdByPage = async (
     pdfUrl: endpoint,
   };
 };
+
+export const askBookAI = async (
+  id: number | string,
+  question: string
+): Promise<{ answer: string }> => {
+  const response = await apiClient.post<{ answer: string }>(
+    API_ENDPOINTS.BOOKS.ASK_AI(id),
+    { question }
+  );
+  return response.data;
+};
+
+export const translateBookPage = async (
+  id: number | string,
+  page: number | string,
+  targetLanguage: string
+): Promise<{ translatedText: string }> => {
+  const response = await apiClient.post<{ translatedText: string }>(
+    API_ENDPOINTS.BOOKS.TRANSLATE_PAGE(id, page),
+    { targetLanguage }
+  );
+  return response.data;
+};
+
