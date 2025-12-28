@@ -21,6 +21,7 @@ import RequestReactivation from "../features/auth/pages/RequestReactivation";
 import DeactivateAccount from "../features/account/pages/DeactivateAccount";
 import { ManageRacks } from "../features/racks/page/ManageRacks";
 import { CheckinMonitor } from "../features/lendings/page/CheckinMonitor";
+import { RoleGuard } from "./roleGuard";
 
 export const router = createBrowserRouter([
   {
@@ -53,19 +54,31 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Dashboard /> },
           { path: "my-account/:id", element: <MyAccount /> },
-          { path: "manage-members", element: <ManageUsers /> },
-          { path: "manage-books", element: <ManageBooks /> },
           { path: "book/:id/preview/", element: <DetailedBook /> },
-          { path: "delete-books", element: <DeleteBook /> },
           { path: "my-lending-list", element: <MyLendingList /> },
-          { path: "manage-lendings", element: <ManageLendings /> },
-          { path: "reset-password", element: <ResetPassword /> },
           { path: "2fa-settings", element: <TwoFactorSettings /> },
-          { path: "manage-users", element: <ManageUsersByAdmin /> },
-          { path: "manage-members", element: <ManageUsers /> },
           { path: "deactivate-account", element: <DeactivateAccount /> },
-          { path: "manage-racks", element: <ManageRacks /> },
           { path: "checkin-monitor", element: <CheckinMonitor /> },
+
+          //required librian role
+          {
+            element: <RoleGuard allowedRoles={["admin", "librarian"]} />,
+            children: [
+              { path: "manage-books", element: <ManageBooks /> },
+              { path: "delete-books", element: <DeleteBook /> },
+              { path: "manage-lendings", element: <ManageLendings /> },
+              { path: "manage-members", element: <ManageUsers /> },
+              { path: "manage-racks", element: <ManageRacks /> },
+            ],
+          },
+          //required admin role
+          {
+            element: <RoleGuard allowedRoles={["admin"]} />,
+            children: [
+              { path: "reset-password", element: <ResetPassword /> },
+              { path: "manage-users", element: <ManageUsersByAdmin /> },
+            ],
+          },
         ],
       },
     ],
