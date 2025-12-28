@@ -19,13 +19,16 @@ import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import {
   fetchAllLendings,
   fetchAllLendingRequests,
+  fetchOverdueLendings,
   confirmLendingRequest,
   checkinBook,
   rejectLendingRequest,
+  sendOverdueReminder,
 } from "../slice/lendingSlice";
 import { toast } from "react-toastify";
 import { ActiveLendingsTab } from "../components/ActiveLendingTab";
 import { LendingRequestsTab } from "../components/LendingRequestTab";
+import { OverdueLendingsTab } from "../components/OverdueLendingsTab";
 import { CheckInDialog } from "../components/CheckinDialog";
 import { RejectDialog } from "../components/RejectDialog";
 import { EUserRole } from "../../../constants/enum";
@@ -57,6 +60,9 @@ export const ManageLendings = () => {
   const lendingRequests = useAppSelector(
     (state) => state.lendings.lendingRequests
   );
+  const overdueLendings = useAppSelector(
+    (state) => state.lendings.overdueLendings
+  );
   const loading = useAppSelector((state) => state.lendings.loading);
   const currentUser = useAppSelector((s) => s.auth.user);
 
@@ -67,11 +73,14 @@ export const ManageLendings = () => {
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(
     null
   );
-
+  const [sendingReminderId, setSendingReminderId] = useState<string | null>(
+    null
+  );
   const loadData = useCallback(async () => {
     await Promise.all([
       dispatch(fetchAllLendings()),
       dispatch(fetchAllLendingRequests()),
+      dispatch(fetchOverdueLendings()),
     ]);
   }, [dispatch]);
 
@@ -121,8 +130,23 @@ export const ManageLendings = () => {
       }
 
       setShowCheckInDialog(false);
+      // Refresh overdue lendings after check-in
+      dispatch(fetchOverdueLendings());
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  const handleSendReminder = async (lendingId: string) => {
+    setSendingReminderId(lendingId);
+    try {
+      await dispatch(sendOverdueReminder(lendingId)).unwrap();
+      toast.success("Reminder sent successfully!");
+    } catch (error) {
+      console.log(error);
+      toast.error("Failed to send reminder");
+    } finally {
+      setSendingReminderId(null);
     }
   };
 
@@ -154,6 +178,8 @@ export const ManageLendings = () => {
   const activeLendingsCount = lendings.filter(
     (l) => l.status === "active"
   ).length;
+
+  const overdueCount = overdueLendings.length;
 
   if (loading && !lendings.length && !lendingRequests.length) {
     return (
@@ -267,6 +293,19 @@ export const ManageLendings = () => {
               </Stack>
             }
           />
+          <Tab
+            label={
+              <Stack direction="row" spacing={1} alignItems="center">
+                <span>Overdue</span>
+                <Chip
+                  label={overdueCount}
+                  size="small"
+                  color="error"
+                  sx={{ height: 20, minWidth: 28 }}
+                />
+              </Stack>
+            }
+          />
         </Tabs>
 
         <TabPanel value={activeTab} index={0}>
@@ -287,6 +326,15 @@ export const ManageLendings = () => {
             showMemberInfo={true}
             onApprove={handleApprove}
             onReject={handleRejectClick}
+          />
+        </TabPanel>
+
+        <TabPanel value={activeTab} index={2}>
+          <OverdueLendingsTab
+            overdueLendings={overdueLendings}
+            onSendReminder={handleSendReminder}
+            loading={loading && overdueLendings.length === 0}
+            sendingReminderId={sendingReminderId}
           />
         </TabPanel>
       </Paper>
