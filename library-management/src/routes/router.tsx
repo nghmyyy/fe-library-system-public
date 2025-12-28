@@ -1,5 +1,5 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
-import { AuthGuard } from "./authGuard";
+import { AuthGuard } from "./AuthGuard";
 import Login from "../features/auth/pages/Login";
 import Register from "../features/auth/pages/Register";
 import MainLayout from "../layout/MainLayout";
@@ -21,7 +21,7 @@ import RequestReactivation from "../features/auth/pages/RequestReactivation";
 import DeactivateAccount from "../features/account/pages/DeactivateAccount";
 import { ManageRacks } from "../features/racks/page/ManageRacks";
 import { CheckinMonitor } from "../features/lendings/page/CheckinMonitor";
-import { RoleGuard } from "./roleGuard";
+import { RoleGuard } from "./RoleGuard";
 
 export const router = createBrowserRouter([
   {
