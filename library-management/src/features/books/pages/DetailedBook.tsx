@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
@@ -13,6 +13,7 @@ import {
   Card,
   CardContent,
   Alert,
+  TextField,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import PersonIcon from "@mui/icons-material/Person";
@@ -21,9 +22,13 @@ import BusinessIcon from "@mui/icons-material/Business";
 import LanguageIcon from "@mui/icons-material/Language";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import FingerprintIcon from "@mui/icons-material/Fingerprint";
+import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import SendIcon from "@mui/icons-material/Send";
+// import apiClient from "../../../api/apiClient"; // removed unused
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { getPdfUrl } from "../../../utils";
 import { getBookById, clearSelectedBook } from "../slice/booksSlice";
+import { askBookAI } from "../api/books.api";
 import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
@@ -48,6 +53,26 @@ export const DetailedBook = () => {
   console.log(selectedBook);
   const loading = useAppSelector((state) => state.books.loading);
   const cartItems = useAppSelector((s) => s.bookCart.items);
+
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [aiAnswer, setAiAnswer] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+
+  const handleAskAI = async () => {
+    if (!aiQuestion.trim() || !selectedBook) return;
+
+    setAiLoading(true);
+    setAiAnswer("");
+    try {
+      const response = await askBookAI(selectedBook.id, aiQuestion);
+      setAiAnswer(response.answer);
+    } catch (error) {
+      console.error(error);
+      // Error is handled by apiClient interceptor toast
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (id) {
@@ -567,6 +592,107 @@ export const DetailedBook = () => {
                     >
                       {selectedBook.description}
                     </Typography>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Ask AI Section */}
+              {selectedBook.pdf_url && (
+                <Card sx={{ mb: 3, borderRadius: 3, overflow: "visible" }}>
+                  <CardContent sx={{ p: 3 }}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      alignItems="center"
+                      mb={2}
+                    >
+                      <AutoAwesomeIcon sx={{ color: "var(--blue-500)" }} />
+                      <Typography
+                        variant="h6"
+                        sx={{ fontWeight: 700, color: "text.primary" }}
+                      >
+                        Ask AI about this Book
+                      </Typography>
+                    </Stack>
+
+                    <Typography variant="body2" color="text.secondary" mb={2}>
+                      Ask questions about the content of this book. The AI has
+                      access to the full text.
+                    </Typography>
+
+                    <Stack direction="row" spacing={2} alignItems="flex-start">
+                      <TextField
+                        fullWidth
+                        placeholder="e.g. What are the main themes?"
+                        variant="outlined"
+                        size="small"
+                        value={aiQuestion}
+                        onChange={(e) => setAiQuestion(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && !e.shiftKey) {
+                            e.preventDefault();
+                            handleAskAI();
+                          }
+                        }}
+                        multiline
+                        maxRows={3}
+                        disabled={aiLoading}
+                        sx={{
+                          "& .MuiOutlinedInput-root": {
+                            borderRadius: 2,
+                          },
+                        }}
+                      />
+                      <Button
+                        variant="contained"
+                        disabled={!aiQuestion.trim() || aiLoading}
+                        onClick={handleAskAI}
+                        sx={{
+                          minWidth: 50,
+                          height: 40,
+                          borderRadius: 2,
+                          bgcolor: "var(--blue-500)",
+                          "&:hover": { bgcolor: "var(--blue-700)" },
+                        }}
+                      >
+                        {aiLoading ? (
+                          <CircularProgress size={20} color="inherit" />
+                        ) : (
+                          <SendIcon />
+                        )}
+                      </Button>
+                    </Stack>
+
+                    {aiAnswer && (
+                      <Paper
+                        elevation={0}
+                        sx={{
+                          mt: 3,
+                          p: 2,
+                          bgcolor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? "rgba(255,255,255,0.05)"
+                              : "rgba(0,0,0,0.02)",
+                          borderRadius: 2,
+                          border: "1px solid",
+                          borderColor: "divider",
+                        }}
+                      >
+                        <Typography
+                          variant="subtitle2"
+                          gutterBottom
+                          sx={{ color: "var(--blue-500)", fontWeight: 600 }}
+                        >
+                          AI Response:
+                        </Typography>
+                        <Typography
+                          variant="body2"
+                          sx={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}
+                        >
+                          {aiAnswer}
+                        </Typography>
+                      </Paper>
+                    )}
                   </CardContent>
                 </Card>
               )}

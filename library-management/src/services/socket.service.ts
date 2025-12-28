@@ -34,6 +34,7 @@ class SocketService {
       auth: {
         token,
       },
+      transports: ['websocket'], // Force WebSocket only - avoids "Session ID unknown" errors from long-polling
       reconnection: true,
       reconnectionDelay: 1000,
       reconnectionAttempts: 5,
@@ -214,6 +215,44 @@ class SocketService {
         }
       }
     }
+  }
+
+
+  // Check-in Session Methods
+  registerCheckinSession(sessionId: string) {
+    if (this.socket) {
+      this.socket.emit('register_checkin_session', sessionId);
+    }
+  }
+
+  endCheckinSession(sessionId: string) {
+    if (this.socket) {
+      this.socket.emit('end_checkin_session', sessionId);
+    }
+  }
+
+  onScannerConnected(callback: (data: any) => void) {
+    if (!this.socket) return () => {};
+    this.socket.on('scanner_connected', callback);
+    return () => {
+      this.socket?.off('scanner_connected', callback);
+    };
+  }
+
+  onBookCheckedIn(callback: (data: any) => void) {
+      if (!this.socket) return () => {};
+      // Listen for both generic and session-specific events?
+      // Actually, server emits 'book_checked_in' to the session room now, 
+      // AND 'book_checked_in' to the user room.
+      // So we just need to listen to 'book_checked_in' ONCE.
+      // However, since we might want to segregate logic, let's just ensure we have a listener.
+      // The current implementation in this file doesn't seem to have a generic 'book_checked_in' listener that dispatches to Redux?
+      // Let's check... I don't see one in the previous view_file.
+      // So checking in here is fine.
+      this.socket.on('book_checked_in', callback);
+      return () => {
+          this.socket?.off('book_checked_in', callback);
+      };
   }
 }
 

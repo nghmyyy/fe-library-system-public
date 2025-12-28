@@ -52,6 +52,13 @@ export const API_ENDPOINTS = {
     ) => `/api/books/${id}/preview/${page}`,
     RECOMMENDATIONS: (k?: number) =>
       `/api/books/recommendations${k ? `?k=${k}` : ""}`,
+
+    // Ask AI
+    ASK_AI: (id: number | string) => `/api/books/${id}/ask`,
+
+    // Translate Page
+    TRANSLATE_PAGE: (id: number | string, page: number | string) =>
+      `/api/books/${id}/preview/${page}/translate`,
   },
   USERS: {
     GET: "/api/users",
@@ -75,6 +82,9 @@ export const API_ENDPOINTS = {
     CANCEL_LENDING_REQUEST: (id: number | string) =>
       `/api/lendings/cancel/${id}`,
     CHECKIN_BOOK: "/api/lendings/checkin",
+    GET_OVERDUE_LENDINGS: "/api/lendings/overdue",
+    SEND_OVERDUE_REMINDER: (id: number | string) =>
+      `/api/lendings/${id}/send-reminder`,
   },
   PAYMENT: {
     INITIATE: "/api/payment/initiate",

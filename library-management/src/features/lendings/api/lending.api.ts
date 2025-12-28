@@ -115,3 +115,28 @@ export const cancelLendingRequest = async (
   );
   return response.data;
 };
+
+export const fetchOverdueLendings = async (): Promise<{
+  message: string;
+  overdue_lendings: Array<LendingRecord & { days_overdue: number }>;
+  total_count: number;
+}> => {
+  const response = await apiClient.get(
+    API_ENDPOINTS.LENDING.GET_OVERDUE_LENDINGS
+  );
+  return response.data;
+};
+
+export const sendOverdueReminder = async (
+  id: number | string
+): Promise<{
+  message: string;
+  lending_id: string;
+  member_id: string;
+  days_overdue: number;
+}> => {
+  const response = await apiClient.post(
+    API_ENDPOINTS.LENDING.SEND_OVERDUE_REMINDER(id)
+  );
+  return response.data;
+};

@@ -17,6 +17,7 @@ interface LendingRequestData {
 interface LendingState {
   lendings: LendingRecord[];
   lendingRequests: LendingRequest[];
+  overdueLendings: Array<LendingRecord & { days_overdue: number }>;
   currentRequest: LendingRequestData | null;
   createdRequest: {
     request_id: string;
@@ -29,6 +30,7 @@ interface LendingState {
 const initialState: LendingState = {
   lendings: [],
   lendingRequests: [],
+  overdueLendings: [],
   currentRequest: null,
   createdRequest: null,
   loading: false,
@@ -116,6 +118,22 @@ export const cancelLendingRequest = createAsyncThunk(
   }
 );
 
+export const fetchOverdueLendings = createAsyncThunk(
+  "lending/fetchOverdue",
+  async () => {
+    const response = await lendingApi.fetchOverdueLendings();
+    return response.overdue_lendings || [];
+  }
+);
+
+export const sendOverdueReminder = createAsyncThunk(
+  "lending/sendReminder",
+  async (lendingId: string) => {
+    const response = await lendingApi.sendOverdueReminder(lendingId);
+    return response;
+  }
+);
+
 const lendingSlice = createSlice({
   name: "lending",
   initialState,
@@ -187,10 +205,10 @@ const lendingSlice = createSlice({
       state.lendings = state.lendings.map((lending) =>
         lending.book_item_barcode === barcode
           ? {
-              ...lending,
-              status: ELendingStatus.RETURNED,
-              return_date: new Date(),
-            }
+            ...lending,
+            status: ELendingStatus.RETURNED,
+            return_date: new Date(),
+          }
           : lending
       );
     });
@@ -235,6 +253,20 @@ const lendingSlice = createSlice({
       );
     });
 
+    builder.addCase(fetchOverdueLendings.fulfilled, (state, action) => {
+      state.overdueLendings = action.payload;
+    });
+
+    builder.addCase(sendOverdueReminder.fulfilled, (state, action) => {
+      // Update last_reminder_sent for the lending in overdueLendings
+      const lendingId = action.payload.lending_id;
+      state.overdueLendings = state.overdueLendings.map((lending) =>
+        lending.id === lendingId
+          ? { ...lending, last_reminder_sent: new Date() }
+          : lending
+      );
+    });
+
     // ========== LOADING STATES ==========
     builder
       .addMatcher(
@@ -247,7 +279,9 @@ const lendingSlice = createSlice({
           confirmLendingRequest.pending,
           checkinBook.pending,
           rejectLendingRequest.pending,
-          cancelLendingRequest.pending
+          cancelLendingRequest.pending,
+          fetchOverdueLendings.pending,
+          sendOverdueReminder.pending
         ),
         (state) => {
           state.loading = true;
@@ -272,7 +306,11 @@ const lendingSlice = createSlice({
           rejectLendingRequest.fulfilled,
           rejectLendingRequest.rejected,
           cancelLendingRequest.rejected,
-          cancelLendingRequest.fulfilled
+          cancelLendingRequest.fulfilled,
+          fetchOverdueLendings.fulfilled,
+          fetchOverdueLendings.rejected,
+          sendOverdueReminder.fulfilled,
+          sendOverdueReminder.rejected
         ),
         (state) => {
           state.loading = false;

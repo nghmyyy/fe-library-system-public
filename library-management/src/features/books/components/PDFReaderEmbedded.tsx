@@ -12,6 +12,17 @@ import NavigateBeforeIcon from "@mui/icons-material/NavigateBefore";
 import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
 import LastPageIcon from "@mui/icons-material/LastPage";
+import TranslateIcon from "@mui/icons-material/Translate";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import {
+  Button,
+  Select,
+  MenuItem,
+  Paper,
+} from "@mui/material";
+import { useParams } from "react-router-dom";
+import { translateBookPage } from "../api/books.api";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
@@ -31,6 +42,27 @@ export const PDFReaderEmbedded = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [pageInput, setPageInput] = useState("1");
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  // Translation State
+  const { id } = useParams<{ id: string }>();
+  const [showTranslator, setShowTranslator] = useState(false);
+  const [targetLanguage, setTargetLanguage] = useState("Vietnamese");
+  const [translatedText, setTranslatedText] = useState("");
+  const [isTranslating, setIsTranslating] = useState(false);
+
+  const handleTranslate = async () => {
+    if (!id) return;
+    setIsTranslating(true);
+    try {
+      const response = await translateBookPage(id, currentPage, targetLanguage);
+      setTranslatedText(response.translatedText);
+    } catch (error) {
+      console.error("Translation failed", error);
+      setTranslatedText("Failed to translate page. Please try again.");
+    } finally {
+      setIsTranslating(false);
+    }
+  };
 
   // ✅ Memoize options để tránh unnecessary reloads
   const options = useMemo(
@@ -196,6 +228,65 @@ export const PDFReaderEmbedded = ({
           />
         </Box>
       </Document>
+
+      {/* Translation Panel */}
+      {numPages && (
+        <Box sx={{ width: '100%', mb: 2 }}>
+          <Button
+            startIcon={<TranslateIcon />}
+            endIcon={showTranslator ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+            onClick={() => setShowTranslator(!showTranslator)}
+            sx={{ mb: 1 }}
+          >
+            Translate Page {currentPage}
+          </Button>
+
+          {showTranslator && (
+            <Paper elevation={2} sx={{ p: 2, bgcolor: 'background.paper', borderRadius: 2 }}>
+              <Stack direction="row" spacing={2} mb={2}>
+                <Select
+                  size="small"
+                  value={targetLanguage}
+                  onChange={(e) => setTargetLanguage(e.target.value)}
+                  sx={{ minWidth: 150 }}
+                >
+                  <MenuItem value="Vietnamese">Vietnamese</MenuItem>
+                  <MenuItem value="English">English</MenuItem>
+                  <MenuItem value="French">French</MenuItem>
+                  <MenuItem value="Spanish">Spanish</MenuItem>
+                  <MenuItem value="German">German</MenuItem>
+                  <MenuItem value="Japanese">Japanese</MenuItem>
+                  <MenuItem value="Korean">Korean</MenuItem>
+                  <MenuItem value="Chinese">Chinese</MenuItem>
+                </Select>
+                <Button
+                  variant="contained"
+                  onClick={handleTranslate}
+                  disabled={isTranslating}
+                >
+                  {isTranslating ? <CircularProgress size={24} color="inherit" /> : "Translate"}
+                </Button>
+              </Stack>
+
+              {translatedText && (
+                <Box sx={{
+                  p: 2,
+                  bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : '#f8f9fa',
+                  borderRadius: 1,
+                  maxHeight: 300,
+                  overflowY: 'auto',
+                  border: '1px solid',
+                  borderColor: 'divider'
+                }}>
+                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', fontFamily: 'sans-serif', lineHeight: 1.6 }}>
+                    {translatedText}
+                  </Typography>
+                </Box>
+              )}
+            </Paper>
+          )}
+        </Box>
+      )}
 
       {/* Page Navigation Controls */}
       {numPages && (
