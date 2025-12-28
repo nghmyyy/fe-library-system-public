@@ -97,7 +97,7 @@ export const BookCartDrawer = ({ open, onClose }: BookCartDrawerProps) => {
         // log checkout events for each books
         cartItems.forEach((book) => {
           logBookEvent({
-            bookId: book.id,
+            book_id: book.id,
             event_type: "checkout",
             source: "cart_checkout",
           });

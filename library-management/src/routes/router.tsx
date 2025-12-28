@@ -62,6 +62,7 @@ export const router = createBrowserRouter([
           { path: "reset-password", element: <ResetPassword /> },
           { path: "2fa-settings", element: <TwoFactorSettings /> },
           { path: "manage-users", element: <ManageUsersByAdmin /> },
+          { path: "manage-members", element: <ManageUsers /> },
           { path: "deactivate-account", element: <DeactivateAccount /> },
           { path: "manage-racks", element: <ManageRacks /> },
           { path: "checkin-monitor", element: <CheckinMonitor /> },

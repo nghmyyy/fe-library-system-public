@@ -90,7 +90,7 @@ export const DetailedBook = () => {
       // Set timer to log view event after 5 seconds
       viewTimerRef.current = setTimeout(() => {
         logBookEvent({
-          bookId: selectedBook.id,
+          book_id: selectedBook.id,
           event_type: "view",
           source: "book_detail",
         });
@@ -112,7 +112,7 @@ export const DetailedBook = () => {
   const handleOnClick = async (book: Book) => {
     if (myRole === EUserRole.MEMBER) {
       logBookEvent({
-        bookId: book.id,
+        book_id: book.id,
         event_type: "click",
         source: "book_detail",
       });

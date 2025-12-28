@@ -106,7 +106,7 @@ export const ListBook = ({
   const handleViewDetail = (book: Book) => {
     if (userRole === EUserRole.MEMBER) {
       logBookEvent({
-        bookId: book.id,
+        book_id: book.id,
         event_type: "click",
         source: "dashboard_recommendations",
       });
@@ -119,7 +119,7 @@ export const ListBook = ({
   const handleBorrow = async (book: Book) => {
     if (userRole === EUserRole.MEMBER) {
       logBookEvent({
-        bookId: book.id,
+        book_id: book.id,
         event_type: "click",
         source: "dashboard_recommendations",
       });
@@ -166,7 +166,7 @@ export const ListBook = ({
     if (userRole === EUserRole.MEMBER && paginatedBooks.length > 0) {
       paginatedBooks.forEach((book, index) => {
         logBookEvent({
-          bookId: book.id,
+          book_id: book.id,
           event_type: "impression",
           position: (currentPage - 1) * itemsPerPage + index,
           source: "dashboard_recommendations",
