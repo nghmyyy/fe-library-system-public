@@ -1,5 +1,5 @@
 import { Navigate, createBrowserRouter } from "react-router-dom";
-import { AuthGuard } from "./AuthGuard";
+import { AuthGuard } from "./authGuard";
 import Login from "../features/auth/pages/Login";
 import Register from "../features/auth/pages/Register";
 import MainLayout from "../layout/MainLayout";
