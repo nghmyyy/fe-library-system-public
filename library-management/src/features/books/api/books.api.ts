@@ -5,6 +5,7 @@ import type {
   BookDetailResponse,
   BooksRequestBody,
   BooksResponse,
+  RecommendationResponse,
   UpdateBookRequestBody,
 } from "../types/books.type";
 
@@ -116,6 +117,14 @@ export const fetchBookPreviewByIdByPage = async (
   };
 };
 
+export const fetchRecommendations = async (
+  k?: number
+): Promise<RecommendationResponse> => {
+  const response = await apiClient.get<RecommendationResponse>(
+    API_ENDPOINTS.BOOKS.RECOMMENDATIONS(k)
+  );
+  return response.data;
+};
 export const askBookAI = async (
   id: number | string,
   question: string
@@ -138,4 +147,3 @@ export const translateBookPage = async (
   );
   return response.data;
 };
-

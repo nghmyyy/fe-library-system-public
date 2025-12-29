@@ -50,12 +50,15 @@ export const API_ENDPOINTS = {
       id: number | string,
       page: number | string
     ) => `/api/books/${id}/preview/${page}`,
+    RECOMMENDATIONS: (k?: number) =>
+      `/api/books/recommendations${k ? `?k=${k}` : ""}`,
 
     // Ask AI
     ASK_AI: (id: number | string) => `/api/books/${id}/ask`,
-    
+
     // Translate Page
-    TRANSLATE_PAGE: (id: number | string, page: number | string) => `/api/books/${id}/preview/${page}/translate`,
+    TRANSLATE_PAGE: (id: number | string, page: number | string) =>
+      `/api/books/${id}/preview/${page}/translate`,
   },
   USERS: {
     GET: "/api/users",

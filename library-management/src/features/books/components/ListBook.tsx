@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Box,
   Container,
@@ -25,6 +25,7 @@ import { EditBookDialog } from "./EditBookDialog";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
+import { logBookEvent } from "../../../services/events.service";
 
 type ListBookProps = {
   userRole: EUserRole;
@@ -43,7 +44,10 @@ export const ListBook = ({
 
   const dispatch = useAppDispatch();
 
-  const books = useAppSelector((state) => state.books?.books || []);
+  const books =
+    userRole == EUserRole.MEMBER
+      ? useAppSelector((s) => s.books.recommendBooks)
+      : useAppSelector((state) => state.books?.books || []);
   const loading = useAppSelector((state) => state.books?.loading || false);
   const cartItems = useAppSelector((s) => s.bookCart?.items || []);
 
@@ -100,12 +104,26 @@ export const ListBook = ({
 
   // Event handlers
   const handleViewDetail = (book: Book) => {
+    if (userRole === EUserRole.MEMBER) {
+      logBookEvent({
+        book_id: book.id,
+        event_type: "click",
+        source: "dashboard_recommendations",
+      });
+    }
     const lastPage =
       userRole === EUserRole.MEMBER ? "/app/" : "/app/manage-books";
     navigate(`/app/book/${book.id}/preview`, { state: { lastPage } });
   };
 
   const handleBorrow = async (book: Book) => {
+    if (userRole === EUserRole.MEMBER) {
+      logBookEvent({
+        book_id: book.id,
+        event_type: "click",
+        source: "dashboard_recommendations",
+      });
+    }
     const isInCart = cartItems.some((item) => item.id === book.id);
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
@@ -142,6 +160,20 @@ export const ListBook = ({
     setSelectedStatus("ALL");
     setCurrentPage(1);
   };
+
+  //log impression events when books are displayed
+  useEffect(() => {
+    if (userRole === EUserRole.MEMBER && paginatedBooks.length > 0) {
+      paginatedBooks.forEach((book, index) => {
+        logBookEvent({
+          book_id: book.id,
+          event_type: "impression",
+          position: (currentPage - 1) * itemsPerPage + index,
+          source: "dashboard_recommendations",
+        });
+      });
+    }
+  }, [paginatedBooks, currentPage, userRole, itemsPerPage]);
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "var(--bg-secondary)", py: 4 }}>

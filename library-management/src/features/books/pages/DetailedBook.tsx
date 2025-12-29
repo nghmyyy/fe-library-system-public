@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
@@ -33,6 +33,8 @@ import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
 import { PDFReaderEmbedded } from "../components/PDFReaderEmbedded";
+import { EUserRole } from "../../../constants/enum";
+import { logBookEvent } from "../../../services/events.service";
 
 export const DetailedBook = () => {
   const { id } = useParams<{ id: string }>();
@@ -40,10 +42,14 @@ export const DetailedBook = () => {
   const location = useLocation();
   const dispatch = useAppDispatch();
 
+  const hasLoggedView = useRef(false);
+  const viewTimerRef = useRef<NodeJS.Timeout | null>(null);
+
   const lastPage =
     (location.state as { lastPage?: string })?.lastPage || "/app";
 
   const selectedBook = useAppSelector((state) => state.books.selectedBook);
+  const myRole = useAppSelector((state) => state.account.account?.role);
   console.log(selectedBook);
   const loading = useAppSelector((state) => state.books.loading);
   const cartItems = useAppSelector((s) => s.bookCart.items);
@@ -78,11 +84,39 @@ export const DetailedBook = () => {
     };
   }, [id, dispatch]);
 
+  //log view events
+  useEffect(() => {
+    if (selectedBook && myRole === EUserRole.MEMBER && !hasLoggedView.current) {
+      // Set timer to log view event after 5 seconds
+      viewTimerRef.current = setTimeout(() => {
+        logBookEvent({
+          book_id: selectedBook.id,
+          event_type: "view",
+          source: "book_detail",
+        });
+        hasLoggedView.current = true;
+      }, 5000); // 5 seconds
+    }
+
+    return () => {
+      if (viewTimerRef.current) {
+        clearTimeout(viewTimerRef.current);
+      }
+    };
+  }, [selectedBook, myRole]);
+
   const handleBack = () => {
     navigate(lastPage);
   };
 
   const handleOnClick = async (book: Book) => {
+    if (myRole === EUserRole.MEMBER) {
+      logBookEvent({
+        book_id: book.id,
+        event_type: "click",
+        source: "book_detail",
+      });
+    }
     const isInCart = cartItems.some((item: Book) => item.id === book.id);
     if (isInCart) {
       toast.info("This book is already in your borrowing basket.");
@@ -282,7 +316,10 @@ export const DetailedBook = () => {
                   <Button
                     variant="contained"
                     fullWidth
-                    disabled={!selectedBook.available_copies}
+                    disabled={
+                      !selectedBook.available_copies ||
+                      myRole != EUserRole.MEMBER
+                    }
                     onClick={() => handleOnClick(selectedBook)}
                     sx={{
                       bgcolor: "var(--blue-500)",
@@ -561,9 +598,14 @@ export const DetailedBook = () => {
 
               {/* Ask AI Section */}
               {selectedBook.pdf_url && (
-                <Card sx={{ mb: 3, borderRadius: 3, overflow: 'visible' }}>
+                <Card sx={{ mb: 3, borderRadius: 3, overflow: "visible" }}>
                   <CardContent sx={{ p: 3 }}>
-                    <Stack direction="row" spacing={1} alignItems="center" mb={2}>
+                    <Stack
+                      direction="row"
+                      spacing={1}
+                      alignItems="center"
+                      mb={2}
+                    >
                       <AutoAwesomeIcon sx={{ color: "var(--blue-500)" }} />
                       <Typography
                         variant="h6"
@@ -574,7 +616,8 @@ export const DetailedBook = () => {
                     </Stack>
 
                     <Typography variant="body2" color="text.secondary" mb={2}>
-                      Ask questions about the content of this book. The AI has access to the full text.
+                      Ask questions about the content of this book. The AI has
+                      access to the full text.
                     </Typography>
 
                     <Stack direction="row" spacing={2} alignItems="flex-start">
@@ -586,7 +629,7 @@ export const DetailedBook = () => {
                         value={aiQuestion}
                         onChange={(e) => setAiQuestion(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
+                          if (e.key === "Enter" && !e.shiftKey) {
                             e.preventDefault();
                             handleAskAI();
                           }
@@ -595,9 +638,9 @@ export const DetailedBook = () => {
                         maxRows={3}
                         disabled={aiLoading}
                         sx={{
-                          '& .MuiOutlinedInput-root': {
+                          "& .MuiOutlinedInput-root": {
                             borderRadius: 2,
-                          }
+                          },
                         }}
                       />
                       <Button
@@ -612,7 +655,11 @@ export const DetailedBook = () => {
                           "&:hover": { bgcolor: "var(--blue-700)" },
                         }}
                       >
-                        {aiLoading ? <CircularProgress size={20} color="inherit" /> : <SendIcon />}
+                        {aiLoading ? (
+                          <CircularProgress size={20} color="inherit" />
+                        ) : (
+                          <SendIcon />
+                        )}
                       </Button>
                     </Stack>
 
@@ -622,16 +669,26 @@ export const DetailedBook = () => {
                         sx={{
                           mt: 3,
                           p: 2,
-                          bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.02)',
+                          bgcolor: (theme) =>
+                            theme.palette.mode === "dark"
+                              ? "rgba(255,255,255,0.05)"
+                              : "rgba(0,0,0,0.02)",
                           borderRadius: 2,
-                          border: '1px solid',
-                          borderColor: 'divider'
+                          border: "1px solid",
+                          borderColor: "divider",
                         }}
                       >
-                        <Typography variant="subtitle2" gutterBottom sx={{ color: 'var(--blue-500)', fontWeight: 600 }}>
+                        <Typography
+                          variant="subtitle2"
+                          gutterBottom
+                          sx={{ color: "var(--blue-500)", fontWeight: 600 }}
+                        >
                           AI Response:
                         </Typography>
-                        <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+                        <Typography
+                          variant="body2"
+                          sx={{ whiteSpace: "pre-wrap", lineHeight: 1.6 }}
+                        >
                           {aiAnswer}
                         </Typography>
                       </Paper>
@@ -662,6 +719,6 @@ export const DetailedBook = () => {
           </Box>
         </Container>
       </Container>
-    </Box >
+    </Box>
   );
 };

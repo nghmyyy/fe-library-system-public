@@ -1,19 +1,16 @@
-import { Box, Button, Typography, Container } from "@mui/material";
+import { Box, Typography, Container } from "@mui/material";
 import StatCard from "../components/StatCard";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
-import { EDialogMode, EUserStatus } from "../../../constants/enum";
+import { EUserStatus } from "../../../constants/enum";
 import { useEffect, useState, useMemo } from "react";
 import { getAllUsers } from "../slice/users.slice";
 import UserFilter from "../components/UserFilter";
 import { ListUsers } from "../components/ListUsers";
-import { AddUserDialog } from "../components/AddUserDialog";
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
 
 export const ManageUsers = () => {
   const dispatch = useAppDispatch();
   const users = useAppSelector((state) => state.user.users);
 
-  const [showAddDialog, setShowAddDialog] = useState(false);
   const [filters, setFilters] = useState({ keyword: "", status: "" });
 
   const totalUsers = users.length;
@@ -28,9 +25,9 @@ export const ManageUsers = () => {
     dispatch(getAllUsers());
   }, [dispatch]);
 
-  const handleAddUser = () => {
-    setShowAddDialog(true);
-  };
+  // const handleAddUser = () => {
+  //   setShowAddDialog(true);
+  // };
 
   const filteredUsers = useMemo(() => {
     return users.filter((user) => {
@@ -137,7 +134,7 @@ export const ManageUsers = () => {
             >
               All Members
             </Typography>
-            <Button
+            {/* <Button
               variant="contained"
               startIcon={<PersonAddIcon />}
               onClick={handleAddUser}
@@ -156,7 +153,7 @@ export const ManageUsers = () => {
               }}
             >
               Add Member
-            </Button>
+            </Button> */}
           </Box>
 
           {/* Filter */}
@@ -165,15 +162,6 @@ export const ManageUsers = () => {
           {/* Users List */}
           <ListUsers filteredUsers={filteredUsers} />
         </Box>
-
-        {/* Add User Dialog */}
-        {showAddDialog && (
-          <AddUserDialog
-            open={showAddDialog}
-            onClose={() => setShowAddDialog(false)}
-            mode={EDialogMode.ADD}
-          />
-        )}
       </Container>
     </Box>
   );
