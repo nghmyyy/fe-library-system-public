@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from "../../../constants/endPoints";
 import type {
   BookAvailabilityResponse,
   BookDetailResponse,
+  BooksListResponse,
   BooksRequestBody,
   BooksResponse,
   RecommendationResponse,
@@ -149,8 +150,8 @@ export const translateBookPage = async (
 };
 
 // Stats API functions
-export const fetchNewBooks = async (limit?: number): Promise<BooksResponse> => {
-  const response = await apiClient.get<BooksResponse>(
+export const fetchNewBooks = async (limit?: number): Promise<BooksListResponse> => {
+  const response = await apiClient.get<BooksListResponse>(
     API_ENDPOINTS.BOOKS.GET_NEW_BOOKS(limit)
   );
   return response.data;
@@ -159,8 +160,8 @@ export const fetchNewBooks = async (limit?: number): Promise<BooksResponse> => {
 export const fetchPopularBooks = async (
   type?: "views" | "borrows",
   limit?: number
-): Promise<BooksResponse> => {
-  const response = await apiClient.get<BooksResponse>(
+): Promise<BooksListResponse> => {
+  const response = await apiClient.get<BooksListResponse>(
     API_ENDPOINTS.BOOKS.GET_POPULAR_BOOKS(type, limit)
   );
   return response.data;
