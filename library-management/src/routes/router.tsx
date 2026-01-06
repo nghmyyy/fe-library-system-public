@@ -1,4 +1,4 @@
-import { Navigate, createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import { AuthGuard } from "./authGuard";
 import Login from "../features/auth/pages/Login";
 import Register from "../features/auth/pages/Register";
@@ -22,11 +22,12 @@ import DeactivateAccount from "../features/account/pages/DeactivateAccount";
 import { ManageRacks } from "../features/racks/page/ManageRacks";
 import { CheckinMonitor } from "../features/lendings/page/CheckinMonitor";
 import { RoleGuard } from "./RoleGuard";
+import { LandingPage } from "../pages/LandingPage";
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <Navigate to="/auth/login" replace />,
+    element: <LandingPage />,
   },
   {
     path: "/verify-email",

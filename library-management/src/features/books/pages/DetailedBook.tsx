@@ -28,7 +28,7 @@ import SendIcon from "@mui/icons-material/Send";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { getPdfUrl } from "../../../utils";
 import { getBookById, clearSelectedBook } from "../slice/booksSlice";
-import { askBookAI } from "../api/books.api";
+import { askBookAI, recordBookView } from "../api/books.api";
 import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
@@ -94,6 +94,8 @@ export const DetailedBook = () => {
           event_type: "view",
           source: "book_detail",
         });
+        // Also record the view for popular books stats (fire and forget)
+        recordBookView(selectedBook.id).catch(() => { });
         hasLoggedView.current = true;
       }, 5000); // 5 seconds
     }

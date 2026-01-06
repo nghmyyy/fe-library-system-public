@@ -147,3 +147,30 @@ export const translateBookPage = async (
   );
   return response.data;
 };
+
+// Stats API functions
+export const fetchNewBooks = async (limit?: number): Promise<BooksResponse> => {
+  const response = await apiClient.get<BooksResponse>(
+    API_ENDPOINTS.BOOKS.GET_NEW_BOOKS(limit)
+  );
+  return response.data;
+};
+
+export const fetchPopularBooks = async (
+  type?: "views" | "borrows",
+  limit?: number
+): Promise<BooksResponse> => {
+  const response = await apiClient.get<BooksResponse>(
+    API_ENDPOINTS.BOOKS.GET_POPULAR_BOOKS(type, limit)
+  );
+  return response.data;
+};
+
+export const recordBookView = async (
+  id: number | string
+): Promise<{ message: string }> => {
+  const response = await apiClient.post<{ message: string }>(
+    API_ENDPOINTS.BOOKS.RECORD_VIEW(id)
+  );
+  return response.data;
+};

@@ -59,6 +59,17 @@ export const API_ENDPOINTS = {
     // Translate Page
     TRANSLATE_PAGE: (id: number | string, page: number | string) =>
       `/api/books/${id}/preview/${page}/translate`,
+
+    // Stats endpoints (public)
+    GET_NEW_BOOKS: (limit?: number) =>
+      `/api/books/stats/new${limit ? `?limit=${limit}` : ""}`,
+    GET_POPULAR_BOOKS: (type?: "views" | "borrows", limit?: number) => {
+      const params = new URLSearchParams();
+      if (type) params.append("type", type);
+      if (limit) params.append("limit", limit.toString());
+      return `/api/books/stats/popular${params.toString() ? `?${params.toString()}` : ""}`;
+    },
+    RECORD_VIEW: (id: number | string) => `/api/books/${id}/view`,
   },
   USERS: {
     GET: "/api/users",
