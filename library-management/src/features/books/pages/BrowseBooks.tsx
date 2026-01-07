@@ -12,6 +12,9 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppSelector } from "../../../store/hooks";
 import { BookItems } from "../components/BookItems";
 import { fetchNewBooks, fetchPopularBooks } from "../api/books.api";
+import { useNewBooks, usePopularBooks } from "../api/books.hooks";
+import { socketService } from "../../../services/socket.service";
+import { queryClient } from "../../../lib/react-query";
 import type { Book } from "../types/books.type";
 import { logBookEvent } from "../../../services/events.service";
 import { syncAddToCart } from "../slice/booksCartSlice";
@@ -65,42 +68,39 @@ export const BrowseBooks = () => {
     const cartItems = useAppSelector((s) => s.bookCart?.items || []);
 
     // State for fetched books
+    // React Query for categories
+    const { data: newBooksData, isLoading: loadingNew } = useNewBooks(50);
+    const { data: trendingBooksData, isLoading: loadingTrending } = usePopularBooks("views", 50);
+    const { data: borrowedBooksData, isLoading: loadingBorrowed } = usePopularBooks("borrows", 50);
+
     const [categoryBooks, setCategoryBooks] = useState<Book[]>([]);
-    const [loading, setLoading] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
-    const itemsPerPage = 12;
+    const loading = category === "new" ? loadingNew : category === "trending" ? loadingTrending : category === "borrowed" ? loadingBorrowed : false;
 
-    // Fetch category-specific books
     useEffect(() => {
-        const fetchCategoryBooks = async () => {
-            if (category === "all") return; // All books handled by ListBook
-            if (category === "recommended") {
-                setCategoryBooks(recommendedBooks);
-                return;
-            }
+        if (category === "recommended") {
+            setCategoryBooks(recommendedBooks);
+        } else if (category === "new") {
+            setCategoryBooks(newBooksData?.books || []);
+        } else if (category === "trending") {
+            setCategoryBooks(trendingBooksData?.books || []);
+        } else if (category === "borrowed") {
+            setCategoryBooks(borrowedBooksData?.books || []);
+        } else {
+            setCategoryBooks([]);
+        }
+    }, [category, recommendedBooks, newBooksData, trendingBooksData, borrowedBooksData]);
 
-            setLoading(true);
-            try {
-                let data;
-                if (category === "new") {
-                    data = await fetchNewBooks(50);
-                } else if (category === "trending") {
-                    data = await fetchPopularBooks("views", 50);
-                } else if (category === "borrowed") {
-                    data = await fetchPopularBooks("borrows", 50);
-                }
-                setCategoryBooks(data?.books || []);
-            } catch (error) {
-                console.error("Failed to fetch category books:", error);
-                setCategoryBooks([]);
-            } finally {
-                setLoading(false);
-            }
-        };
+    // Real-time updates listener
+    useEffect(() => {
+        // In BrowseBooks, we might not need to invalidate specifically if we use the same query keys as cache.
+        // But adding the listener ensures this page also stays fresh if it's open.
+        const cleanup = socketService.onBookUpdated(({ book_id }) => {
+            console.log("Book updated in Browse:", book_id);
+            queryClient.invalidateQueries({ queryKey: ["books"] });
+        });
+        return cleanup;
+    }, []);
 
-        setCurrentPage(1);
-        fetchCategoryBooks();
-    }, [category, recommendedBooks]);
 
     const handleViewDetail = (book: Book) => {
         logBookEvent({

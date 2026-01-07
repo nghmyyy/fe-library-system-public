@@ -26,6 +26,9 @@ import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
 import { logBookEvent } from "../../../services/events.service";
+import { useBooks } from "../api/books.hooks";
+import { socketService } from "../../../services/socket.service";
+import { queryClient } from "../../../lib/react-query";
 
 type ListBookProps = {
   userRole: EUserRole;
@@ -46,9 +49,10 @@ export const ListBook = ({
 
   const dispatch = useAppDispatch();
 
-  // Always use the full books list for "Browse All Books"
-  const books = useAppSelector((state) => state.books?.books || []);
-  const loading = useAppSelector((state) => state.books?.loading || false);
+  // React Query
+  const { data: booksData, isLoading: queryLoading } = useBooks();
+  const books = booksData?.books || [];
+  const loading = queryLoading;
   const cartItems = useAppSelector((s) => s.bookCart?.items || []);
 
   const [showEditBookDialog, setShowEditBookDialog] = useState(false);
@@ -56,11 +60,21 @@ export const ListBook = ({
     null
   );
 
+  // Real-time updates
+  useEffect(() => {
+    const cleanup = socketService.onBookUpdated(({ book_id }) => {
+      console.log("Book updated in ListBook:", book_id);
+      queryClient.invalidateQueries({ queryKey: ["books"] });
+    });
+    return cleanup;
+  }, []);
+
   // Local state for filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("ALL");
   const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
+
 
   // Helper function to get availability status
   const getAvailabilityStatus = (book: Book) => {

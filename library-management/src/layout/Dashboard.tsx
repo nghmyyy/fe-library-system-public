@@ -31,6 +31,9 @@ import {
   fetchNewBooks,
   fetchPopularBooks,
 } from "../features/books/api/books.api";
+import { useNewBooks, usePopularBooks } from "../features/books/api/books.hooks";
+import { socketService } from "../services/socket.service";
+import { queryClient } from "../lib/react-query";
 import type { Book } from "../features/books/types/books.type";
 import { useNavigate } from "react-router";
 
@@ -51,42 +54,25 @@ export const Dashboard = () => {
   const [openQRScan, setOpenQRScan] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
 
-  // Stats state
-  const [newBooks, setNewBooks] = useState<Book[]>([]);
-  const [popularViewedBooks, setPopularViewedBooks] = useState<Book[]>([]);
-  const [popularBorrowedBooks, setPopularBorrowedBooks] = useState<Book[]>([]);
-  const [loadingNew, setLoadingNew] = useState(true);
-  const [loadingPopular, setLoadingPopular] = useState(true);
+  // React Query Hooks
+  const { data: newBooksData, isLoading: loadingNew } = useNewBooks(10);
+  const { data: popularViewedData, isLoading: loadingPopularViewed } = usePopularBooks("views", 10);
+  const { data: popularBorrowedData, isLoading: loadingPopularBorrowed } = usePopularBooks("borrows", 10);
 
+  const newBooks = newBooksData?.books || [];
+  const popularViewedBooks = popularViewedData?.books || [];
+  const popularBorrowedBooks = popularBorrowedData?.books || [];
+  const loadingPopular = loadingPopularViewed || loadingPopularBorrowed;
+
+  // Real-time updates listener
   useEffect(() => {
-    const loadStats = async () => {
-      try {
-        setLoadingNew(true);
-        const newBooksData = await fetchNewBooks(10);
-        setNewBooks(newBooksData.books || []);
-      } catch (error) {
-        console.error("Failed to load new books:", error);
-      } finally {
-        setLoadingNew(false);
-      }
-
-      try {
-        setLoadingPopular(true);
-        const [viewedData, borrowedData] = await Promise.all([
-          fetchPopularBooks("views", 10),
-          fetchPopularBooks("borrows", 10),
-        ]);
-        setPopularViewedBooks(viewedData.books || []);
-        setPopularBorrowedBooks(borrowedData.books || []);
-      } catch (error) {
-        console.error("Failed to load popular books:", error);
-      } finally {
-        setLoadingPopular(false);
-      }
-    };
-
-    loadStats();
+    const cleanup = socketService.onBookUpdated(({ book_id }) => {
+      console.log("Book updated:", book_id);
+      queryClient.invalidateQueries({ queryKey: ["books"] });
+    });
+    return cleanup;
   }, []);
+
 
   const handleQRClick = () => {
     setOpenQRScan(true);

@@ -256,4 +256,15 @@ class SocketService {
   }
 }
 
+  onBookUpdated(callback: (data: any) => void) {
+    if (!this.socket) return () => {};
+    this.socket.on("book_updated", callback);
+    return () => {
+      this.socket?.off("book_updated", callback);
+    };
+  }
+}
+
 export const socketService = new SocketService();
+
+
