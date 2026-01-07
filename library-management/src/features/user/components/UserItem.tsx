@@ -3,7 +3,6 @@ import type { Member } from "../type/user.type";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ToggleOnIcon from "@mui/icons-material/ToggleOn";
-import LockResetIcon from "@mui/icons-material/LockReset";
 import { EUserStatus } from "../../../constants/enum";
 
 type UserItemProps = {
@@ -11,7 +10,6 @@ type UserItemProps = {
   onDelete?: (id: string | number) => void;
   onShowDetail: (id: string | number) => void;
   onChangeStatus: (id: string | number) => void;
-  onResetPassword?: (id: string | number, name: string) => void;
 };
 
 export const UserItem = ({
@@ -19,7 +17,6 @@ export const UserItem = ({
   onDelete,
   onChangeStatus,
   onShowDetail,
-  onResetPassword,
 }: UserItemProps) => {
   const isActive = user.status === EUserStatus.ACTIVE;
 
@@ -138,27 +135,6 @@ export const UserItem = ({
           >
             Details
           </Button>
-          {onResetPassword && (
-            <Button
-              size="small"
-              startIcon={<LockResetIcon />}
-              onClick={() => onResetPassword(user.id, user.name || 'User')}
-              sx={{
-                textTransform: 'none',
-                borderRadius: '8px',
-                px: 2,
-                color: 'var(--warning)',
-                borderColor: 'var(--warning)',
-                '&:hover': {
-                  backgroundColor: 'var(--warning-light)',
-                  borderColor: 'var(--warning)',
-                }
-              }}
-              variant="outlined"
-            >
-              Password
-            </Button>
-          )}
 
           {onDelete && (
             <Button

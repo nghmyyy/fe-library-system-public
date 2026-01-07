@@ -19,7 +19,6 @@ import { deleteUser, getAllUsers, updateUser } from "../slice/users.slice";
 import { EUserStatus, EDialogMode } from "../../../constants/enum";
 import { List, AutoSizer } from "react-virtualized";
 import { AddUserDialog } from "./AddUserDialog";
-import ResetUserPasswordDialog from "./ResetUserPasswordDialog";
 import { toast } from "react-toastify";
 import type { Member } from "../type/user.type";
 
@@ -34,8 +33,6 @@ export const ListUsers = ({ filteredUsers }: ListUsersProps) => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [showStatusDialog, setShowStatusDialog] = useState(false);
   const [showDetailDialog, setShowDetailDialog] = useState(false);
-  const [showResetPasswordDialog, setShowResetPasswordDialog] = useState(false);
-  const [resetPasswordUserName, setResetPasswordUserName] = useState("");
 
   const [selectedUserId, setSelectedUserId] = useState<string | number | null>(
     null
@@ -97,12 +94,6 @@ export const ListUsers = ({ filteredUsers }: ListUsersProps) => {
     setShowDetailDialog(true);
   };
 
-  const handleResetPassword = (id: string | number, name: string) => {
-    setSelectedUserId(id);
-    setResetPasswordUserName(name);
-    setShowResetPasswordDialog(true);
-  };
-
   const rowHeight = 100;
   const totalHeight = users.length * rowHeight;
   const listHeight = Math.min(totalHeight, 600);
@@ -140,7 +131,6 @@ export const ListUsers = ({ filteredUsers }: ListUsersProps) => {
                     onChangeStatus={handleChangeStatus}
                     onDelete={handleDelete}
                     onShowDetail={handleShowDetail}
-                    onResetPassword={handleResetPassword}
                   />
                 </Box>
               )}
@@ -369,18 +359,6 @@ export const ListUsers = ({ filteredUsers }: ListUsersProps) => {
           userData={selectedUser}
         />
       )}
-
-      {/* Reset Password Dialog */}
-      <ResetUserPasswordDialog
-        open={showResetPasswordDialog}
-        onClose={() => {
-          setShowResetPasswordDialog(false);
-          setSelectedUserId(null);
-          setResetPasswordUserName("");
-        }}
-        userId={selectedUserId || ""}
-        userName={resetPasswordUserName}
-      />
     </Box>
   );
 };

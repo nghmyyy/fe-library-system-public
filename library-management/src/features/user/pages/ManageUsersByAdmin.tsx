@@ -18,34 +18,275 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Typography,
   TextField,
   Autocomplete,
+  Card,
+  Avatar,
+  IconButton,
 } from "@mui/material";
 import {
   Edit as EditIcon,
   Add as AddIcon,
-  FilterList as FilterListIcon,
+  Close as CloseIcon,
 } from "@mui/icons-material";
 import { toast } from "react-toastify";
 import { formatDateTimestamp, getRoleColor } from "../../../utils";
 import { AddNewUserDialog } from "../components/manage-users-by-admin/AddNewUserDialog";
-
 import { ResetPasswordDialog } from "../components/manage-users-by-admin/ResetPasswordDialog";
 import { Key as KeyIcon } from "@mui/icons-material";
+import { List, AutoSizer } from "react-virtualized";
 
 const roleOptions = [
   { value: EUserRole.MEMBER, label: "Member" },
   { value: EUserRole.LIBRARIAN, label: "Librarian" },
   { value: EUserRole.ADMIN, label: "Admin" },
 ];
+
+// StatCard component similar to Member Management
+const StatCard = ({
+  icon,
+  value,
+  label,
+  color,
+}: {
+  icon: string;
+  value: number;
+  label: string;
+  color: string;
+}) => (
+  <Box
+    sx={{
+      backgroundColor: color,
+      borderRadius: "16px",
+      p: 3,
+      display: "flex",
+      alignItems: "center",
+      gap: 2,
+      boxShadow: "var(--shadow-md)",
+      transition: "all 0.3s ease",
+      "&:hover": {
+        transform: "translateY(-4px)",
+        boxShadow: "var(--shadow-lg)",
+      },
+    }}
+  >
+    <Box
+      sx={{
+        width: 50,
+        height: 50,
+        borderRadius: "12px",
+        backgroundColor: "rgba(255,255,255,0.9)",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "1.5rem",
+      }}
+    >
+      {icon}
+    </Box>
+    <Box>
+      <Typography
+        variant="h4"
+        sx={{ fontWeight: 700, color: "var(--text-primary)" }}
+      >
+        {value}
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ color: "var(--text-secondary)", fontWeight: 500 }}
+      >
+        {label}
+      </Typography>
+    </Box>
+  </Box>
+);
+
+// SystemUserItem component for card-based user display
+interface SystemUser {
+  id: number;
+  username: string;
+  email?: string;
+  role: EUserRole;
+  created_at?: string;
+}
+
+const SystemUserItem = ({
+  user,
+  onChangeRole,
+  onResetPassword,
+  onDelete,
+}: {
+  user: SystemUser;
+  onChangeRole: (userId: number, currentRole: EUserRole) => void;
+  onResetPassword: (userId: number) => void;
+  onDelete: (userId: number) => void;
+}) => {
+  const getRoleChipColor = (role: EUserRole) => {
+    switch (role) {
+      case EUserRole.ADMIN:
+        return { bg: "var(--error-light)", text: "var(--error-dark)" };
+      case EUserRole.LIBRARIAN:
+        return { bg: "var(--warning-light)", text: "var(--warning-dark)" };
+      default:
+        return { bg: "var(--primary-lighter)", text: "var(--primary-dark)" };
+    }
+  };
+
+  const roleColors = getRoleChipColor(user.role);
+
+  return (
+    <Card
+      sx={{
+        mb: 2,
+        borderRadius: "12px",
+        border: "1px solid var(--border-light)",
+        boxShadow: "var(--shadow-sm)",
+        transition: "all 0.2s ease",
+        "&:hover": {
+          boxShadow: "var(--shadow-md)",
+          borderColor: "var(--border-primary)",
+        },
+      }}
+    >
+      <Box
+        sx={{
+          p: 2.5,
+          display: "flex",
+          alignItems: "center",
+          gap: 2,
+          flexWrap: { xs: "wrap", sm: "nowrap" },
+        }}
+      >
+        {/* Avatar */}
+        <Avatar
+          sx={{
+            width: 56,
+            height: 56,
+            backgroundColor: "var(--primary)",
+            fontSize: "1.5rem",
+            fontWeight: 600,
+          }}
+        >
+          {user.username?.charAt(0).toUpperCase() || "?"}
+        </Avatar>
+
+        {/* User Info */}
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 600,
+              mb: 0.5,
+              color: "var(--text-primary)",
+            }}
+          >
+            {user.username}
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{
+              color: "var(--text-secondary)",
+              mb: 1,
+            }}
+          >
+            {user.email || "No email"}
+          </Typography>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <Chip
+              label={user.role.toUpperCase()}
+              size="small"
+              sx={{
+                backgroundColor: roleColors.bg,
+                color: roleColors.text,
+                fontWeight: 600,
+                fontSize: "0.7rem",
+                height: "24px",
+              }}
+            />
+            {user.created_at && (
+              <Typography
+                variant="caption"
+                sx={{ color: "var(--text-muted)" }}
+              >
+                Joined {formatDateTimestamp(user.created_at)}
+              </Typography>
+            )}
+          </Box>
+        </Box>
+
+        {/* Action Buttons */}
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            flexWrap: { xs: "wrap", sm: "nowrap" },
+            width: { xs: "100%", sm: "auto" },
+            justifyContent: { xs: "flex-end", sm: "flex-start" },
+          }}
+        >
+          <Button
+            size="small"
+            startIcon={<EditIcon />}
+            onClick={() => onChangeRole(user.id, user.role)}
+            sx={{
+              textTransform: "none",
+              borderRadius: "8px",
+              px: 2,
+              color: "var(--primary)",
+              borderColor: "var(--primary)",
+              "&:hover": {
+                backgroundColor: "var(--primary-lightest)",
+                borderColor: "var(--primary)",
+              },
+            }}
+            variant="outlined"
+          >
+            Role
+          </Button>
+          <Button
+            size="small"
+            startIcon={<KeyIcon />}
+            onClick={() => onResetPassword(user.id)}
+            sx={{
+              textTransform: "none",
+              borderRadius: "8px",
+              px: 2,
+              color: "var(--warning)",
+              borderColor: "var(--warning)",
+              "&:hover": {
+                backgroundColor: "var(--warning-light)",
+                borderColor: "var(--warning)",
+              },
+            }}
+            variant="outlined"
+          >
+            Password
+          </Button>
+          <Button
+            size="small"
+            startIcon={<DeleteIcon />}
+            onClick={() => onDelete(user.id)}
+            sx={{
+              textTransform: "none",
+              borderRadius: "8px",
+              px: 2,
+              color: "var(--error)",
+              borderColor: "var(--error)",
+              "&:hover": {
+                backgroundColor: "var(--error-light)",
+                borderColor: "var(--error)",
+              },
+            }}
+            variant="outlined"
+          >
+            Delete
+          </Button>
+        </Box>
+      </Box>
+    </Card>
+  );
+};
 
 const ManageUsersByAdmin = () => {
   const dispatch = useAppDispatch();
@@ -115,6 +356,7 @@ const ManageUsersByAdmin = () => {
       try {
         await dispatch(deleteSystemUser(selectedUser.id));
         toast.success("Delete user successful");
+        handleCloseDeleteDialog();
       } catch (err) {
         console.log(err);
       }
@@ -153,6 +395,16 @@ const ManageUsersByAdmin = () => {
 
   const selectedUser = systemUsers.find((u) => u.id === selectedUserId);
 
+  // Statistics
+  const totalUsers = systemUsers.length;
+  const adminCount = systemUsers.filter((u) => u.role === EUserRole.ADMIN).length;
+  const librarianCount = systemUsers.filter((u) => u.role === EUserRole.LIBRARIAN).length;
+  const memberCount = systemUsers.filter((u) => u.role === EUserRole.MEMBER).length;
+
+  const rowHeight = 100;
+  const totalHeight = filteredUsers.length * rowHeight;
+  const listHeight = Math.min(totalHeight, 600);
+
   if (loading && systemUsers.length === 0) {
     return (
       <Box
@@ -167,262 +419,234 @@ const ManageUsersByAdmin = () => {
   }
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
-      <Box
-        sx={{
-          mb: 4,
-          position: "relative",
-          zIndex: 1,
-        }}
-      >
-        <Paper
-          elevation={0}
+    <Box
+      sx={{
+        minHeight: "100vh",
+        background:
+          "linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%)",
+        py: 4,
+      }}
+    >
+      <Container maxWidth="lg">
+        {/* Header */}
+        <Box
           sx={{
-            background: "linear-gradient(135deg, var(--gradient-purple-start) 0%, var(--gradient-purple-end) 100%)",
-            color: "var(--text-inverse)",
-            p: 4,
-            borderRadius: 3,
-            boxShadow: "var(--shadow-xl)",
-            position: "relative",
-            overflow: "hidden",
-            "&::before": {
-              content: '""',
-              position: "absolute",
-              top: "-50%",
-              right: "-10%",
-              width: "600px",
-              height: "600px",
-              background: "radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%)",
-              borderRadius: "50%",
-            },
+            textAlign: "center",
+            mb: 4,
           }}
         >
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 700,
+              mb: 1,
+              textShadow: "0 2px 4px rgba(0,0,0,0.1)",
+            }}
+          >
+            ⚙️ User Management
+          </Typography>
+          <Typography
+            variant="body1"
+            sx={{
+              fontSize: "1.1rem",
+            }}
+          >
+            Manage all system users and their access
+          </Typography>
+        </Box>
+
+        {/* Statistics Cards */}
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" },
+            gap: 3,
+            mb: 4,
+          }}
+        >
+          <StatCard
+            icon="👥"
+            value={totalUsers}
+            label="Total Users"
+            color="var(--primary-lighter)"
+          />
+          <StatCard
+            icon="👑"
+            value={adminCount}
+            label="Admins"
+            color="var(--error-light)"
+          />
+          <StatCard
+            icon="📚"
+            value={librarianCount}
+            label="Librarians"
+            color="var(--warning-light)"
+          />
+          <StatCard
+            icon="👤"
+            value={memberCount}
+            label="Members"
+            color="var(--success-light)"
+          />
+        </Box>
+
+        {/* Main Content Card */}
+        <Box
+          sx={{
+            backgroundColor: "var(--bg-primary)",
+            borderRadius: "16px",
+            boxShadow: "var(--shadow-xl)",
+            p: 3,
+          }}
+        >
+          {/* Header with Add Button */}
           <Box
             sx={{
-              position: "relative",
-              zIndex: 1,
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center",
+              mb: 3,
               flexWrap: "wrap",
               gap: 2,
             }}
           >
-            <Box>
-              <Typography
-                variant="h3"
-                sx={{
-                  fontWeight: 800,
-                  letterSpacing: "-0.5px",
-                }}
-              >
-                Manage Users
-              </Typography>
-              <Typography
-                variant="body1"
-                sx={{
-                  opacity: 0.95,
-                  fontSize: "1.1rem",
-                  mt: 0.5,
-                }}
-              >
-                Manage all users and their access
-              </Typography>
-            </Box>
+            <Typography
+              variant="h5"
+              sx={{ fontWeight: 600, color: "var(--text-primary)" }}
+            >
+              All Users
+            </Typography>
             <Button
               variant="contained"
-              size="large"
               startIcon={<AddIcon />}
               onClick={() => setOpenAddUserDialog(true)}
               sx={{
-                bgcolor: "var(--surface)",
-                color: "var(--primary)",
-                fontWeight: 700,
-                fontSize: "1rem",
+                backgroundColor: "var(--primary)",
+                borderRadius: "8px",
                 textTransform: "none",
                 px: 3,
                 py: 1.5,
-                borderRadius: 2,
-                boxShadow: "var(--shadow-lg)",
+                fontWeight: 600,
+                boxShadow: "var(--shadow-md)",
                 "&:hover": {
-                  bgcolor: "var(--surface-hover)",
-                  transform: "translateY(-2px)",
-                  boxShadow: "var(--shadow-xl)",
+                  backgroundColor: "var(--primary-hover)",
+                  boxShadow: "var(--shadow-lg)",
                 },
-                transition: "all 0.3s ease",
               }}
             >
-              Add New User
+              Add User
             </Button>
           </Box>
-        </Paper>
-      </Box>
 
-      {/* Filters Section */}
-      <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
-        <Box display="flex" alignItems="center" mb={2}>
-          <FilterListIcon sx={{ mr: 1, color: "primary.main" }} />
-          <Typography variant="h6" fontWeight="bold">
-            Filters
-          </Typography>
-        </Box>
-        <Box display="flex" gap={2} flexWrap="wrap" alignItems="center">
-          <Box flex="1 1 300px" minWidth="250px">
-            <TextField
-              fullWidth
-              label="Search by Username, Email or ID"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Enter username, email or ID..."
-              variant="outlined"
-              size="small"
-            />
-          </Box>
-          <Box flex="1 1 250px" minWidth="200px">
-            <Autocomplete
-              options={roleOptions}
-              value={filterRole}
-              onChange={(_, newValue) => setFilterRole(newValue)}
-              getOptionLabel={(option) => option.label}
-              isOptionEqualToValue={(option, value) =>
-                option.value === value.value
-              }
-              renderInput={(params) => (
-                <TextField
-                  {...params}
-                  label="Filter by Role"
-                  placeholder="Select role..."
-                  size="small"
-                />
-              )}
-            />
-          </Box>
-          <Box flex="0 1 150px">
-            <Button
-              fullWidth
-              variant="outlined"
-              onClick={handleClearFilters}
-              disabled={!searchTerm && !filterRole}
-              sx={{
-                color: "text.primary",
-                borderColor: "primary.constrastText",
-              }}
-            >
-              Clear Filters
-            </Button>
-          </Box>
-        </Box>
-      </Paper>
-
-      <TableContainer
-        component={Paper}
-        elevation={3}
-        sx={{ maxHeight: "500px" }}
-      >
-        <Table stickyHeader>
-          <TableHead>
-            <TableRow
-              sx={(theme) => ({
-                bgcolor:
-                  theme.palette.mode === "light"
-                    ? theme.palette.grey[100]
-                    : theme.palette.background.paper,
-                borderBottom: "2px solid",
-                borderColor: theme.palette.divider,
-              })}
-            >
-              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
-                ID
-              </TableCell>
-              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
-                Username
-              </TableCell>
-              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
-                Email
-              </TableCell>
-              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
-                Current Role
-              </TableCell>
-              <TableCell sx={{ fontWeight: 700, color: "text.primary" }}>
-                Created At
-              </TableCell>
-              <TableCell
-                align="center"
-                sx={{ fontWeight: 700, color: "text.primary" }}
-              >
-                Actions
-              </TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {filteredUsers.map((user) => (
-              <TableRow
-                key={user.id}
-                hover
+          {/* Filters */}
+          <Box
+            sx={{
+              display: "flex",
+              gap: 2,
+              mb: 3,
+              flexWrap: "wrap",
+              alignItems: "center",
+            }}
+          >
+            <Box sx={{ flex: "1 1 300px", minWidth: "250px" }}>
+              <TextField
+                fullWidth
+                label="Search by Username, Email or ID"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Enter username, email or ID..."
+                variant="outlined"
+                size="small"
                 sx={{
-                  "&:hover": { bgcolor: "action.hover" },
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "10px",
+                  },
+                }}
+              />
+            </Box>
+            <Box sx={{ flex: "1 1 250px", minWidth: "200px" }}>
+              <Autocomplete
+                options={roleOptions}
+                value={filterRole}
+                onChange={(_, newValue) => setFilterRole(newValue)}
+                getOptionLabel={(option) => option.label}
+                isOptionEqualToValue={(option, value) =>
+                  option.value === value.value
+                }
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Filter by Role"
+                    placeholder="Select role..."
+                    size="small"
+                    sx={{
+                      "& .MuiOutlinedInput-root": {
+                        borderRadius: "10px",
+                      },
+                    }}
+                  />
+                )}
+              />
+            </Box>
+            <Box sx={{ flex: "0 1 150px" }}>
+              <Button
+                fullWidth
+                variant="outlined"
+                onClick={handleClearFilters}
+                disabled={!searchTerm && !filterRole}
+                sx={{
+                  borderRadius: "10px",
+                  textTransform: "none",
+                  py: 1,
                 }}
               >
-                <TableCell>{user.id}</TableCell>
-                <TableCell>
-                  <Typography fontWeight="medium">{user.username}</Typography>
-                </TableCell>
-                <TableCell>{user.email}</TableCell>
-                <TableCell>
-                  <Chip
-                    label={user.role.toUpperCase()}
-                    color={getRoleColor(user.role)}
-                    size="small"
-                  />
-                </TableCell>
-                <TableCell>{formatDateTimestamp(user.created_at)}</TableCell>
-                <TableCell align="center">
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<EditIcon />}
-                    onClick={() => handleSelectUser(user.id, user.role)}
-                    sx={{ color: "text.primary", borderColor: "text.primary", mb: { xs: 1, sm: 0 }, mr: 1 }}
-                  >
-                    Change Role
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<KeyIcon />}
-                    onClick={() => handleSelectResetPassword(user.id)}
-                    sx={{ color: "warning.main", borderColor: "warning.main", mb: { xs: 1, sm: 0 }, mr: 1 }}
-                  >
-                    Password
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    startIcon={<DeleteIcon />}
-                    sx={{
-                      color: "error.main",
-                      borderColor: "error.main",
-                    }}
-                    onClick={() => handleSelectDeleteUser(user.id)}
-                  >
-                    Delete
-                  </Button>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-
-        {filteredUsers.length === 0 && (
-          <Box py={8} textAlign="center">
-            <Typography color="text.secondary">
-              {searchTerm || filterRole
-                ? "No users found matching your filters"
-                : "No users found"}
-            </Typography>
+                Clear Filters
+              </Button>
+            </Box>
           </Box>
-        )}
-      </TableContainer>
+
+          {/* Users List */}
+          <Box sx={{ maxHeight: "900px", overflowY: "auto" }}>
+            {filteredUsers.length === 0 ? (
+              <Box
+                sx={{
+                  textAlign: "center",
+                  py: 8,
+                  color: "var(--text-muted)",
+                }}
+              >
+                <Typography variant="h6">No users found</Typography>
+                <Typography variant="body2" sx={{ mt: 1 }}>
+                  {systemUsers.length === 0
+                    ? "Add your first user to get started"
+                    : "Try adjusting your filters"}
+                </Typography>
+              </Box>
+            ) : (
+              <AutoSizer disableHeight>
+                {({ width }) => (
+                  <List
+                    width={width}
+                    height={listHeight}
+                    rowCount={filteredUsers.length}
+                    rowHeight={rowHeight}
+                    rowRenderer={({ index, key, style }) => (
+                      <Box key={key} style={style}>
+                        <SystemUserItem
+                          user={filteredUsers[index]}
+                          onChangeRole={handleSelectUser}
+                          onResetPassword={handleSelectResetPassword}
+                          onDelete={handleSelectDeleteUser}
+                        />
+                      </Box>
+                    )}
+                  />
+                )}
+              </AutoSizer>
+            )}
+          </Box>
+        </Box>
+      </Container>
 
       {/* Dialog for changing role with Autocomplete */}
       <Dialog
@@ -430,11 +654,41 @@ const ManageUsersByAdmin = () => {
         onClose={handleCloseRoleDialog}
         maxWidth="sm"
         fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: "16px",
+            boxShadow: "var(--shadow-xl)",
+          },
+        }}
       >
-        <DialogTitle>Change User Role</DialogTitle>
-        <DialogContent>
+        <DialogTitle
+          sx={{
+            p: 3,
+            pb: 2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+          }}
+        >
+          <Typography
+            variant="h6"
+            sx={{ fontWeight: 600, color: "var(--text-primary)" }}
+          >
+            Change User Role
+          </Typography>
+          <IconButton
+            onClick={handleCloseRoleDialog}
+            sx={{
+              color: "var(--text-muted)",
+              "&:hover": { backgroundColor: "var(--surface-hover)" },
+            }}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ p: 3, pt: 1 }}>
           {selectedUser && (
-            <Box mb={3} mt={1}>
+            <Box mb={3}>
               <Typography variant="body2" color="text.secondary" gutterBottom>
                 User: <strong>{selectedUser.username}</strong>
               </Typography>
@@ -458,6 +712,11 @@ const ManageUsersByAdmin = () => {
                 label="Select New Role"
                 placeholder="Choose a role..."
                 required
+                sx={{
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "10px",
+                  },
+                }}
               />
             )}
             renderOption={(props, option) => (
@@ -473,14 +732,39 @@ const ManageUsersByAdmin = () => {
             )}
           />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseRoleDialog} disabled={loading}>
+        <DialogActions sx={{ p: 3, pt: 2, gap: 1 }}>
+          <Button
+            onClick={handleCloseRoleDialog}
+            disabled={loading}
+            sx={{
+              textTransform: "none",
+              borderRadius: "8px",
+              px: 3,
+              py: 1,
+              color: "var(--text-secondary)",
+              "&:hover": {
+                backgroundColor: "var(--surface-hover)",
+              },
+            }}
+          >
             Cancel
           </Button>
           <Button
             onClick={handleUpdateRole}
             variant="contained"
             disabled={loading || !selectedRole}
+            sx={{
+              textTransform: "none",
+              borderRadius: "8px",
+              px: 3,
+              py: 1,
+              backgroundColor: "var(--primary)",
+              boxShadow: "var(--shadow-md)",
+              "&:hover": {
+                backgroundColor: "var(--primary-hover)",
+                boxShadow: "var(--shadow-lg)",
+              },
+            }}
           >
             {loading ? "Updating..." : "Update Role"}
           </Button>
@@ -493,18 +777,42 @@ const ManageUsersByAdmin = () => {
         onClose={handleCloseDeleteDialog}
         maxWidth="sm"
         fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: "16px",
+            boxShadow: "var(--shadow-xl)",
+          },
+        }}
       >
         {selectedUser && (
           <>
-            <DialogTitle>
-              <Box display="flex" alignItems="center" gap={1}>
-                <Typography variant="h5" fontWeight="bold">
-                  Confirm Delete User
-                </Typography>
-              </Box>
+            <DialogTitle
+              sx={{
+                p: 3,
+                pb: 2,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Typography
+                variant="h6"
+                sx={{ fontWeight: 600, color: "var(--text-primary)" }}
+              >
+                Confirm Delete User
+              </Typography>
+              <IconButton
+                onClick={handleCloseDeleteDialog}
+                sx={{
+                  color: "var(--text-muted)",
+                  "&:hover": { backgroundColor: "var(--surface-hover)" },
+                }}
+              >
+                <CloseIcon />
+              </IconButton>
             </DialogTitle>
 
-            <DialogContent dividers>
+            <DialogContent sx={{ p: 3, pt: 1 }}>
               <Typography variant="body1" mb={2}>
                 Are you sure you want to delete this user?
               </Typography>
@@ -514,7 +822,7 @@ const ManageUsersByAdmin = () => {
                 sx={{
                   p: 2,
                   mb: 2,
-                  borderRadius: 1.5,
+                  borderRadius: "12px",
                   bgcolor: "background.paper",
                   border: "1px solid",
                   borderColor: "divider",
@@ -557,20 +865,40 @@ const ManageUsersByAdmin = () => {
               </Box>
 
               {/* Warning */}
-
               <Typography variant="body1" fontWeight="medium" color="error">
                 ⚠ This action cannot be undone.
               </Typography>
             </DialogContent>
 
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button variant="outlined" onClick={handleCloseDeleteDialog}>
+            <DialogActions sx={{ p: 3, pt: 2, gap: 1 }}>
+              <Button
+                onClick={handleCloseDeleteDialog}
+                sx={{
+                  textTransform: "none",
+                  borderRadius: "8px",
+                  px: 3,
+                  py: 1,
+                  color: "var(--text-secondary)",
+                  "&:hover": {
+                    backgroundColor: "var(--surface-hover)",
+                  },
+                }}
+              >
                 Cancel
               </Button>
               <Button
                 variant="contained"
-                color="error"
                 onClick={handleDeleteUser}
+                sx={{
+                  textTransform: "none",
+                  borderRadius: "8px",
+                  px: 3,
+                  py: 1,
+                  backgroundColor: "var(--error)",
+                  "&:hover": {
+                    backgroundColor: "var(--error-dark)",
+                  },
+                }}
               >
                 Delete User
               </Button>
@@ -597,7 +925,7 @@ const ManageUsersByAdmin = () => {
           username={selectedUser.username}
         />
       )}
-    </Container>
+    </Box>
   );
 };
 
