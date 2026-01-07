@@ -7,10 +7,12 @@ import {
     Chip,
     useTheme,
     alpha,
+    Button,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import ArrowBackIosNewIcon from "@mui/icons-material/ArrowBackIosNew";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useRef, useState, useEffect } from "react";
 import type { Book } from "../types/books.type";
 
@@ -19,6 +21,7 @@ interface BookCarouselProps {
     books: Book[];
     loading?: boolean;
     icon?: React.ReactNode;
+    viewAllLink?: string;
 }
 
 export const BookCarousel = ({
@@ -26,6 +29,7 @@ export const BookCarousel = ({
     books,
     loading = false,
     icon,
+    viewAllLink,
 }: BookCarouselProps) => {
     const theme = useTheme();
     const navigate = useNavigate();
@@ -107,13 +111,32 @@ export const BookCarousel = ({
                         {title}
                     </Typography>
                 </Stack>
-                <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    sx={{ fontWeight: 500 }}
-                >
-                    {books.length} books
-                </Typography>
+                <Stack direction="row" alignItems="center" spacing={2}>
+                    <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ fontWeight: 500 }}
+                    >
+                        {books.length} books
+                    </Typography>
+                    {viewAllLink && (
+                        <Button
+                            size="small"
+                            endIcon={<ArrowForwardIcon />}
+                            onClick={() => navigate(viewAllLink)}
+                            sx={{
+                                textTransform: "none",
+                                fontWeight: 600,
+                                color: "primary.main",
+                                "&:hover": {
+                                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                                },
+                            }}
+                        >
+                            View All
+                        </Button>
+                    )}
+                </Stack>
             </Stack>
 
             <Box sx={{ position: "relative" }}>

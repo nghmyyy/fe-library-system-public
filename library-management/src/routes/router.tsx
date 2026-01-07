@@ -8,6 +8,7 @@ import { Dashboard } from "../layout/Dashboard";
 import { ManageUsers } from "../features/user/pages/ManageUsers";
 import { ManageBooks } from "../features/books/pages/ManageBooks";
 import { DetailedBook } from "../features/books/pages/DetailedBook";
+import { BrowseBooks } from "../features/books/pages/BrowseBooks";
 import { DeleteBook } from "../features/books/pages/DeleteBooks";
 import { MyLendingList } from "../features/lendings/page/MyLendingList";
 import { ManageLendings } from "../features/lendings/page/ManageLendings";
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
         element: <MainLayout />,
         children: [
           { index: true, element: <Dashboard /> },
+          { path: "browse", element: <BrowseBooks /> },
           { path: "my-account/:id", element: <MyAccount /> },
           { path: "book/:id/preview/", element: <DetailedBook /> },
           { path: "my-lending-list", element: <MyLendingList /> },

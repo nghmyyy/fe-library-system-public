@@ -8,13 +8,14 @@ import {
   useTheme,
   alpha,
 } from "@mui/material";
-import { ListBook } from "../features/books/components/ListBook";
 import { EUserRole } from "../constants/enum";
 import QrCodeScannerIcon from "@mui/icons-material/QrCodeScanner";
 import NewReleasesIcon from "@mui/icons-material/NewReleases";
 import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 import LocalLibraryIcon from "@mui/icons-material/LocalLibrary";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
+import RecommendIcon from "@mui/icons-material/Recommend";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { useState, useEffect } from "react";
 import { QRScanner } from "../features/books/components/QRScanner";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -31,6 +32,7 @@ import {
   fetchPopularBooks,
 } from "../features/books/api/books.api";
 import type { Book } from "../features/books/types/books.type";
+import { useNavigate } from "react-router";
 
 const getGreeting = () => {
   const hour = new Date().getHours();
@@ -42,8 +44,10 @@ const getGreeting = () => {
 export const Dashboard = () => {
   const theme = useTheme();
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const currentRequest = useAppSelector((s) => s.lendings.currentRequest);
   const account = useAppSelector((s) => s.account.account);
+  const recommendedBooks = useAppSelector((s) => s.books.recommendBooks);
   const [openQRScan, setOpenQRScan] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
 
@@ -117,6 +121,7 @@ export const Dashboard = () => {
   };
 
   const userName = account?.name?.split(" ")[0] || "Reader";
+  const isLibrarian = account?.role === EUserRole.LIBRARIAN || account?.role === EUserRole.ADMIN;
 
   return (
     <Box sx={{ pb: 4 }}>
@@ -217,12 +222,24 @@ export const Dashboard = () => {
 
         {/* Book Carousels Section */}
         <Box sx={{ mb: 4 }}>
+          {/* Recommended for You Section - Only for Members */}
+          {!isLibrarian && recommendedBooks.length > 0 && (
+            <BookCarousel
+              title="Recommended for You"
+              books={recommendedBooks}
+              loading={false}
+              icon={<RecommendIcon sx={{ color: "#ec4899" }} />}
+              viewAllLink="/app/browse?category=recommended"
+            />
+          )}
+
           {/* New Arrivals Section */}
           <BookCarousel
             title="New Arrivals"
             books={newBooks}
             loading={loadingNew}
             icon={<NewReleasesIcon sx={{ color: theme.palette.primary.main }} />}
+            viewAllLink="/app/browse?category=new"
           />
 
           {/* Popular by Views Section */}
@@ -231,6 +248,7 @@ export const Dashboard = () => {
             books={popularViewedBooks}
             loading={loadingPopular}
             icon={<TrendingUpIcon sx={{ color: theme.palette.secondary.main }} />}
+            viewAllLink="/app/browse?category=trending"
           />
 
           {/* Popular by Borrows Section */}
@@ -239,33 +257,75 @@ export const Dashboard = () => {
             books={popularBorrowedBooks}
             loading={loadingPopular}
             icon={<LocalLibraryIcon sx={{ color: theme.palette.success.main }} />}
+            viewAllLink="/app/browse?category=borrowed"
           />
         </Box>
-      </Container>
 
-      {/* All Books Section with Header */}
-      <Container maxWidth="lg" sx={{ mb: 2 }}>
-        <Typography
-          variant="h5"
+        {/* Browse All Books CTA */}
+        <Paper
+          elevation={0}
           sx={{
-            fontWeight: 700,
-            mb: 2,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
+            p: 4,
+            borderRadius: 3,
+            background: (theme) =>
+              theme.palette.mode === "dark"
+                ? "linear-gradient(135deg, rgba(102,126,234,0.15) 0%, rgba(118,75,162,0.15) 100%)"
+                : "linear-gradient(135deg, rgba(102,126,234,0.08) 0%, rgba(118,75,162,0.08) 100%)",
+            border: "1px solid",
+            borderColor: (theme) =>
+              theme.palette.mode === "dark"
+                ? "rgba(255,255,255,0.1)"
+                : "rgba(102,126,234,0.2)",
+            textAlign: "center",
           }}
         >
-          <AutoStoriesIcon color="action" />
-          Browse All Books
-        </Typography>
+          <Stack alignItems="center" spacing={2}>
+            <Box
+              sx={{
+                width: 64,
+                height: 64,
+                borderRadius: 3,
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <AutoStoriesIcon sx={{ fontSize: 32, color: "white" }} />
+            </Box>
+            <Typography variant="h5" fontWeight={700} color="text.primary">
+              Explore Our Full Collection
+            </Typography>
+            <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 500 }}>
+              Browse all available books with advanced search and filtering options
+            </Typography>
+            <Button
+              variant="contained"
+              size="large"
+              endIcon={<ArrowForwardIcon />}
+              onClick={() => navigate("/app/browse")}
+              sx={{
+                mt: 1,
+                px: 4,
+                py: 1.5,
+                borderRadius: 2,
+                textTransform: "none",
+                fontWeight: 600,
+                fontSize: "1rem",
+                background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                "&:hover": {
+                  background: "linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%)",
+                  transform: "translateY(-2px)",
+                  boxShadow: "0 8px 25px rgba(102,126,234,0.4)",
+                },
+                transition: "all 0.3s ease",
+              }}
+            >
+              Browse All Books
+            </Button>
+          </Stack>
+        </Paper>
       </Container>
-
-      <ListBook
-        userRole={EUserRole.MEMBER}
-        showFilters={true}
-        itemsPerPage={12}
-        containerMaxWidth={"lg"}
-      />
 
       {/* Enhanced QR Button */}
       <Button

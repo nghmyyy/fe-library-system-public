@@ -32,6 +32,7 @@ type ListBookProps = {
   showFilters?: boolean;
   itemsPerPage?: number;
   containerMaxWidth?: "xs" | "sm" | "md" | "lg" | "xl" | false;
+  eventSource?: string; // Source for analytics events
 };
 
 export const ListBook = ({
@@ -39,15 +40,14 @@ export const ListBook = ({
   showFilters = true,
   itemsPerPage = 12,
   containerMaxWidth = "xl",
+  eventSource = "browse_all_books",
 }: ListBookProps) => {
   const navigate = useNavigate();
 
   const dispatch = useAppDispatch();
 
-  const books =
-    userRole == EUserRole.MEMBER
-      ? useAppSelector((s) => s.books.recommendBooks)
-      : useAppSelector((state) => state.books?.books || []);
+  // Always use the full books list for "Browse All Books"
+  const books = useAppSelector((state) => state.books?.books || []);
   const loading = useAppSelector((state) => state.books?.loading || false);
   const cartItems = useAppSelector((s) => s.bookCart?.items || []);
 
@@ -108,7 +108,7 @@ export const ListBook = ({
       logBookEvent({
         book_id: book.id,
         event_type: "click",
-        source: "dashboard_recommendations",
+        source: eventSource,
       });
     }
     const lastPage =
@@ -121,7 +121,7 @@ export const ListBook = ({
       logBookEvent({
         book_id: book.id,
         event_type: "click",
-        source: "dashboard_recommendations",
+        source: eventSource,
       });
     }
     const isInCart = cartItems.some((item) => item.id === book.id);
@@ -169,7 +169,7 @@ export const ListBook = ({
           book_id: book.id,
           event_type: "impression",
           position: (currentPage - 1) * itemsPerPage + index,
-          source: "dashboard_recommendations",
+          source: eventSource,
         });
       });
     }
@@ -296,35 +296,35 @@ export const ListBook = ({
               {(searchQuery ||
                 selectedGenre !== "ALL" ||
                 selectedStatus !== "ALL") && (
-                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
-                  <Chip
-                    label={`${filteredBooks.length} books`}
-                    color="primary"
-                    sx={{ fontWeight: 600 }}
-                  />
-                  {searchQuery && (
+                  <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
                     <Chip
-                      label={`Searching: "${searchQuery}"`}
-                      onDelete={() => setSearchQuery("")}
-                      sx={{ fontWeight: 500 }}
+                      label={`${filteredBooks.length} books`}
+                      color="primary"
+                      sx={{ fontWeight: 600 }}
                     />
-                  )}
-                  {selectedGenre !== "ALL" && (
-                    <Chip
-                      label={`Genre: ${selectedGenre}`}
-                      onDelete={() => setSelectedGenre("ALL")}
-                      sx={{ fontWeight: 500 }}
-                    />
-                  )}
-                  {selectedStatus !== "ALL" && (
-                    <Chip
-                      label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
-                      onDelete={() => setSelectedStatus("ALL")}
-                      sx={{ fontWeight: 500 }}
-                    />
-                  )}
-                </Stack>
-              )}
+                    {searchQuery && (
+                      <Chip
+                        label={`Searching: "${searchQuery}"`}
+                        onDelete={() => setSearchQuery("")}
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )}
+                    {selectedGenre !== "ALL" && (
+                      <Chip
+                        label={`Genre: ${selectedGenre}`}
+                        onDelete={() => setSelectedGenre("ALL")}
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )}
+                    {selectedStatus !== "ALL" && (
+                      <Chip
+                        label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
+                        onDelete={() => setSelectedStatus("ALL")}
+                        sx={{ fontWeight: 500 }}
+                      />
+                    )}
+                  </Stack>
+                )}
             </Stack>
           </Paper>
         )}
