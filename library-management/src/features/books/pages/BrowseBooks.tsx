@@ -11,7 +11,6 @@ import RecommendIcon from "@mui/icons-material/Recommend";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppSelector } from "../../../store/hooks";
 import { BookItems } from "../components/BookItems";
-import { fetchNewBooks, fetchPopularBooks } from "../api/books.api";
 import { useNewBooks, usePopularBooks } from "../api/books.hooks";
 import { socketService } from "../../../services/socket.service";
 import { queryClient } from "../../../lib/react-query";
