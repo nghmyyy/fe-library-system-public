@@ -207,7 +207,7 @@ export const ListBook = ({
   //log impression events when books are displayed
   useEffect(() => {
     if (userRole === EUserRole.MEMBER && paginatedBooks.length > 0) {
-      paginatedBooks.forEach((book, index) => {
+      paginatedBooks.forEach((book: Book, index: number) => {
         logBookEvent({
           book_id: book.id,
           event_type: "impression",
@@ -279,9 +279,9 @@ export const ListBook = ({
                       },
                     }}
                   >
-                    {genres.map((genre) => (
-                      <MenuItem key={genre} value={genre}>
-                        {genre === "ALL" ? "All Genres" : genre}
+                    {genres.map((genre: string | unknown) => (
+                      <MenuItem key={genre as string} value={genre as string}>
+                        {genre === "ALL" ? "All Genres" : (genre as string)}
                       </MenuItem>
                     ))}
                   </Select>

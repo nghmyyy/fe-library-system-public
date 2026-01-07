@@ -16,16 +16,16 @@ import {
     Paper,
     Chip,
     IconButton,
-    Tooltip,
+    // Tooltip,
     CircularProgress,
     Stack,
     TextField,
     MenuItem,
 } from "@mui/material";
-import { Add, Delete, Edit } from "@mui/icons-material";
+import { Add, Delete /*, Edit*/ } from "@mui/icons-material";
 import { toast } from "react-toastify";
 import type { Book } from "../types/books.type";
-import { useAppSelector } from "../../../store/hooks";
+// import { useAppSelector } from "../../../store/hooks";
 
 type ManageCopiesDialogProps = {
     open: boolean;

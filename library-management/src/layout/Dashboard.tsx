@@ -27,14 +27,14 @@ import {
 } from "../features/lendings/slice/lendingSlice";
 import { LendingRequestDialog } from "../features/lendings/components/LendingRequestDialog";
 import { BookCarousel } from "../features/books/components/BookCarousel";
-import {
-  fetchNewBooks,
-  fetchPopularBooks,
-} from "../features/books/api/books.api";
+// import {
+//   fetchNewBooks,
+//   fetchPopularBooks,
+// } from "../features/books/api/books.api";
 import { useNewBooks, usePopularBooks } from "../features/books/api/books.hooks";
 import { socketService } from "../services/socket.service";
 import { queryClient } from "../lib/react-query";
-import type { Book } from "../features/books/types/books.type";
+// import type { Book } from "../features/books/types/books.type";
 import { useNavigate } from "react-router";
 
 const getGreeting = () => {

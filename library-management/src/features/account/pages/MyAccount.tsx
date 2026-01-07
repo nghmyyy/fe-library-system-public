@@ -20,7 +20,7 @@ import {
   Alert,
   IconButton,
   Tooltip,
-  Grid,
+  // Grid,
   List,
   ListItem,
   ListItemButton,
@@ -609,9 +609,9 @@ const MyAccount = () => {
                   </Box>
                 ) : (
                   <>
-                    <Grid container spacing={3}>
+                    <Stack direction={{ xs: "column", md: "row" }} spacing={3}>
                       {/* Current Balance Card */}
-                      <Grid item xs={12} md={6}>
+                      <Box sx={{ flex: 1, width: "100%" }}>
                         <Paper
                           elevation={0}
                           sx={{
@@ -655,10 +655,10 @@ const MyAccount = () => {
                             Top Up Balance
                           </Button>
                         </Paper>
-                      </Grid>
+                      </Box>
 
                       {/* Stats Cards */}
-                      <Grid item xs={12} md={6}>
+                      <Box sx={{ flex: 1, width: "100%" }}>
                         <Stack spacing={3} height="100%">
                           <Card
                             elevation={0}
@@ -707,8 +707,8 @@ const MyAccount = () => {
                             </Box>
                           </Card>
                         </Stack>
-                      </Grid>
-                    </Grid>
+                      </Box>
+                    </Stack>
 
                     {/* Unpaid Fines List */}
                     <Card
