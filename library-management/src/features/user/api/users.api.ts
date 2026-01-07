@@ -102,3 +102,15 @@ export const deleteUserByAdmin = async (
 
   return res.data;
 };
+
+export const resetUserPasswordByAdmin = async (
+  userId: string | number,
+  newPassword: string
+): Promise<{ message: string; userId: string | number }> => {
+  const res = await apiClient.put<{
+    message: string;
+    userId: string | number;
+  }>(API_ENDPOINTS.USERS.RESET_PASSWORD_BY_ADMIN(userId), { newPassword });
+
+  return res.data;
+};

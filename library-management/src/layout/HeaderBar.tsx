@@ -247,16 +247,18 @@ export const HeaderBar = () => {
               gap: 1,
             }}
           >
-            <IconButton
-              size="large"
-              color="inherit"
-              onClick={handleCartOpen}
-              aria-label="book cart"
-            >
-              <Badge badgeContent={cartItems.length} color="error">
-                <LocalMallIcon />
-              </Badge>
-            </IconButton>
+            {myAccount?.role === EUserRole.MEMBER && (
+              <IconButton
+                size="large"
+                color="inherit"
+                onClick={handleCartOpen}
+                aria-label="book cart"
+              >
+                <Badge badgeContent={cartItems.length} color="error">
+                  <LocalMallIcon />
+                </Badge>
+              </IconButton>
+            )}
             <NotificationBell />
             {/* Theme Toggle Button */}
             <IconButton

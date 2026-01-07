@@ -19,6 +19,8 @@ type BookItemsProps = {
   onViewDetail?: (book: Book) => void;
   onBorrow?: (book: Book) => void;
   onEditBook?: (book: Book) => void;
+  onDelete?: (book: Book) => void;
+  onManageCopies?: (book: Book) => void;
 };
 
 export const BookItems = ({
@@ -27,6 +29,8 @@ export const BookItems = ({
   onViewDetail,
   onBorrow,
   onEditBook,
+  onDelete,
+  onManageCopies,
 }: BookItemsProps) => {
   const isAvailable = (book.available_copies || 0) > 0;
   const isMember = role === EUserRole.MEMBER;
@@ -237,28 +241,43 @@ export const BookItems = ({
             </>
           ) : (
             <>
-              <Button
-                variant="outlined"
-                fullWidth
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEditBook?.(book);
-                }}
-                sx={{
-                  borderColor: "var(--gray-300)",
-                  color: "var(--gray-500)",
-                  fontWeight: 600,
-                  fontSize: "0.875rem",
-                  textTransform: "none",
-                  // "&:hover": {
-                  //   borderColor: "var(--blue-500)",
-                  //   bgcolor: "var(--gray-50)",
-                  // },
-                }}
-                startIcon={<span>⚙️</span>}
-              >
-                Edit
-              </Button>
+              <Stack direction="row" spacing={1} width="100%">
+                <Button
+                  variant="outlined"
+                  size="small"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEditBook?.(book);
+                  }}
+                  sx={{ minWidth: 0, px: 1 }}
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  color="info"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onManageCopies?.(book);
+                  }}
+                  sx={{ minWidth: 0, px: 1, fontSize: '0.75rem' }}
+                >
+                  Copies
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  color="error"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete?.(book);
+                  }}
+                  sx={{ minWidth: 0, px: 1 }}
+                >
+                  Del
+                </Button>
+              </Stack>
               <Button
                 variant="contained"
                 fullWidth

@@ -54,12 +54,12 @@ import { updateAccountById } from "../api/account.api";
 import { uploadUserAvatar } from "../../auth/slice/authSlice";
 import { toast } from "react-toastify";
 import { EUserRole } from "../../../constants/enum";
-import { getRoleColor } from "../../../utils";
 import { shallowEqual } from "react-redux";
 import { getMemberBalance } from "../../balance/api/balance.api";
 import { TopUpDialog } from "../../balance/components/TopUpDialog";
 import { PaymentDialog } from "../../payments/components/PaymentDialog";
 import type { MemberBalance } from "../../balance/type/balance.type";
+
 import ChangePasswordDialog from "../components/ChangePasswordDialog";
 import { useNavigate } from "react-router-dom";
 
@@ -304,38 +304,41 @@ const MyAccount = () => {
               <Card
                 elevation={0}
                 sx={{
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: 3,
+                  border: "none",
+                  borderRadius: 4,
                   position: "relative",
                   overflow: "visible",
-                  mt: 5, // Space for avatar
+                  mt: 5,
+                  boxShadow: "var(--shadow-lg)",
+                  bgcolor: "var(--surface)",
                 }}
               >
                 <Box
                   sx={{
                     position: "absolute",
-                    top: -40,
+                    top: -50,
                     left: 0,
                     right: 0,
                     display: "flex",
                     justifyContent: "center",
+                    zIndex: 2,
                   }}
                 >
                   <Box position="relative">
                     <Avatar
                       src={displayAvatar || undefined}
                       sx={{
-                        width: 100,
-                        height: 100,
-                        fontSize: "2.5rem",
+                        width: 120,
+                        height: 120,
+                        fontSize: "3rem",
                         fontWeight: 700,
-                        border: "4px solid",
-                        borderColor: "background.paper",
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                        border: "6px solid",
+                        borderColor: "var(--surface)",
+                        boxShadow: "var(--shadow-md)",
                         background: displayAvatar
                           ? undefined
-                          : "linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%)",
+                          : "linear-gradient(135deg, var(--gradient-primary-start) 0%, var(--gradient-primary-end) 100%)",
+                        color: "white",
                       }}
                     >
                       {!displayAvatar &&
@@ -350,20 +353,22 @@ const MyAccount = () => {
                             disabled={avatarUploading}
                             sx={{
                               position: "absolute",
-                              bottom: 0,
-                              right: 0,
-                              bgcolor: "background.paper",
+                              bottom: 5,
+                              right: 5,
+                              bgcolor: "var(--surface)",
                               color: "primary.main",
-                              width: 32,
-                              height: 32,
-                              boxShadow: 2,
-                              "&:hover": { bgcolor: "grey.100" },
+                              width: 36,
+                              height: 36,
+                              boxShadow: "var(--shadow-sm)",
+                              border: "1px solid",
+                              borderColor: "divider",
+                              "&:hover": { bgcolor: "var(--surface-hover)" },
                             }}
                           >
                             {avatarUploading ? (
-                              <CircularProgress size={16} />
+                              <CircularProgress size={18} />
                             ) : (
-                              <PhotoCameraIcon sx={{ fontSize: 18 }} />
+                              <PhotoCameraIcon sx={{ fontSize: 20 }} />
                             )}
                           </IconButton>
                         </Tooltip>
@@ -379,17 +384,23 @@ const MyAccount = () => {
                   </Box>
                 </Box>
 
-                <CardContent sx={{ pt: 8, textAlign: "center", pb: 3 }}>
-                  <Typography variant="h6" fontWeight={700} gutterBottom>
+                <CardContent sx={{ pt: 10, textAlign: "center", pb: 4 }}>
+                  <Typography variant="h5" fontWeight={800} gutterBottom sx={{ letterSpacing: "-0.5px" }}>
                     {currentAccount.username}
                   </Typography>
                   <Chip
                     label={currentAccount.role}
                     size="small"
-                    color={getRoleColor(currentAccount.role) as any}
-                    sx={{ fontWeight: 600, mb: 2 }}
+                    sx={{
+                      fontWeight: 700,
+                      mb: 2,
+                      bgcolor: currentAccount.role === EUserRole.ADMIN ? 'var(--gradient-purple-start)' : 'var(--blue-100)',
+                      color: currentAccount.role === EUserRole.ADMIN ? 'white' : 'var(--blue-700)',
+                      px: 1
+                    }}
                   />
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+                    <EmailIcon fontSize="small" color="action" />
                     {currentAccount.email}
                   </Typography>
                 </CardContent>

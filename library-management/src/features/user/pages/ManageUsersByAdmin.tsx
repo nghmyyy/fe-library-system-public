@@ -38,6 +38,9 @@ import { toast } from "react-toastify";
 import { formatDateTimestamp, getRoleColor } from "../../../utils";
 import { AddNewUserDialog } from "../components/manage-users-by-admin/AddNewUserDialog";
 
+import { ResetPasswordDialog } from "../components/manage-users-by-admin/ResetPasswordDialog";
+import { Key as KeyIcon } from "@mui/icons-material";
+
 const roleOptions = [
   { value: EUserRole.MEMBER, label: "Member" },
   { value: EUserRole.LIBRARIAN, label: "Librarian" },
@@ -56,6 +59,7 @@ const ManageUsersByAdmin = () => {
   const [openRoleDialog, setOpenRoleDialog] = useState(false);
   const [openAddUserDialog, setOpenAddUserDialog] = useState(false);
   const [openDeleteUserDialog, setOpenDeleteUserDialog] = useState(false);
+  const [openResetPasswordDialog, setOpenResetPasswordDialog] = useState(false);
 
   // Filter states
   const [searchTerm, setSearchTerm] = useState("");
@@ -79,6 +83,11 @@ const ManageUsersByAdmin = () => {
   const handleSelectDeleteUser = (userId: number) => {
     setSelectedUserId(userId);
     setOpenDeleteUserDialog(true);
+  };
+
+  const handleSelectResetPassword = (userId: number) => {
+    setSelectedUserId(userId);
+    setOpenResetPasswordDialog(true);
   };
 
   const handleUpdateRole = async () => {
@@ -160,31 +169,93 @@ const ManageUsersByAdmin = () => {
   return (
     <Container maxWidth="xl" sx={{ py: 4 }}>
       <Box
-        mb={4}
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
+        sx={{
+          mb: 4,
+          position: "relative",
+          zIndex: 1,
+        }}
       >
-        <Box>
-          <Typography
-            variant="h4"
-            component="h1"
-            fontWeight="bold"
-            gutterBottom
-          >
-            Manage User
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            Manage all users and their access
-          </Typography>
-        </Box>
-        <Button
-          variant="contained"
-          startIcon={<AddIcon />}
-          onClick={() => setOpenAddUserDialog(true)}
+        <Paper
+          elevation={0}
+          sx={{
+            background: "linear-gradient(135deg, var(--gradient-purple-start) 0%, var(--gradient-purple-end) 100%)",
+            color: "var(--text-inverse)",
+            p: 4,
+            borderRadius: 3,
+            boxShadow: "var(--shadow-xl)",
+            position: "relative",
+            overflow: "hidden",
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              top: "-50%",
+              right: "-10%",
+              width: "600px",
+              height: "600px",
+              background: "radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%)",
+              borderRadius: "50%",
+            },
+          }}
         >
-          Add New User
-        </Button>
+          <Box
+            sx={{
+              position: "relative",
+              zIndex: 1,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: 2,
+            }}
+          >
+            <Box>
+              <Typography
+                variant="h3"
+                sx={{
+                  fontWeight: 800,
+                  letterSpacing: "-0.5px",
+                }}
+              >
+                Manage Users
+              </Typography>
+              <Typography
+                variant="body1"
+                sx={{
+                  opacity: 0.95,
+                  fontSize: "1.1rem",
+                  mt: 0.5,
+                }}
+              >
+                Manage all users and their access
+              </Typography>
+            </Box>
+            <Button
+              variant="contained"
+              size="large"
+              startIcon={<AddIcon />}
+              onClick={() => setOpenAddUserDialog(true)}
+              sx={{
+                bgcolor: "var(--surface)",
+                color: "var(--primary)",
+                fontWeight: 700,
+                fontSize: "1rem",
+                textTransform: "none",
+                px: 3,
+                py: 1.5,
+                borderRadius: 2,
+                boxShadow: "var(--shadow-lg)",
+                "&:hover": {
+                  bgcolor: "var(--surface-hover)",
+                  transform: "translateY(-2px)",
+                  boxShadow: "var(--shadow-xl)",
+                },
+                transition: "all 0.3s ease",
+              }}
+            >
+              Add New User
+            </Button>
+          </Box>
+        </Paper>
       </Box>
 
       {/* Filters Section */}
@@ -311,9 +382,18 @@ const ManageUsersByAdmin = () => {
                     size="small"
                     startIcon={<EditIcon />}
                     onClick={() => handleSelectUser(user.id, user.role)}
-                    sx={{ color: "text.primary", borderColor: "text.primary" }}
+                    sx={{ color: "text.primary", borderColor: "text.primary", mb: { xs: 1, sm: 0 }, mr: 1 }}
                   >
                     Change Role
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<KeyIcon />}
+                    onClick={() => handleSelectResetPassword(user.id)}
+                    sx={{ color: "warning.main", borderColor: "warning.main", mb: { xs: 1, sm: 0 }, mr: 1 }}
+                  >
+                    Password
                   </Button>
                   <Button
                     variant="outlined"
@@ -322,7 +402,6 @@ const ManageUsersByAdmin = () => {
                     sx={{
                       color: "error.main",
                       borderColor: "error.main",
-                      ml: 2,
                     }}
                     onClick={() => handleSelectDeleteUser(user.id)}
                   >
@@ -505,6 +584,19 @@ const ManageUsersByAdmin = () => {
         open={openAddUserDialog}
         onClose={() => setOpenAddUserDialog(false)}
       />
+
+      {/* Reset Password Dialog */}
+      {selectedUser && (
+        <ResetPasswordDialog
+          open={openResetPasswordDialog}
+          onClose={() => {
+            setOpenResetPasswordDialog(false);
+            setSelectedUserId(null);
+          }}
+          userId={selectedUser.id as number}
+          username={selectedUser.username}
+        />
+      )}
     </Container>
   );
 };

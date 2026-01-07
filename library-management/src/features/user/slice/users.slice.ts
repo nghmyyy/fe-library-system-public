@@ -28,6 +28,7 @@ import {
   updateMember,
   createUserByAdmin,
   deleteUserByAdmin,
+  resetUserPasswordByAdmin,
 } from "../api/users.api";
 import type { EUserRole } from "../../../constants/enum";
 
@@ -124,6 +125,14 @@ export const deleteSystemUser = createAsyncThunk<
   return response;
 });
 
+export const resetUserPassword = createAsyncThunk<
+  { message: string; userId: string | number },
+  { userId: string | number; newPassword: string }
+>("users/resetUserPassword", async ({ userId, newPassword }) => {
+  const response = await resetUserPasswordByAdmin(userId, newPassword);
+  return response;
+});
+
 const userSlice = createSlice({
   name: "users",
   initialState,
@@ -217,7 +226,9 @@ const userSlice = createSlice({
           getUser,
           updateUserRole,
           createSystemUser,
-          deleteSystemUser
+          createSystemUser,
+          deleteSystemUser,
+          resetUserPassword
         ),
         (state) => {
           state.loading = true;
@@ -234,7 +245,9 @@ const userSlice = createSlice({
           getUser,
           updateUserRole,
           createSystemUser,
-          deleteSystemUser
+          createSystemUser,
+          deleteSystemUser,
+          resetUserPassword
         ),
         (state) => {
           state.loading = false;

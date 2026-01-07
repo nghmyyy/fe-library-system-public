@@ -26,7 +26,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AssessmentIcon from "@mui/icons-material/Assessment";
 import ViewModuleIcon from "@mui/icons-material/ViewModule";
 import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
-import LockResetIcon from "@mui/icons-material/LockReset";
+// import LockResetIcon from "@mui/icons-material/LockReset";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
 
 type LeftSideBarProps = {
@@ -58,7 +58,6 @@ const menuItems: Record<
   ],
   admin: [
     { icon: <AdminPanelSettingsIcon />, label: "Manage Users", path: "/app/manage-users", color: "#f97316" },
-    { icon: <LockResetIcon />, label: "Reset Password", path: "/app/reset-password", color: "#14b8a6" },
   ],
 };
 

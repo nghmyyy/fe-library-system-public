@@ -22,11 +22,13 @@ import { BookItems } from "./BookItems";
 import type { Book } from "../types/books.type";
 import { EBookStatus, EDialogMode, EUserRole } from "../../../constants/enum";
 import { EditBookDialog } from "./EditBookDialog";
+import { ManageCopiesDialog } from "./ManageCopiesDialog";
 import { useNavigate } from "react-router";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
 import { logBookEvent } from "../../../services/events.service";
 import { useBooks } from "../api/books.hooks";
+import { deleteBookById } from "../api/books.api";
 import { socketService } from "../../../services/socket.service";
 import { queryClient } from "../../../lib/react-query";
 
@@ -57,6 +59,11 @@ export const ListBook = ({
 
   const [showEditBookDialog, setShowEditBookDialog] = useState(false);
   const [selectedBookForEdit, setSelectedBookForEdit] = useState<Book | null>(
+    null
+  );
+
+  const [showManageCopiesDialog, setShowManageCopiesDialog] = useState(false);
+  const [selectedBookForCopies, setSelectedBookForCopies] = useState<Book | null>(
     null
   );
 
@@ -158,6 +165,28 @@ export const ListBook = ({
   const handleEditBook = (book: Book) => {
     setSelectedBookForEdit(book);
     setShowEditBookDialog(true);
+  };
+
+  const handleDeleteBook = async (book: Book) => {
+    if (!window.confirm(`Are you sure you want to delete "${book.title}"?`)) {
+      return;
+    }
+    try {
+      await deleteBookById(book.id);
+      toast.success("Book deleted successfully");
+      queryClient.invalidateQueries({ queryKey: ["books"] });
+    } catch (error) {
+      toast.error("Failed to delete book");
+    }
+  };
+
+  const handleManageCopies = (book: Book) => {
+    setSelectedBookForCopies(book);
+    setShowManageCopiesDialog(true);
+  };
+
+  const handleUpdateBook = () => {
+    queryClient.invalidateQueries({ queryKey: ["books"] });
   };
 
   const handlePageChange = (
@@ -447,6 +476,8 @@ export const ListBook = ({
                     onViewDetail={handleViewDetail}
                     onBorrow={handleBorrow}
                     onEditBook={handleEditBook}
+                    onDelete={handleDeleteBook}
+                    onManageCopies={handleManageCopies}
                   />
                 </Box>
               ))}
@@ -515,6 +546,19 @@ export const ListBook = ({
           }}
           mode={EDialogMode.EDIT}
           bookData={selectedBookForEdit}
+        />
+      )}
+
+      {/* Manage Copies Dialog */}
+      {showManageCopiesDialog && selectedBookForCopies && (
+        <ManageCopiesDialog
+          open={showManageCopiesDialog}
+          onClose={() => {
+            setShowManageCopiesDialog(false);
+            setSelectedBookForCopies(null);
+          }}
+          book={selectedBookForCopies}
+          onUpdateBook={handleUpdateBook}
         />
       )}
     </Box>

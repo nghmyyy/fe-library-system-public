@@ -12,7 +12,7 @@ import { BrowseBooks } from "../features/books/pages/BrowseBooks";
 import { DeleteBook } from "../features/books/pages/DeleteBooks";
 import { MyLendingList } from "../features/lendings/page/MyLendingList";
 import { ManageLendings } from "../features/lendings/page/ManageLendings";
-import { ResetPassword } from "../features/auth/pages/ResetPassword";
+// import { ResetPassword } from "../features/auth/pages/ResetPassword";
 import VerifyEmail from "../features/auth/pages/VerifyEmail";
 import TwoFactorSettings from "../features/account/pages/TwoFactorSettings";
 import { EnterEmail } from "../features/auth/pages/EnterEmail";
@@ -78,7 +78,7 @@ export const router = createBrowserRouter([
           {
             element: <RoleGuard allowedRoles={["admin"]} />,
             children: [
-              { path: "reset-password", element: <ResetPassword /> },
+              // { path: "reset-password", element: <ResetPassword /> },
               { path: "manage-users", element: <ManageUsersByAdmin /> },
             ],
           },

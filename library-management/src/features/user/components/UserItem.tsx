@@ -1,9 +1,9 @@
 import { Box, Button, Card, Typography, Chip, Avatar } from "@mui/material";
 import type { Member } from "../type/user.type";
-//import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import ToggleOnIcon from "@mui/icons-material/ToggleOn";
-//import LockResetIcon from "@mui/icons-material/LockReset";
+import LockResetIcon from "@mui/icons-material/LockReset";
 import { EUserStatus } from "../../../constants/enum";
 
 type UserItemProps = {
@@ -16,11 +16,11 @@ type UserItemProps = {
 
 export const UserItem = ({
   user,
-  //onDelete,
+  onDelete,
   onChangeStatus,
   onShowDetail,
-}: //onResetPassword,
-UserItemProps) => {
+  onResetPassword,
+}: UserItemProps) => {
   const isActive = user.status === EUserStatus.ACTIVE;
 
   return (
@@ -138,44 +138,49 @@ UserItemProps) => {
           >
             Details
           </Button>
-          {/* <Button
-            size="small"
-            startIcon={<LockResetIcon />}
-            onClick={() => onResetPassword(user.id, user.name || 'User')}
-            sx={{
-              textTransform: 'none',
-              borderRadius: '8px',
-              px: 2,
-              color: 'var(--warning)',
-              borderColor: 'var(--warning)',
-              '&:hover': {
-                backgroundColor: 'var(--warning-light)',
+          {onResetPassword && (
+            <Button
+              size="small"
+              startIcon={<LockResetIcon />}
+              onClick={() => onResetPassword(user.id, user.name || 'User')}
+              sx={{
+                textTransform: 'none',
+                borderRadius: '8px',
+                px: 2,
+                color: 'var(--warning)',
                 borderColor: 'var(--warning)',
-              }
-            }}
-            variant="outlined"
-          >
-            Password
-          </Button>
-          <Button
-            size="small"
-            startIcon={<DeleteOutlineIcon />}
-            onClick={() => onDelete(user.id)}
-            sx={{
-              textTransform: 'none',
-              borderRadius: '8px',
-              px: 2,
-              color: 'var(--error)',
-              borderColor: 'var(--error)',
-              '&:hover': {
-                backgroundColor: 'var(--error-light)',
+                '&:hover': {
+                  backgroundColor: 'var(--warning-light)',
+                  borderColor: 'var(--warning)',
+                }
+              }}
+              variant="outlined"
+            >
+              Password
+            </Button>
+          )}
+
+          {onDelete && (
+            <Button
+              size="small"
+              startIcon={<DeleteOutlineIcon />}
+              onClick={() => onDelete(user.id)}
+              sx={{
+                textTransform: 'none',
+                borderRadius: '8px',
+                px: 2,
+                color: 'var(--error)',
                 borderColor: 'var(--error)',
-              }
-            }}
-            variant="outlined"
-          >
-            Delete
-          </Button> */}
+                '&:hover': {
+                  backgroundColor: 'var(--error-light)',
+                  borderColor: 'var(--error)',
+                }
+              }}
+              variant="outlined"
+            >
+              Delete
+            </Button>
+          )}
         </Box>
       </Box>
     </Card>
