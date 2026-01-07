@@ -26,8 +26,8 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  useTheme,
-  useMediaQuery,
+  // useTheme,
+  // useMediaQuery,
   Card,
   CardContent,
 } from "@mui/material";
@@ -44,7 +44,7 @@ import {
   Security as SecurityIcon,
   LockReset as LockResetIcon,
   Warning as WarningIcon,
-  Logout as LogoutIcon,
+  // Logout as LogoutIcon,
   ChevronRight,
 } from "@mui/icons-material";
 import type { AccountUpdateRequest } from "../types/account.type";
@@ -71,8 +71,8 @@ type TabType = "profile" | "wallet" | "security";
 const MyAccount = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  // const theme = useTheme();
+  // const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   // Redux State
   const currentAccount = useAppSelector(
