@@ -254,8 +254,6 @@ class SocketService {
           this.socket?.off('book_checked_in', callback);
       };
   }
-}
-
   onBookUpdated(callback: (data: any) => void) {
     if (!this.socket) return () => {};
     this.socket.on("book_updated", callback);

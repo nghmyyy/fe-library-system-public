@@ -76,6 +76,15 @@ export const BrowseBooks = () => {
     const [categoryBooks, setCategoryBooks] = useState<Book[]>([]);
     const loading = category === "new" ? loadingNew : category === "trending" ? loadingTrending : category === "borrowed" ? loadingBorrowed : false;
 
+    // Pagination state
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 12;
+
+    useEffect(() => {
+        // Reset page when category changes
+        setCurrentPage(1);
+    }, [category]);
+
     useEffect(() => {
         if (category === "recommended") {
             setCategoryBooks(recommendedBooks);
