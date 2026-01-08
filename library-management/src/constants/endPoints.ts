@@ -84,6 +84,13 @@ export const API_ENDPOINTS = {
       return `/api/books/stats/popular${params.toString() ? `?${params.toString()}` : ""}`;
     },
     RECORD_VIEW: (id: number | string) => `/api/books/${id}/view`,
+
+    // User profile related
+    GET_RECENTLY_VIEWED: (limit?: number) =>
+      `/api/books/recently-viewed${limit ? `?limit=${limit}` : ""}`,
+    GET_FAVORITES: "/api/books/favorites",
+    ADD_FAVORITE: "/api/books/favorites",
+    REMOVE_FAVORITE: (bookId: string) => `/api/books/favorites/${bookId}`,
   },
   USERS: {
     GET: "/api/users",

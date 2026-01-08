@@ -17,13 +17,14 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { AddNewBookDialog } from "../components/AddNewBookDialog";
 import { EUserRole } from "../../../constants/enum";
 import { ListBook } from "../components/ListBook";
 import { RacksTab } from "../components/RacksTab";
-import { useAppSelector } from "../../../store/hooks";
+import { useAppSelector, useAppDispatch } from "../../../store/hooks";
 import type { Book } from "../types/books.type";
+import { getAvailableBooks } from "../slice/booksSlice";
 
 
 const getAvailabilityStatus = (book: Book) => {
@@ -36,10 +37,17 @@ const getAvailabilityStatus = (book: Book) => {
 };
 
 export const ManageBooks = () => {
+  const dispatch = useAppDispatch();
   const [showAddBookDialog, setShowAddBookDialog] = useState(false);
   const [activeTab, setActiveTab] = useState(0);
   const books = useAppSelector((state) => state.books.books);
   const loading = useAppSelector((state) => state.books.loading);
+  const availableBooksData = useAppSelector((state) => state.books.availableBooksData);
+
+  // Fetch availability summary on mount for accurate stats
+  useEffect(() => {
+    dispatch(getAvailableBooks());
+  }, [dispatch]);
 
   const handleShowAddBookDialog = () => {
     setShowAddBookDialog(true);
@@ -50,6 +58,23 @@ export const ManageBooks = () => {
   };
 
   const stats = useMemo(() => {
+    // Use availableBooksData for accurate stats if available
+    if (availableBooksData && availableBooksData.books) {
+      const summaryBooks = availableBooksData.books;
+      return {
+        total: availableBooksData.total_books,
+        available: summaryBooks.filter(
+          (book) => book.availability_status === "Available"
+        ).length,
+        noCopies: summaryBooks.filter(
+          (book) => book.availability_status === "No Copies"
+        ).length,
+        allCheckedOut: summaryBooks.filter(
+          (book) => book.availability_status === "All Checked Out"
+        ).length,
+      };
+    }
+    // Fallback to books array if summary not loaded yet
     return {
       total: books.length,
       available: books.filter(
@@ -62,7 +87,7 @@ export const ManageBooks = () => {
         (book) => getAvailabilityStatus(book) === "ALL_CHECKED_OUT"
       ).length,
     };
-  }, [books]);
+  }, [availableBooksData, books]);
 
   if (loading && books.length === 0) {
     return (

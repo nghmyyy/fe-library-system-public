@@ -527,8 +527,8 @@ export const ReviewSection = ({ bookId, onStatsUpdate }: ReviewSectionProps) => 
                                             </Stack>
                                         </Box>
 
-                                        {/* Menu for own review or admin */}
-                                        {(review.id === existingReviewId || myRole === "admin") && (
+                                        {/* Menu for own review or admin/librarian */}
+                                        {(review.id === existingReviewId || myRole === "admin" || myRole === "librarian") && (
                                             <IconButton
                                                 size="small"
                                                 onClick={(e) => handleMenuOpen(e, review.id)}

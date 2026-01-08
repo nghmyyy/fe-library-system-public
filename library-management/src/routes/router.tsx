@@ -20,6 +20,7 @@ import ManageUsersByAdmin from "../features/user/pages/ManageUsersByAdmin";
 import ReactivateAccount from "../features/auth/pages/ReactivateAccount";
 import RequestReactivation from "../features/auth/pages/RequestReactivation";
 import DeactivateAccount from "../features/account/pages/DeactivateAccount";
+import MemberProfile from "../features/account/pages/MemberProfile";
 import { ManageRacks } from "../features/racks/page/ManageRacks";
 import { CheckinMonitor } from "../features/lendings/page/CheckinMonitor";
 import { RoleGuard } from "./RoleGuard";
@@ -60,6 +61,7 @@ export const router = createBrowserRouter([
           { path: "book/:id/preview/", element: <DetailedBook /> },
           { path: "my-lending-list", element: <MyLendingList /> },
           { path: "2fa-settings", element: <TwoFactorSettings /> },
+          { path: "profile", element: <MemberProfile /> },
           { path: "deactivate-account", element: <DeactivateAccount /> },
           { path: "checkin-monitor", element: <CheckinMonitor /> },
 
