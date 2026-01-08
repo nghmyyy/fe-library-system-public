@@ -50,6 +50,26 @@ export type BooksListResponse = {
   books: Book[];
 };
 
+export type PaginatedBooksResponse = {
+  message: string;
+  books: Book[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  genres: string[];
+};
+
+export type BookFilters = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  genre?: string;
+  status?: string;
+};
+
 export type BookDetailResponse = {
   message: string;
   book: Book;

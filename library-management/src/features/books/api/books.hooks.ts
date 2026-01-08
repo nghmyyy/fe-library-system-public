@@ -5,12 +5,13 @@ import {
   fetchPopularBooks,
   fetchBookById,
 } from "./books.api";
+import type { BookFilters } from "../types/books.type";
 
-// Hook to fetch all books with filters
-export const useBooks = (filters?: any) => {
+// Hook to fetch all books with filters and pagination
+export const useBooks = (filters?: BookFilters) => {
   return useQuery({
     queryKey: ["books", filters],
-    queryFn: () => fetchAllBooks(),
+    queryFn: () => fetchAllBooks(filters),
   });
 };
 

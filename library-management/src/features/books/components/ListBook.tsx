@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Box,
   Container,
@@ -19,7 +19,7 @@ import {
 import { Search as SearchIcon } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { BookItems } from "./BookItems";
-import type { Book } from "../types/books.type";
+import type { Book, BookFilters } from "../types/books.type";
 import { EBookStatus, EDialogMode, EUserRole } from "../../../constants/enum";
 import { EditBookDialog } from "./EditBookDialog";
 import { ManageCopiesDialog } from "./ManageCopiesDialog";
@@ -50,12 +50,46 @@ export const ListBook = ({
   const navigate = useNavigate();
 
   const dispatch = useAppDispatch();
-
-  // React Query
-  const { data: booksData, isLoading: queryLoading } = useBooks();
-  const books = booksData?.books || [];
-  const loading = queryLoading;
   const cartItems = useAppSelector((s) => s.bookCart?.items || []);
+
+  // Local state for filters
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selectedGenre, setSelectedGenre] = useState("ALL");
+  const [selectedStatus, setSelectedStatus] = useState("ALL");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+      setCurrentPage(1); // Reset to page 1 on new search
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [selectedGenre, selectedStatus]);
+
+  // Build filters for API call
+  const filters: BookFilters = useMemo(() => ({
+    page: currentPage,
+    limit: itemsPerPage,
+    search: debouncedSearch || undefined,
+    genre: selectedGenre !== "ALL" ? selectedGenre : undefined,
+    status: selectedStatus !== "ALL" ? selectedStatus : undefined,
+  }), [currentPage, itemsPerPage, debouncedSearch, selectedGenre, selectedStatus]);
+
+  // React Query with server-side pagination
+  const { data: booksData, isLoading: loading } = useBooks(filters);
+
+  const books = booksData?.books || [];
+  const pagination = booksData?.pagination;
+  const genres = booksData?.genres || [];
+  const totalPages = pagination?.totalPages || 1;
+  const total = pagination?.total || 0;
 
   const [showEditBookDialog, setShowEditBookDialog] = useState(false);
   const [selectedBookForEdit, setSelectedBookForEdit] = useState<Book | null>(
@@ -75,53 +109,6 @@ export const ListBook = ({
     });
     return cleanup;
   }, []);
-
-  // Local state for filters
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedGenre, setSelectedGenre] = useState("ALL");
-  const [selectedStatus, setSelectedStatus] = useState("ALL");
-  const [currentPage, setCurrentPage] = useState(1);
-
-
-  // Helper function to get availability status
-  const getAvailabilityStatus = (book: Book) => {
-    const available = book.available_copies || 0;
-    const total = book.total_copies || 0;
-
-    if (total === 0) return "NO_COPIES";
-    if (available > 0) return "AVAILABLE";
-    return "ALL_CHECKED_OUT";
-  };
-
-  // Filter books based on search and filters
-  const filteredBooks =
-    books?.filter((book: Book) => {
-      const matchesSearch =
-        book.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        book.author?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        book.isbn?.toLowerCase().includes(searchQuery.toLowerCase());
-
-      const matchesGenre =
-        selectedGenre === "ALL" || book.genre === selectedGenre;
-
-      const bookStatus = getAvailabilityStatus(book);
-      const matchesStatus =
-        selectedStatus === "ALL" || bookStatus === selectedStatus;
-
-      return matchesSearch && matchesGenre && matchesStatus;
-    }) || [];
-
-  // Pagination
-  const totalPages = Math.ceil(filteredBooks.length / itemsPerPage);
-  const paginatedBooks = filteredBooks.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  // Get unique genres from books
-  const genres = books?.length
-    ? ["ALL", ...new Set(books.map((book: Book) => book.genre).filter(Boolean))]
-    : ["ALL"];
 
   // Event handlers
   const handleViewDetail = (book: Book) => {
@@ -206,8 +193,8 @@ export const ListBook = ({
 
   //log impression events when books are displayed
   useEffect(() => {
-    if (userRole === EUserRole.MEMBER && paginatedBooks.length > 0) {
-      paginatedBooks.forEach((book: Book, index: number) => {
+    if (userRole === EUserRole.MEMBER && books.length > 0) {
+      books.forEach((book: Book, index: number) => {
         logBookEvent({
           book_id: book.id,
           event_type: "impression",
@@ -216,7 +203,7 @@ export const ListBook = ({
         });
       });
     }
-  }, [paginatedBooks, currentPage, userRole, itemsPerPage]);
+  }, [books, currentPage, userRole, itemsPerPage]);
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "var(--bg-secondary)", py: 4 }}>
@@ -341,7 +328,7 @@ export const ListBook = ({
                 selectedStatus !== "ALL") && (
                   <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
                     <Chip
-                      label={`${filteredBooks.length} books`}
+                      label={`${total} books`}
                       color="primary"
                       sx={{ fontWeight: 600 }}
                     />
@@ -410,9 +397,8 @@ export const ListBook = ({
 
         {/* Empty State - No Search Results */}
         {!loading &&
-          books &&
-          books.length > 0 &&
-          paginatedBooks.length === 0 && (
+          total === 0 &&
+          (debouncedSearch || selectedGenre !== "ALL" || selectedStatus !== "ALL") && (
             <Paper
               sx={{
                 textAlign: "center",
@@ -448,7 +434,7 @@ export const ListBook = ({
           )}
 
         {/* Books Grid */}
-        {!loading && paginatedBooks.length > 0 && (
+        {!loading && books.length > 0 && (
           <>
             <Box
               sx={{
@@ -458,7 +444,7 @@ export const ListBook = ({
                 mb: 4,
               }}
             >
-              {paginatedBooks.map((book: Book) => (
+              {books.map((book: Book) => (
                 <Box
                   key={book.id}
                   sx={{
@@ -527,9 +513,9 @@ export const ListBook = ({
                 Display{" "}
                 <strong>
                   {(currentPage - 1) * itemsPerPage + 1} -{" "}
-                  {Math.min(currentPage * itemsPerPage, filteredBooks.length)}
+                  {Math.min(currentPage * itemsPerPage, total)}
                 </strong>{" "}
-                in <strong>{filteredBooks.length}</strong> books
+                in <strong>{total}</strong> books
               </Typography>
             </Box>
           </>

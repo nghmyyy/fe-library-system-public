@@ -3,15 +3,17 @@ import { API_ENDPOINTS } from "../../../constants/endPoints";
 import type {
   BookAvailabilityResponse,
   BookDetailResponse,
+  BookFilters,
   BooksListResponse,
   BooksRequestBody,
   BooksResponse,
+  PaginatedBooksResponse,
   RecommendationResponse,
   UpdateBookRequestBody,
 } from "../types/books.type";
 
-export const fetchAllBooks = async () => {
-  const response = await apiClient.get(API_ENDPOINTS.BOOKS.GET_BOOKS);
+export const fetchAllBooks = async (filters?: BookFilters): Promise<PaginatedBooksResponse> => {
+  const response = await apiClient.get<PaginatedBooksResponse>(API_ENDPOINTS.BOOKS.GET_BOOKS(filters));
   return response.data;
 };
 

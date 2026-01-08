@@ -32,7 +32,23 @@ export const API_ENDPOINTS = {
     DELETE_MEMBER: (id: number | string) => `/api/members/${id}`,
   },
   BOOKS: {
-    GET_BOOKS: "/api/books",
+    GET_BOOKS: (params?: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      genre?: string;
+      status?: string;
+    }) => {
+      const queryParams = new URLSearchParams();
+      if (params?.page) queryParams.append("page", params.page.toString());
+      if (params?.limit) queryParams.append("limit", params.limit.toString());
+      if (params?.search) queryParams.append("search", params.search);
+      if (params?.genre && params.genre !== "ALL") queryParams.append("genre", params.genre);
+      if (params?.status && params.status !== "ALL") queryParams.append("status", params.status);
+      const qs = queryParams.toString();
+      return `/api/books${qs ? `?${qs}` : ""}`;
+    },
+
     CREATE_BOOK: "/api/books",
     UPDATE_BOOK: (id: number | string) => `/api/books/${id}`,
     DELETE_BOOK: (id: number | string) => `/api/books/${id}`,
