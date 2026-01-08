@@ -54,20 +54,18 @@ export type PaginatedBooksResponse = {
   message: string;
   books: Book[];
   pagination: {
-    page: number;
     limit: number;
-    total: number;
-    totalPages: number;
+    hasMore: boolean;
+    nextCursor: string | null;
   };
   genres: string[];
 };
 
 export type BookFilters = {
-  page?: number;
   limit?: number;
+  cursor?: string;
   search?: string;
   genre?: string;
-  status?: string;
 };
 
 export type BookDetailResponse = {

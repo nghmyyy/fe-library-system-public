@@ -33,18 +33,16 @@ export const API_ENDPOINTS = {
   },
   BOOKS: {
     GET_BOOKS: (params?: {
-      page?: number;
       limit?: number;
+      cursor?: string;
       search?: string;
       genre?: string;
-      status?: string;
     }) => {
       const queryParams = new URLSearchParams();
-      if (params?.page) queryParams.append("page", params.page.toString());
       if (params?.limit) queryParams.append("limit", params.limit.toString());
+      if (params?.cursor) queryParams.append("cursor", params.cursor);
       if (params?.search) queryParams.append("search", params.search);
       if (params?.genre && params.genre !== "ALL") queryParams.append("genre", params.genre);
-      if (params?.status && params.status !== "ALL") queryParams.append("status", params.status);
       const qs = queryParams.toString();
       return `/api/books${qs ? `?${qs}` : ""}`;
     },

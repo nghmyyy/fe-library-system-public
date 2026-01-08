@@ -14,13 +14,12 @@ import {
   InputLabel,
   Button,
   CircularProgress,
-  Pagination,
 } from "@mui/material";
 import { Search as SearchIcon } from "@mui/icons-material";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { BookItems } from "./BookItems";
 import type { Book, BookFilters } from "../types/books.type";
-import { EBookStatus, EDialogMode, EUserRole } from "../../../constants/enum";
+import { EDialogMode, EUserRole } from "../../../constants/enum";
 import { EditBookDialog } from "./EditBookDialog";
 import { ManageCopiesDialog } from "./ManageCopiesDialog";
 import { useNavigate } from "react-router";
@@ -37,69 +36,83 @@ type ListBookProps = {
   showFilters?: boolean;
   itemsPerPage?: number;
   containerMaxWidth?: "xs" | "sm" | "md" | "lg" | "xl" | false;
-  eventSource?: string; // Source for analytics events
+  eventSource?: string;
 };
 
 export const ListBook = ({
   userRole,
   showFilters = true,
-  itemsPerPage = 12,
+  itemsPerPage = 24,
   containerMaxWidth = "xl",
   eventSource = "browse_all_books",
 }: ListBookProps) => {
   const navigate = useNavigate();
-
   const dispatch = useAppDispatch();
   const cartItems = useAppSelector((s) => s.bookCart?.items || []);
 
-  // Local state for filters
+  // Filter state
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [selectedGenre, setSelectedGenre] = useState("ALL");
-  const [selectedStatus, setSelectedStatus] = useState("ALL");
-  const [currentPage, setCurrentPage] = useState(1);
+
+  // Cursor-based pagination state
+  const [allBooks, setAllBooks] = useState<Book[]>([]);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [hasMore, setHasMore] = useState(true);
 
   // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(searchQuery);
-      setCurrentPage(1); // Reset to page 1 on new search
-    }, 300);
+    }, 500);
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  // Reset page when filters change
+  // Reset books when filters change
   useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedGenre, selectedStatus]);
+    setAllBooks([]);
+    setCursor(undefined);
+    setHasMore(true);
+  }, [selectedGenre, debouncedSearch]);
 
   // Build filters for API call
   const filters: BookFilters = useMemo(() => ({
-    page: currentPage,
     limit: itemsPerPage,
+    cursor,
     search: debouncedSearch || undefined,
     genre: selectedGenre !== "ALL" ? selectedGenre : undefined,
-    status: selectedStatus !== "ALL" ? selectedStatus : undefined,
-  }), [currentPage, itemsPerPage, debouncedSearch, selectedGenre, selectedStatus]);
+  }), [cursor, itemsPerPage, debouncedSearch, selectedGenre]);
 
-  // React Query with server-side pagination
-  const { data: booksData, isLoading: loading } = useBooks(filters);
-
-  const books = booksData?.books || [];
-  const pagination = booksData?.pagination;
+  // React Query
+  const { data: booksData, isLoading: loading, isFetching } = useBooks(filters);
   const genres = booksData?.genres || [];
-  const totalPages = pagination?.totalPages || 1;
-  const total = pagination?.total || 0;
 
+  // Append new books when data arrives
+  useEffect(() => {
+    if (booksData?.books && booksData.books.length > 0) {
+      if (!cursor) {
+        setAllBooks(booksData.books);
+      } else {
+        setAllBooks((prev) => [...prev, ...booksData.books]);
+      }
+      setHasMore(booksData.pagination?.hasMore ?? false);
+    } else if (booksData && !cursor) {
+      setAllBooks([]);
+      setHasMore(false);
+    }
+  }, [booksData]);
+
+  const handleLoadMore = () => {
+    if (booksData?.pagination?.nextCursor) {
+      setCursor(booksData.pagination.nextCursor);
+    }
+  };
+
+  // Dialog state
   const [showEditBookDialog, setShowEditBookDialog] = useState(false);
-  const [selectedBookForEdit, setSelectedBookForEdit] = useState<Book | null>(
-    null
-  );
-
+  const [selectedBookForEdit, setSelectedBookForEdit] = useState<Book | null>(null);
   const [showManageCopiesDialog, setShowManageCopiesDialog] = useState(false);
-  const [selectedBookForCopies, setSelectedBookForCopies] = useState<Book | null>(
-    null
-  );
+  const [selectedBookForCopies, setSelectedBookForCopies] = useState<Book | null>(null);
 
   // Real-time updates
   useEffect(() => {
@@ -113,24 +126,15 @@ export const ListBook = ({
   // Event handlers
   const handleViewDetail = (book: Book) => {
     if (userRole === EUserRole.MEMBER) {
-      logBookEvent({
-        book_id: book.id,
-        event_type: "click",
-        source: eventSource,
-      });
+      logBookEvent({ book_id: book.id, event_type: "click", source: eventSource });
     }
-    const lastPage =
-      userRole === EUserRole.MEMBER ? "/app/" : "/app/manage-books";
+    const lastPage = userRole === EUserRole.MEMBER ? "/app/" : "/app/manage-books";
     navigate(`/app/book/${book.id}/preview`, { state: { lastPage } });
   };
 
   const handleBorrow = async (book: Book) => {
     if (userRole === EUserRole.MEMBER) {
-      logBookEvent({
-        book_id: book.id,
-        event_type: "click",
-        source: eventSource,
-      });
+      logBookEvent({ book_id: book.id, event_type: "click", source: eventSource });
     }
     const isInCart = cartItems.some((item) => item.id === book.id);
     if (isInCart) {
@@ -144,7 +148,7 @@ export const ListBook = ({
     try {
       await dispatch(syncAddToCart(book)).unwrap();
       toast.success("Book added to cart!");
-    } catch (error) {
+    } catch {
       toast.error("Failed to add book to cart");
     }
   };
@@ -155,14 +159,12 @@ export const ListBook = ({
   };
 
   const handleDeleteBook = async (book: Book) => {
-    if (!window.confirm(`Are you sure you want to delete "${book.title}"?`)) {
-      return;
-    }
+    if (!window.confirm(`Are you sure you want to delete "${book.title}"?`)) return;
     try {
       await deleteBookById(book.id);
       toast.success("Book deleted successfully");
       queryClient.invalidateQueries({ queryKey: ["books"] });
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete book");
     }
   };
@@ -176,34 +178,24 @@ export const ListBook = ({
     queryClient.invalidateQueries({ queryKey: ["books"] });
   };
 
-  const handlePageChange = (
-    _event: React.ChangeEvent<unknown>,
-    page: number
-  ) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const handleResetFilters = () => {
     setSearchQuery("");
     setSelectedGenre("ALL");
-    setSelectedStatus("ALL");
-    setCurrentPage(1);
   };
 
-  //log impression events when books are displayed
+  // Log impression events
   useEffect(() => {
-    if (userRole === EUserRole.MEMBER && books.length > 0) {
-      books.forEach((book: Book, index: number) => {
+    if (userRole === EUserRole.MEMBER && allBooks.length > 0) {
+      allBooks.forEach((book: Book, index: number) => {
         logBookEvent({
           book_id: book.id,
           event_type: "impression",
-          position: (currentPage - 1) * itemsPerPage + index,
+          position: index,
           source: eventSource,
         });
       });
     }
-  }, [books, currentPage, userRole, itemsPerPage]);
+  }, [allBooks, userRole, eventSource]);
 
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "var(--bg-secondary)", py: 4 }}>
@@ -227,15 +219,13 @@ export const ListBook = ({
               {/* Search Bar */}
               <TextField
                 fullWidth
-                placeholder="Search by title, author, ISBN..."
+                placeholder="Search by title, author..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon
-                        sx={{ fontSize: 28, color: "text.secondary" }}
-                      />
+                      <SearchIcon sx={{ fontSize: 28, color: "text.secondary" }} />
                     </InputAdornment>
                   ),
                 }}
@@ -259,47 +249,14 @@ export const ListBook = ({
                     value={selectedGenre}
                     label="Genre"
                     onChange={(e) => setSelectedGenre(e.target.value)}
-                    sx={{
-                      borderRadius: 2,
-                      "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                        borderColor: "var(--blue-500)",
-                      },
-                    }}
+                    sx={{ borderRadius: 2 }}
                   >
-                    {genres.map((genre: string | unknown) => (
-                      <MenuItem key={genre as string} value={genre as string}>
-                        {genre === "ALL" ? "All Genres" : (genre as string)}
+                    <MenuItem value="ALL">All Genres</MenuItem>
+                    {genres.map((genre: string) => (
+                      <MenuItem key={genre} value={genre}>
+                        {genre}
                       </MenuItem>
                     ))}
-                  </Select>
-                </FormControl>
-
-                <FormControl sx={{ minWidth: 200 }}>
-                  <InputLabel>Status</InputLabel>
-                  <Select
-                    value={selectedStatus}
-                    label="Status"
-                    onChange={(e) => setSelectedStatus(e.target.value)}
-                    sx={{
-                      borderRadius: 2,
-                      "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                        "&:hover": {
-                          borderColor: "var(--blue-500)",
-                          bgcolor: "var(--surface-hover)",
-                        },
-                      },
-                    }}
-                  >
-                    <MenuItem value="ALL">All Status</MenuItem>
-                    <MenuItem value="AVAILABLE">
-                      {EBookStatus.AVAILABLE}
-                    </MenuItem>
-                    <MenuItem value="ALL_CHECKED_OUT">
-                      {EBookStatus.ALL_CHECKED_OUT}
-                    </MenuItem>
-                    <MenuItem value="NO_COPIES">
-                      {EBookStatus.NO_COPIES}
-                    </MenuItem>
                   </Select>
                 </FormControl>
 
@@ -312,10 +269,6 @@ export const ListBook = ({
                     fontWeight: 600,
                     textTransform: "none",
                     px: 3,
-                    "&:hover": {
-                      borderColor: "primary.main",
-                      bgcolor: "action.hover",
-                    },
                   }}
                 >
                   🔄 Reset
@@ -323,44 +276,35 @@ export const ListBook = ({
               </Stack>
 
               {/* Active Filters Display */}
-              {(searchQuery ||
-                selectedGenre !== "ALL" ||
-                selectedStatus !== "ALL") && (
-                  <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+              {(searchQuery || selectedGenre !== "ALL") && (
+                <Stack direction="row" spacing={1} flexWrap="wrap" gap={1}>
+                  <Chip
+                    label={`${allBooks.length} books loaded`}
+                    color="primary"
+                    sx={{ fontWeight: 600 }}
+                  />
+                  {searchQuery && (
                     <Chip
-                      label={`${total} books`}
-                      color="primary"
-                      sx={{ fontWeight: 600 }}
+                      label={`Searching: "${searchQuery}"`}
+                      onDelete={() => setSearchQuery("")}
+                      sx={{ fontWeight: 500 }}
                     />
-                    {searchQuery && (
-                      <Chip
-                        label={`Searching: "${searchQuery}"`}
-                        onDelete={() => setSearchQuery("")}
-                        sx={{ fontWeight: 500 }}
-                      />
-                    )}
-                    {selectedGenre !== "ALL" && (
-                      <Chip
-                        label={`Genre: ${selectedGenre}`}
-                        onDelete={() => setSelectedGenre("ALL")}
-                        sx={{ fontWeight: 500 }}
-                      />
-                    )}
-                    {selectedStatus !== "ALL" && (
-                      <Chip
-                        label={`Status: ${selectedStatus.replace(/_/g, " ")}`}
-                        onDelete={() => setSelectedStatus("ALL")}
-                        sx={{ fontWeight: 500 }}
-                      />
-                    )}
-                  </Stack>
-                )}
+                  )}
+                  {selectedGenre !== "ALL" && (
+                    <Chip
+                      label={`Genre: ${selectedGenre}`}
+                      onDelete={() => setSelectedGenre("ALL")}
+                      sx={{ fontWeight: 500 }}
+                    />
+                  )}
+                </Stack>
+              )}
             </Stack>
           </Paper>
         )}
 
-        {/* Loading State */}
-        {loading && (
+        {/* Loading State (initial) */}
+        {loading && allBooks.length === 0 && (
           <Box
             sx={{
               display: "flex",
@@ -373,78 +317,39 @@ export const ListBook = ({
           </Box>
         )}
 
-        {/* Empty State - No Books at All */}
-        {!loading && (!books || books.length === 0) && (
-          <Paper
-            sx={{
-              textAlign: "center",
-              py: 8,
-              px: 4,
-              borderRadius: 3,
-            }}
-          >
+        {/* Empty State */}
+        {!loading && allBooks.length === 0 && (
+          <Paper sx={{ textAlign: "center", py: 8, px: 4, borderRadius: 3 }}>
             <Typography variant="h2" sx={{ fontSize: "5rem", mb: 2 }}>
               📚
             </Typography>
             <Typography variant="h5" fontWeight={600} gutterBottom>
-              There are no books in the library yet.
+              {debouncedSearch || selectedGenre !== "ALL"
+                ? "No books found"
+                : "No books in the library yet"}
             </Typography>
             <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-              Please come back later or contact the administrator
+              {debouncedSearch || selectedGenre !== "ALL"
+                ? "Try changing your search or filters"
+                : "Please come back later"}
             </Typography>
-          </Paper>
-        )}
-
-        {/* Empty State - No Search Results */}
-        {!loading &&
-          total === 0 &&
-          (debouncedSearch || selectedGenre !== "ALL" || selectedStatus !== "ALL") && (
-            <Paper
-              sx={{
-                textAlign: "center",
-                py: 8,
-                px: 4,
-                borderRadius: 3,
-              }}
-            >
-              <Typography variant="h2" sx={{ fontSize: "5rem", mb: 2 }}>
-                🔍
-              </Typography>
-              <Typography variant="h5" fontWeight={600} gutterBottom>
-                Book not found
-              </Typography>
-              <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-                Try changing your search filters or keywords
-              </Typography>
+            {(debouncedSearch || selectedGenre !== "ALL") && (
               <Button
                 variant="contained"
                 onClick={handleResetFilters}
-                sx={{
-                  bgcolor: "var(--blue-500)",
-                  fontWeight: 600,
-                  textTransform: "none",
-                  "&:hover": {
-                    bgcolor: "var(--blue-600)",
-                  },
-                }}
+                sx={{ bgcolor: "var(--blue-500)", fontWeight: 600, textTransform: "none" }}
               >
-                Reset filter
+                Reset filters
               </Button>
-            </Paper>
-          )}
+            )}
+          </Paper>
+        )}
 
         {/* Books Grid */}
-        {!loading && books.length > 0 && (
+        {allBooks.length > 0 && (
           <>
-            <Box
-              sx={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 3,
-                mb: 4,
-              }}
-            >
-              {books.map((book: Book) => (
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3, mb: 4 }}>
+              {allBooks.map((book: Book) => (
                 <Box
                   key={book.id}
                   sx={{
@@ -469,60 +374,44 @@ export const ListBook = ({
               ))}
             </Box>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <Box
-                sx={{
-                  display: "flex",
-                  justifyContent: "center",
-                  mt: 6,
-                }}
-              >
-                <Pagination
-                  count={totalPages}
-                  page={currentPage}
-                  onChange={handlePageChange}
-                  color="primary"
+            {/* Load More Button */}
+            {hasMore && (
+              <Box sx={{ display: "flex", justifyContent: "center", mt: 4, mb: 2 }}>
+                <Button
+                  variant="contained"
                   size="large"
-                  showFirstButton
-                  showLastButton
+                  onClick={handleLoadMore}
+                  disabled={isFetching}
                   sx={{
-                    "& .MuiPaginationItem-root": {
-                      fontWeight: 600,
-                      "&.Mui-selected": {
-                        bgcolor: "var(--blue-500)",
-                        "&:hover": {
-                          bgcolor: "var(--blue-600)",
-                        },
-                      },
-                    },
+                    bgcolor: "var(--blue-500)",
+                    fontWeight: 600,
+                    textTransform: "none",
+                    px: 6,
+                    py: 1.5,
+                    "&:hover": { bgcolor: "var(--blue-600)" },
                   }}
-                />
+                >
+                  {isFetching ? (
+                    <CircularProgress size={24} color="inherit" />
+                  ) : (
+                    "Load More Books"
+                  )}
+                </Button>
               </Box>
             )}
 
             {/* Results Info */}
-            <Box
-              sx={{
-                display: "flex",
-                justifyContent: "center",
-                mt: 2,
-              }}
-            >
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 2 }}>
               <Typography variant="body2" color="text.secondary">
-                Display{" "}
-                <strong>
-                  {(currentPage - 1) * itemsPerPage + 1} -{" "}
-                  {Math.min(currentPage * itemsPerPage, total)}
-                </strong>{" "}
-                in <strong>{total}</strong> books
+                Showing <strong>{allBooks.length}</strong> books
+                {hasMore && " • More available"}
               </Typography>
             </Box>
           </>
         )}
       </Container>
 
-      {/* Edit Book Dialog - Only for Admin/Librarian */}
+      {/* Edit Book Dialog */}
       {showEditBookDialog && selectedBookForEdit && (
         <EditBookDialog
           open={showEditBookDialog}
