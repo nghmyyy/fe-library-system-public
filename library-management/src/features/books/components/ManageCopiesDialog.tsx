@@ -16,16 +16,16 @@ import {
     Paper,
     Chip,
     IconButton,
-    // Tooltip,
+    Tooltip,
     CircularProgress,
     Stack,
     TextField,
     MenuItem,
 } from "@mui/material";
-import { Add, Delete /*, Edit*/ } from "@mui/icons-material";
+import { Add, Delete, Edit } from "@mui/icons-material";
 import { toast } from "react-toastify";
 import type { Book } from "../types/books.type";
-// import { useAppSelector } from "../../../store/hooks";
+import { EditCopyDialog } from "./EditCopyDialog";
 
 type ManageCopiesDialogProps = {
     open: boolean;
@@ -44,10 +44,18 @@ type BookItem = {
     format: string;
 };
 
+type Rack = {
+    id: string;
+    location_identifier: string;
+    category: string;
+    capacity: number;
+    available_slots?: number;
+};
+
 export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: ManageCopiesDialogProps) => {
     const [items, setItems] = useState<BookItem[]>([]);
     const [loading, setLoading] = useState(false);
-    const [racks, setRacks] = useState<any[]>([]);
+    const [racks, setRacks] = useState<Rack[]>([]);
 
     // New Item Form State
     const [isAdding, setIsAdding] = useState(false);
@@ -56,8 +64,9 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
     const [newItemFormat, setNewItemFormat] = useState("Paperback");
     const [addingLoading, setAddingLoading] = useState(false);
 
-    const API_URL = import.meta.env.VITE_API_URL;
-    const token = localStorage.getItem("token");
+    // Edit Dialog State
+    const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [selectedItemForEdit, setSelectedItemForEdit] = useState<BookItem | null>(null);
 
     useEffect(() => {
         if (open && book.id) {
@@ -69,8 +78,8 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
     const fetchItems = async () => {
         setLoading(true);
         try {
-            const res = await fetch(`${API_URL}/book-items/book/${book.id}`, {
-                headers: { Authorization: `Bearer ${token}` }
+            const res = await fetch(`${import.meta.env.VITE_API_URL}api/book-items/book/${book.id}`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
             });
             const data = await res.json();
             if (res.ok) {
@@ -86,8 +95,8 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
 
     const fetchRacks = async () => {
         try {
-            const res = await fetch(`${API_URL}/racks`, {
-                headers: { Authorization: `Bearer ${token}` }
+            const res = await fetch(`${import.meta.env.VITE_API_URL}api/racks`, {
+                headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
             });
             const data = await res.json();
             if (res.ok) {
@@ -103,11 +112,11 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
 
         setAddingLoading(true);
         try {
-            const res = await fetch(`${API_URL}/book-items`, {
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/book-items`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
+                    Authorization: `Bearer ${localStorage.getItem("accessToken")}`
                 },
                 body: JSON.stringify({
                     barcode: newItemBarcode,
@@ -138,9 +147,9 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
         if (!window.confirm("Are you sure you want to delete this copy?")) return;
 
         try {
-            const res = await fetch(`${API_URL}/book-items/${barcode}`, {
+            const res = await fetch(`${import.meta.env.VITE_API_URL}/api/book-items/${barcode}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` }
+                headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` }
             });
             if (res.ok) {
                 toast.success("Copy deleted");
@@ -239,29 +248,56 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
                                         <TableCell colSpan={5} align="center">No copies found.</TableCell>
                                     </TableRow>
                                 ) : (
-                                    items.map((item) => (
-                                        <TableRow key={item.barcode}>
-                                            <TableCell>{item.barcode}</TableCell>
-                                            <TableCell>{item.rack_location || "Not assigned"}</TableCell>
-                                            <TableCell>{item.format}</TableCell>
-                                            <TableCell>
-                                                <Chip
-                                                    label={item.status}
-                                                    size="small"
-                                                    color={item.status === 'Available' ? 'success' : 'warning'}
-                                                />
-                                            </TableCell>
-                                            <TableCell align="right">
-                                                <IconButton
-                                                    size="small"
-                                                    color="error"
-                                                    onClick={() => handleDeleteItem(item.barcode)}
-                                                >
-                                                    <Delete fontSize="small" />
-                                                </IconButton>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))
+                                    items.map((item) => {
+                                        const getStatusColor = (status: string) => {
+                                            switch (status) {
+                                                case "Available": return "success";
+                                                case "Borrowed": return "warning";
+                                                case "Lost": return "error";
+                                                case "Maintenance": return "info";
+                                                default: return "default";
+                                            }
+                                        };
+                                        return (
+                                            <TableRow key={item.barcode}>
+                                                <TableCell sx={{ fontFamily: "monospace" }}>{item.barcode}</TableCell>
+                                                <TableCell>{item.rack_location || "Not assigned"}</TableCell>
+                                                <TableCell>{item.format}</TableCell>
+                                                <TableCell>
+                                                    <Chip
+                                                        label={item.status}
+                                                        size="small"
+                                                        color={getStatusColor(item.status) as any}
+                                                    />
+                                                </TableCell>
+                                                <TableCell align="right">
+                                                    <Stack direction="row" spacing={0.5} justifyContent="flex-end">
+                                                        <Tooltip title="Edit copy">
+                                                            <IconButton
+                                                                size="small"
+                                                                color="primary"
+                                                                onClick={() => {
+                                                                    setSelectedItemForEdit(item);
+                                                                    setEditDialogOpen(true);
+                                                                }}
+                                                            >
+                                                                <Edit fontSize="small" />
+                                                            </IconButton>
+                                                        </Tooltip>
+                                                        <Tooltip title="Delete copy">
+                                                            <IconButton
+                                                                size="small"
+                                                                color="error"
+                                                                onClick={() => handleDeleteItem(item.barcode)}
+                                                            >
+                                                                <Delete fontSize="small" />
+                                                            </IconButton>
+                                                        </Tooltip>
+                                                    </Stack>
+                                                </TableCell>
+                                            </TableRow>
+                                        );
+                                    })
                                 )}
                             </TableBody>
                         </Table>
@@ -271,6 +307,23 @@ export const ManageCopiesDialog = ({ open, onClose, book, onUpdateBook }: Manage
             <DialogActions>
                 <Button onClick={onClose}>Close</Button>
             </DialogActions>
+
+            {/* Edit Copy Dialog */}
+            {selectedItemForEdit && (
+                <EditCopyDialog
+                    open={editDialogOpen}
+                    onClose={() => {
+                        setEditDialogOpen(false);
+                        setSelectedItemForEdit(null);
+                    }}
+                    item={selectedItemForEdit}
+                    racks={racks}
+                    onSuccess={() => {
+                        fetchItems();
+                        onUpdateBook?.();
+                    }}
+                />
+            )}
         </Dialog>
     );
 };

@@ -8,18 +8,23 @@ import {
   Paper,
   Stack,
   Chip,
+  Tabs,
+  Tab,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
+import Inventory2Icon from "@mui/icons-material/Inventory2";
 import { useState, useMemo } from "react";
 import { AddNewBookDialog } from "../components/AddNewBookDialog";
 import { EUserRole } from "../../../constants/enum";
 import { ListBook } from "../components/ListBook";
+import { RacksTab } from "../components/RacksTab";
 import { useAppSelector } from "../../../store/hooks";
 import type { Book } from "../types/books.type";
+
 
 const getAvailabilityStatus = (book: Book) => {
   const available = book.available_copies || 0;
@@ -32,11 +37,16 @@ const getAvailabilityStatus = (book: Book) => {
 
 export const ManageBooks = () => {
   const [showAddBookDialog, setShowAddBookDialog] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
   const books = useAppSelector((state) => state.books.books);
   const loading = useAppSelector((state) => state.books.loading);
 
   const handleShowAddBookDialog = () => {
     setShowAddBookDialog(true);
+  };
+
+  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
+    setActiveTab(newValue);
   };
 
   const stats = useMemo(() => {
@@ -170,287 +180,330 @@ export const ManageBooks = () => {
           </Box>
         </Paper>
 
-        {/* Stats Cards Grid */}
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              sm: "repeat(2, 1fr)",
-              md: "repeat(4, 1fr)",
-            },
-            gap: 3,
-            mb: 4,
-            mx: 2,
-          }}
-        >
-          {/* Total Books */}
-          <Card
+        {/* Tabs Navigation */}
+        <Paper sx={{ borderRadius: 2, mb: 3 }}>
+          <Tabs
+            value={activeTab}
+            onChange={handleTabChange}
+            variant="fullWidth"
             sx={{
-              p: 3,
-              borderRadius: 3,
-              bgcolor: "var(--surface)",
-              border: "2px solid var(--primary)",
-              position: "relative",
-              overflow: "hidden",
-              transition: "all 0.3s ease",
-              "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "var(--shadow-xl)",
-                borderColor: "var(--primary-hover)",
+              "& .MuiTab-root": {
+                fontWeight: 600,
+                fontSize: "1rem",
+                textTransform: "none",
+                py: 2,
+              },
+              "& .Mui-selected": {
+                color: "var(--primary)",
+              },
+              "& .MuiTabs-indicator": {
+                backgroundColor: "var(--primary)",
+                height: 3,
               },
             }}
           >
-            <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Box
-                  sx={{
-                    p: 1,
-                    borderRadius: 2,
-                    bgcolor: "var(--primary-lightest)",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <MenuBookIcon
-                    sx={{ fontSize: 28, color: "var(--primary)" }}
-                  />
-                </Box>
-                <Chip
-                  label="Total"
-                  size="small"
-                  sx={{
-                    bgcolor: "var(--primary-lightest)",
-                    color: "var(--primary)",
-                    fontWeight: 600,
-                    fontSize: "0.7rem",
-                  }}
-                />
-              </Stack>
-              <Typography
-                variant="h3"
-                sx={{
-                  fontWeight: 800,
-                  fontSize: "2.5rem",
-                  color: "var(--primary)",
-                }}
-              >
-                {stats.total}
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "var(--text-secondary)",
-                  fontWeight: 500,
-                }}
-              >
-                All Books in Library
-              </Typography>
-            </Stack>
-          </Card>
+            <Tab
+              icon={<MenuBookIcon />}
+              iconPosition="start"
+              label="Books"
+            />
+            <Tab
+              icon={<Inventory2Icon />}
+              iconPosition="start"
+              label="Racks"
+            />
+          </Tabs>
+        </Paper>
 
-          {/* Available Books */}
-          <Card
-            sx={{
-              p: 3,
-              borderRadius: 3,
-              bgcolor: "var(--surface)",
-              border: "2px solid var(--status-available)",
-              position: "relative",
-              overflow: "hidden",
-              transition: "all 0.3s ease",
-              "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "var(--shadow-xl)",
-                borderColor: "var(--status-available-hover)",
-              },
-            }}
-          >
-            <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Box
-                  sx={{
-                    p: 1,
-                    borderRadius: 2,
-                    bgcolor: "var(--status-available-light)",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CheckCircleIcon
-                    sx={{ fontSize: 28, color: "var(--status-available)" }}
-                  />
-                </Box>
-                <Chip
-                  label="Available"
-                  size="small"
-                  sx={{
-                    bgcolor: "var(--status-available-light)",
-                    color: "var(--status-available)",
-                    fontWeight: 600,
-                    fontSize: "0.7rem",
-                  }}
-                />
-              </Stack>
-              <Typography
-                variant="h3"
+        {/* Tab Content */}
+        {activeTab === 0 && (
+          <>
+            {/* Stats Cards Grid */}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "repeat(2, 1fr)",
+                  md: "repeat(4, 1fr)",
+                },
+                gap: 3,
+                mb: 4,
+                mx: 2,
+              }}
+            >
+              {/* Total Books */}
+              <Card
                 sx={{
-                  fontWeight: 800,
-                  fontSize: "2.5rem",
-                  color: "var(--status-available)",
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "var(--surface)",
+                  border: "2px solid var(--primary)",
+                  position: "relative",
+                  overflow: "hidden",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    transform: "translateY(-4px)",
+                    boxShadow: "var(--shadow-xl)",
+                    borderColor: "var(--primary-hover)",
+                  },
                 }}
               >
-                {stats.available}
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "var(--text-secondary)",
-                  fontWeight: 500,
-                }}
-              >
-                Ready to Borrow
-              </Typography>
-            </Stack>
-          </Card>
+                <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box
+                      sx={{
+                        p: 1,
+                        borderRadius: 2,
+                        bgcolor: "var(--primary-lightest)",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <MenuBookIcon
+                        sx={{ fontSize: 28, color: "var(--primary)" }}
+                      />
+                    </Box>
+                    <Chip
+                      label="Total"
+                      size="small"
+                      sx={{
+                        bgcolor: "var(--primary-lightest)",
+                        color: "var(--primary)",
+                        fontWeight: 600,
+                        fontSize: "0.7rem",
+                      }}
+                    />
+                  </Stack>
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 800,
+                      fontSize: "2.5rem",
+                      color: "var(--primary)",
+                    }}
+                  >
+                    {stats.total}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "var(--text-secondary)",
+                      fontWeight: 500,
+                    }}
+                  >
+                    All Books in Library
+                  </Typography>
+                </Stack>
+              </Card>
 
-          {/* All Checked Out */}
-          <Card
-            sx={{
-              p: 3,
-              borderRadius: 3,
-              bgcolor: "var(--surface)",
-              border: "2px solid var(--status-checked-out)",
-              position: "relative",
-              overflow: "hidden",
-              transition: "all 0.3s ease",
-              "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "var(--shadow-xl)",
-                borderColor: "var(--status-checked-out-hover)",
-              },
-            }}
-          >
-            <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Box
-                  sx={{
-                    p: 1,
-                    borderRadius: 2,
-                    bgcolor: "var(--status-checked-out-light)",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <HourglassEmptyIcon
-                    sx={{ fontSize: 28, color: "var(--status-checked-out)" }}
-                  />
-                </Box>
-                <Chip
-                  label="Checked Out"
-                  size="small"
-                  sx={{
-                    bgcolor: "var(--status-checked-out-light)",
-                    color: "var(--status-checked-out)",
-                    fontWeight: 600,
-                    fontSize: "0.7rem",
-                  }}
-                />
-              </Stack>
-              <Typography
-                variant="h3"
+              {/* Available Books */}
+              <Card
                 sx={{
-                  fontWeight: 800,
-                  fontSize: "2.5rem",
-                  color: "var(--status-checked-out)",
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "var(--surface)",
+                  border: "2px solid var(--status-available)",
+                  position: "relative",
+                  overflow: "hidden",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    transform: "translateY(-4px)",
+                    boxShadow: "var(--shadow-xl)",
+                    borderColor: "var(--status-available-hover)",
+                  },
                 }}
               >
-                {stats.allCheckedOut}
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "var(--text-secondary)",
-                  fontWeight: 500,
-                }}
-              >
-                Currently Borrowed
-              </Typography>
-            </Stack>
-          </Card>
+                <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box
+                      sx={{
+                        p: 1,
+                        borderRadius: 2,
+                        bgcolor: "var(--status-available-light)",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <CheckCircleIcon
+                        sx={{ fontSize: 28, color: "var(--status-available)" }}
+                      />
+                    </Box>
+                    <Chip
+                      label="Available"
+                      size="small"
+                      sx={{
+                        bgcolor: "var(--status-available-light)",
+                        color: "var(--status-available)",
+                        fontWeight: 600,
+                        fontSize: "0.7rem",
+                      }}
+                    />
+                  </Stack>
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 800,
+                      fontSize: "2.5rem",
+                      color: "var(--status-available)",
+                    }}
+                  >
+                    {stats.available}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "var(--text-secondary)",
+                      fontWeight: 500,
+                    }}
+                  >
+                    Ready to Borrow
+                  </Typography>
+                </Stack>
+              </Card>
 
-          {/* No Copies */}
-          <Card
-            sx={{
-              p: 3,
-              borderRadius: 3,
-              bgcolor: "var(--surface)",
-              border: "2px solid var(--status-no-copies)",
-              position: "relative",
-              overflow: "hidden",
-              transition: "all 0.3s ease",
-              "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "var(--shadow-xl)",
-                borderColor: "var(--status-no-copies-hover)",
-              },
-            }}
-          >
-            <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
-              <Stack direction="row" alignItems="center" spacing={1}>
-                <Box
-                  sx={{
-                    p: 1,
-                    borderRadius: 2,
-                    bgcolor: "var(--status-no-copies-light)",
-                    display: "flex",
-                    alignItems: "center",
-                  }}
-                >
-                  <CancelIcon
-                    sx={{ fontSize: 28, color: "var(--status-no-copies)" }}
-                  />
-                </Box>
-                <Chip
-                  label="No Copies"
-                  size="small"
-                  sx={{
-                    bgcolor: "var(--status-no-copies-light)",
-                    color: "var(--status-no-copies)",
-                    fontWeight: 600,
-                    fontSize: "0.7rem",
-                  }}
-                />
-              </Stack>
-              <Typography
-                variant="h3"
+              {/* All Checked Out */}
+              <Card
                 sx={{
-                  fontWeight: 800,
-                  fontSize: "2.5rem",
-                  color: "var(--status-no-copies)",
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "var(--surface)",
+                  border: "2px solid var(--status-checked-out)",
+                  position: "relative",
+                  overflow: "hidden",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    transform: "translateY(-4px)",
+                    boxShadow: "var(--shadow-xl)",
+                    borderColor: "var(--status-checked-out-hover)",
+                  },
                 }}
               >
-                {stats.noCopies}
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: "var(--text-secondary)",
-                  fontWeight: 500,
-                }}
-              >
-                Out of Stock
-              </Typography>
-            </Stack>
-          </Card>
-        </Box>
+                <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box
+                      sx={{
+                        p: 1,
+                        borderRadius: 2,
+                        bgcolor: "var(--status-checked-out-light)",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <HourglassEmptyIcon
+                        sx={{ fontSize: 28, color: "var(--status-checked-out)" }}
+                      />
+                    </Box>
+                    <Chip
+                      label="Checked Out"
+                      size="small"
+                      sx={{
+                        bgcolor: "var(--status-checked-out-light)",
+                        color: "var(--status-checked-out)",
+                        fontWeight: 600,
+                        fontSize: "0.7rem",
+                      }}
+                    />
+                  </Stack>
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 800,
+                      fontSize: "2.5rem",
+                      color: "var(--status-checked-out)",
+                    }}
+                  >
+                    {stats.allCheckedOut}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "var(--text-secondary)",
+                      fontWeight: 500,
+                    }}
+                  >
+                    Currently Borrowed
+                  </Typography>
+                </Stack>
+              </Card>
 
-        {/* Book List with userRole prop */}
-        <ListBook
-          userRole={EUserRole.LIBRARIAN}
-          showFilters={true}
-          itemsPerPage={12}
-        />
+              {/* No Copies */}
+              <Card
+                sx={{
+                  p: 3,
+                  borderRadius: 3,
+                  bgcolor: "var(--surface)",
+                  border: "2px solid var(--status-no-copies)",
+                  position: "relative",
+                  overflow: "hidden",
+                  transition: "all 0.3s ease",
+                  "&:hover": {
+                    transform: "translateY(-4px)",
+                    boxShadow: "var(--shadow-xl)",
+                    borderColor: "var(--status-no-copies-hover)",
+                  },
+                }}
+              >
+                <Stack spacing={1} sx={{ position: "relative", zIndex: 1 }}>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Box
+                      sx={{
+                        p: 1,
+                        borderRadius: 2,
+                        bgcolor: "var(--status-no-copies-light)",
+                        display: "flex",
+                        alignItems: "center",
+                      }}
+                    >
+                      <CancelIcon
+                        sx={{ fontSize: 28, color: "var(--status-no-copies)" }}
+                      />
+                    </Box>
+                    <Chip
+                      label="No Copies"
+                      size="small"
+                      sx={{
+                        bgcolor: "var(--status-no-copies-light)",
+                        color: "var(--status-no-copies)",
+                        fontWeight: 600,
+                        fontSize: "0.7rem",
+                      }}
+                    />
+                  </Stack>
+                  <Typography
+                    variant="h3"
+                    sx={{
+                      fontWeight: 800,
+                      fontSize: "2.5rem",
+                      color: "var(--status-no-copies)",
+                    }}
+                  >
+                    {stats.noCopies}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: "var(--text-secondary)",
+                      fontWeight: 500,
+                    }}
+                  >
+                    Out of Stock
+                  </Typography>
+                </Stack>
+              </Card>
+            </Box>
+
+            {/* Book List with userRole prop */}
+            <ListBook
+              userRole={EUserRole.LIBRARIAN}
+              showFilters={true}
+              itemsPerPage={12}
+            />
+          </>
+        )}
+
+        {/* Racks Tab Content */}
+        {activeTab === 1 && <RacksTab />}
 
         {/* Add Book Dialog */}
         {showAddBookDialog && (

@@ -146,4 +146,12 @@ export const API_ENDPOINTS = {
     UPDATE_RACK: (id: string) => `/api/racks/${id}`,
     DELETE_RACK: (id: string) => `/api/racks/${id}`,
   },
+  BOOK_ITEMS: {
+    GET_ALL: "/api/book-items",
+    GET_BY_BOOK_ID: (bookId: string) => `/api/book-items/book/${bookId}`,
+    GET_BY_BARCODE: (barcode: string) => `/api/book-items/${barcode}`,
+    CREATE: "/api/book-items",
+    UPDATE: (barcode: string) => `/api/book-items/${barcode}`,
+    DELETE: (barcode: string) => `/api/book-items/${barcode}`,
+  },
 };
