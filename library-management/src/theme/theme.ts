@@ -1,203 +1,172 @@
 import { createTheme } from "@mui/material/styles";
 
-const getCssVar = (name: string, fallback: string): string => {
-  if (typeof window === "undefined") return fallback;
-  const value = getComputedStyle(document.documentElement)
-    .getPropertyValue(name)
-    .trim();
-  return value || fallback;
-};
 
-// Light theme using CSS variables
+
+// Common Component Overrides
+const getComponentOverrides = (mode: "light" | "dark") => ({
+  MuiButton: {
+    styleOverrides: {
+      root: {
+        borderRadius: "99px", // Pill shaped
+        textTransform: "none" as const,
+        fontWeight: 600,
+        fontSize: "0.95rem",
+        boxShadow: "none",
+        padding: "8px 20px",
+        transition: "all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
+        "&:hover": {
+          boxShadow:
+            mode === "light"
+              ? "0 4px 12px rgba(124, 58, 237, 0.25)"
+              : "0 4px 12px rgba(139, 92, 246, 0.3)",
+          transform: "translateY(-1px)",
+        },
+      },
+      containedPrimary: {
+        background: `linear-gradient(135deg, ${
+          mode === "light" ? "#8b5cf6" : "#7c3aed"
+        }, ${mode === "light" ? "#6d28d9" : "#5b21b6"})`,
+      },
+    },
+  },
+  MuiCard: {
+    styleOverrides: {
+      root: {
+        borderRadius: "16px",
+        boxShadow:
+          mode === "light"
+            ? "0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)"
+            : "0 4px 6px -1px rgba(0, 0, 0, 0.5)",
+        backgroundImage: "none",
+        border: `1px solid ${
+          mode === "light" ? "rgba(226, 232, 240, 0.8)" : "rgba(63, 63, 70, 0.4)"
+        }`,
+      },
+    },
+  },
+  MuiTextField: {
+    styleOverrides: {
+      root: {
+        "& .MuiOutlinedInput-root": {
+          borderRadius: "12px",
+          "& fieldset": {
+            borderColor:
+              mode === "light" ? "rgba(203, 213, 225, 0.6)" : "rgba(82, 82, 91, 0.6)",
+          },
+        },
+      },
+    },
+  },
+  MuiPaper: {
+    styleOverrides: {
+      root: {
+        backgroundImage: "none",
+      },
+    },
+  },
+});
+
 export const theme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: getCssVar("--primary", "#4a6fa5"),
-      light: getCssVar("--primary-light", "#729fcf"),
-      dark: getCssVar("--primary-active", "#2e4f72"),
-      contrastText: getCssVar("--text-inverse", "#ffffff"),
+      main: "#8b5cf6", // Violet 500
+      light: "#a78bfa",
+      dark: "#6d28d9",
+      contrastText: "#ffffff",
     },
     secondary: {
-      main: getCssVar("--secondary", "#729fcf"),
-      light: getCssVar("--secondary-light", "#b8dcf2"),
-      dark: getCssVar("--secondary-hover", "#4a6fa5"),
-      contrastText: getCssVar("--text-inverse", "#ffffff"),
+      main: "#06b6d4", // Cyan 500
+      light: "#67e8f9",
+      dark: "#0891b2",
+      contrastText: "#ffffff",
     },
     success: {
-      main: getCssVar("--success", "#10b981"),
-      light: getCssVar("--success-light", "#d1fae5"),
-      dark: getCssVar("--success-dark", "#047857"),
+      main: "#10b981",
+      light: "#34d399",
+      dark: "#047857",
     },
     warning: {
-      main: getCssVar("--warning", "#f59e0b"),
-      light: getCssVar("--warning-light", "#fef3c7"),
-      dark: getCssVar("--warning-dark", "#d97706"),
+      main: "#f59e0b",
+      light: "#fbbf24",
+      dark: "#b45309",
     },
     error: {
-      main: getCssVar("--error", "#ef4444"),
-      light: getCssVar("--error-light", "#fee2e2"),
-      dark: getCssVar("--error-dark", "#dc2626"),
+      main: "#ef4444",
+      light: "#f87171",
+      dark: "#b91c1c",
     },
     info: {
-      main: getCssVar("--info", "#4a6fa5"),
-      light: getCssVar("--info-light", "#e8f4fd"),
-      dark: getCssVar("--info-dark", "#2e4f72"),
-    },
-    text: {
-      primary: getCssVar("--text-primary", "#2e4f72"),
-      secondary: getCssVar("--text-secondary", "#475569"),
-      disabled: getCssVar("--text-disabled", "#cbd5e1"),
+      main: "#3b82f6",
+      light: "#60a5fa",
+      dark: "#1d4ed8",
     },
     background: {
-      default: getCssVar("--bg-primary", "#ffffff"),
-      paper: getCssVar("--surface", "#ffffff"),
+      default: "#ffffff",
+      paper: "#ffffff",
     },
-    divider: getCssVar("--border-light", "#e2e8f0"),
-    action: {
-      active: getCssVar("--text-secondary", "#475569"),
-      hover: getCssVar("--surface-hover", "#f0f8ff"),
-      selected: getCssVar("--surface-pressed", "#e8f4fd"),
-      disabled: getCssVar("--text-disabled", "#cbd5e1"),
-      disabledBackground: getCssVar("--surface-disabled", "#f1f5f9"),
+    text: {
+      primary: "#0f172a", // Slate 900
+      secondary: "#64748b", // Slate 500
+      disabled: "#cbd5e1",
     },
+    divider: "#e2e8f0",
   },
   typography: {
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    h1: { fontSize: "2.5rem", fontWeight: 600 },
-    h2: { fontSize: "2rem", fontWeight: 600 },
-    h3: { fontSize: "1.5rem", fontWeight: 600 },
-    h4: { fontSize: "1.25rem", fontWeight: 600 },
-    h5: { fontSize: "1.125rem", fontWeight: 600 },
-    h6: { fontSize: "1rem", fontWeight: 600 },
-    body1: { color: getCssVar("--text-secondary", "#475569") },
+    fontFamily: '"Inter", "Outfit", sans-serif',
+    h1: { fontFamily: '"Outfit", sans-serif', fontWeight: 700 },
+    h2: { fontFamily: '"Outfit", sans-serif', fontWeight: 700 },
+    h3: { fontFamily: '"Outfit", sans-serif', fontWeight: 700 },
+    h4: { fontFamily: '"Outfit", sans-serif', fontWeight: 600 },
+    h5: { fontFamily: '"Outfit", sans-serif', fontWeight: 600 },
+    h6: { fontFamily: '"Outfit", sans-serif', fontWeight: 600 },
+    button: { fontFamily: '"Inter", sans-serif', fontWeight: 600 },
   },
   shape: {
     borderRadius: 12,
   },
-  shadows: [
-    "none",
-    getCssVar("--shadow-sm", "0 1px 2px rgba(0,0,0,0.05)"),
-    getCssVar("--shadow-md", "0 4px 6px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-lg", "0 10px 15px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-sm", "0 1px 2px rgba(0,0,0,0.05)"),
-    getCssVar("--shadow-sm", "0 1px 2px rgba(0,0,0,0.05)"),
-    getCssVar("--shadow-md", "0 4px 6px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-md", "0 4px 6px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-lg", "0 10px 15px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-lg", "0 10px 15px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-    getCssVar("--shadow-xl", "0 20px 25px rgba(0,0,0,0.1)"),
-  ],
+  components: getComponentOverrides("light"),
 });
 
-// Dark theme with hardcoded values (getCssVar reads at module load before dark mode applies)
+// Dark Theme tailored for Zinc palette
 export const darkTheme = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#4a6fa5",
-      light: "#729fcf",
-      dark: "#2e4f72",
-      contrastText: "#e5edff",
-    },
-    secondary: {
-      main: "#729fcf",
-      light: "#b8dcf2",
-      dark: "#4a6fa5",
+      main: "#8b5cf6", // Violet 500
+      light: "#a78bfa",
+      dark: "#6d28d9",
       contrastText: "#ffffff",
     },
-    success: {
-      main: "#34d399",
-      light: "rgba(52, 211, 153, 0.15)",
-      dark: "#6ee7b7",
-    },
-    warning: {
-      main: "#fbbf24",
-      light: "rgba(251, 191, 36, 0.15)",
-      dark: "#fde68a",
-    },
-    error: {
-      main: "#f87171",
-      light: "rgba(248, 113, 113, 0.15)",
-      dark: "#fca5a5",
-    },
-    info: {
-      main: "#729fcf",
-      light: "rgba(114, 159, 207, 0.15)",
-      dark: "#87ceeb",
-    },
-    text: {
-      primary: "#f1f5f9",
-      secondary: "#cbd5e1",
-      disabled: "#64748b",
+    secondary: {
+      main: "#06b6d4",
+      light: "#67e8f9",
+      dark: "#0891b2",
+      contrastText: "#ffffff",
     },
     background: {
-      default: "#0f172a",
-      paper: "#1e293b",
+      default: "#09090b", // Zinc 950
+      paper: "#18181b", // Zinc 900
     },
-    divider: "#334155",
-    action: {
-      active: "#cbd5e1",
-      hover: "#334155",
-      selected: "#475569",
-      disabled: "#64748b",
-      disabledBackground: "#334155",
+    text: {
+      primary: "#fafafa",
+      secondary: "#a1a1aa",
+      disabled: "#52525b",
     },
+    divider: "#27272a",
   },
   typography: {
-    fontFamily:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-    h1: { fontSize: "2.5rem", fontWeight: 600 },
-    h2: { fontSize: "2rem", fontWeight: 600 },
-    h3: { fontSize: "1.5rem", fontWeight: 600 },
-    h4: { fontSize: "1.25rem", fontWeight: 600 },
-    h5: { fontSize: "1.125rem", fontWeight: 600 },
-    h6: { fontSize: "1rem", fontWeight: 600 },
-    body1: { color: "#cbd5e1" },
+    fontFamily: '"Inter", "Outfit", sans-serif',
+    h1: { fontFamily: '"Outfit", sans-serif', fontWeight: 700 },
+    h2: { fontFamily: '"Outfit", sans-serif', fontWeight: 700 },
+    h3: { fontFamily: '"Outfit", sans-serif', fontWeight: 700 },
+    h4: { fontFamily: '"Outfit", sans-serif', fontWeight: 600 },
+    h5: { fontFamily: '"Outfit", sans-serif', fontWeight: 600 },
+    button: { fontFamily: '"Inter", sans-serif', fontWeight: 600 },
   },
   shape: {
     borderRadius: 12,
   },
-  shadows: [
-    "none",
-    "0 1px 2px 0 rgba(0, 0, 0, 0.3)",
-    "0 4px 6px -1px rgba(0, 0, 0, 0.4)",
-    "0 10px 15px -3px rgba(0, 0, 0, 0.5)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 1px 2px 0 rgba(0, 0, 0, 0.3)",
-    "0 1px 2px 0 rgba(0, 0, 0, 0.3)",
-    "0 4px 6px -1px rgba(0, 0, 0, 0.4)",
-    "0 4px 6px -1px rgba(0, 0, 0, 0.4)",
-    "0 10px 15px -3px rgba(0, 0, 0, 0.5)",
-    "0 10px 15px -3px rgba(0, 0, 0, 0.5)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-    "0 20px 25px -5px rgba(0, 0, 0, 0.6)",
-  ],
+  components: getComponentOverrides("dark"),
 });
+

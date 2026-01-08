@@ -27,6 +27,7 @@ export const API_ENDPOINTS = {
   MEMBERS: {
     GET_MEMBERS: "/api/members",
     GET_MEMBER_BY_ID: (id: number | string) => `/api/members/${id}`,
+    GET_PUBLIC_PROFILE: (id: string) => `/api/members/${id}/public_profile`,
     CREATE_MEMBER: "/api/members",
     UPDATE_MEMBER: (id: number | string) => `/api/members/${id}`,
     DELETE_MEMBER: (id: number | string) => `/api/members/${id}`,

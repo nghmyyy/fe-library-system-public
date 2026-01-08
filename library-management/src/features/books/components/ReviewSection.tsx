@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router-dom";
 import {
     Box,
     Typography,
@@ -511,7 +512,18 @@ export const ReviewSection = ({ bookId, onStatsUpdate }: ReviewSectionProps) => 
                                     >
                                         <Box>
                                             <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                                                {review.member_name || "Anonymous"}
+                                                {review.member_id ? (
+                                                    <Link
+                                                        to={`/app/member/${review.member_id}`}
+                                                        style={{ textDecoration: 'none', color: 'inherit' }}
+                                                        onMouseEnter={(e: React.MouseEvent<HTMLAnchorElement>) => e.currentTarget.style.textDecoration = 'underline'}
+                                                        onMouseLeave={(e: React.MouseEvent<HTMLAnchorElement>) => e.currentTarget.style.textDecoration = 'none'}
+                                                    >
+                                                        {review.member_name || "Anonymous"}
+                                                    </Link>
+                                                ) : (
+                                                    review.member_name || "Anonymous"
+                                                )}
                                             </Typography>
                                             <Stack direction="row" alignItems="center" spacing={1}>
                                                 <Rating

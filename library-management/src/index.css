@@ -1,565 +1,256 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
 :root {
-  /* Primary Blues */
-  --blue-50: #f0f8ff; /* Lightest - Alice Blue */
-  --blue-100: #e8f4fd; /* Background Light */
-  --blue-200: #b8dcf2; /* Surface Light */
-  --blue-300: #87ceeb; /* Sky Blue Light */
-  --blue-400: #729fcf; /* Secondary Blue */
-  --blue-500: #4a6fa5; /* Primary Blue */
-  --blue-600: #3a5a91; /* Primary Dark */
-  --blue-700: #2e4f72; /* Text Dark */
-  --blue-800: #1e3a5f; /* Very Dark */
-  --blue-900: #0f1c2e; /* Almost Black */
+  /* 
+   * MODERN PREMIUM PALETTE 
+   * Base: Violet/Indigo & Slate/Zinc
+   */
 
-  /* Greens - Available status */
-  --green-50: #f0fdf4;
-  --green-100: #dcfce7;
-  --green-200: #bbf7d0;
-  --green-300: #86efac;
-  --green-400: #4ade80;
-  --green-500: #11998e; /* Emerald green */
-  --green-600: #0f7d6f;
-  --green-700: #38ef7d;
-  --green-800: #166534;
-  --green-900: #14532d;
+  /* Primary Brand Colors (Violet/Indigo based) */
+  --primary-50: #f5f3ff;
+  --primary-100: #ede9fe;
+  --primary-200: #ddd6fe;
+  --primary-300: #c4b5fd;
+  --primary-400: #a78bfa;
+  --primary-500: #8b5cf6; /* Main Brand Color */
+  --primary-600: #7c3aed;
+  --primary-700: #6d28d9;
+  --primary-800: #5b21b6;
+  --primary-900: #4c1d95;
+  --primary-950: #2e1065;
 
-  /* Purples - Checked Out status */
-  --purple-50: #faf5ff;
-  --purple-100: #f3e8ff;
-  --purple-200: #e9d5ff;
-  --purple-300: #d8b4fe;
-  --purple-400: #c084fc;
-  --purple-500: #f093fb; /* Light purple/pink */
-  --purple-600: #a855f7;
-  --purple-700: #9333ea;
-  --purple-800: #7e22ce;
-  --purple-900: #6b21a8;
+  /* Secondary Accents (Blue/Cyan based for freshness) */
+  --secondary-50: #ecfeff;
+  --secondary-100: #cffafe;
+  --secondary-200: #a5f3fc;
+  --secondary-300: #67e8f9;
+  --secondary-400: #22d3ee;
+  --secondary-500: #06b6d4;
+  --secondary-600: #0891b2;
+  --secondary-700: #0e7490;
+  --secondary-800: #155e75;
+  --secondary-900: #164e63;
 
-  /* Pinks/Reds - No Copies status */
-  --pink-50: #fdf2f8;
-  --pink-100: #fce7f3;
-  --pink-200: #fbcfe8;
-  --pink-300: #f9a8d4;
-  --pink-400: #f472b6;
-  --pink-500: #fa709a; /* Rose pink */
-  --pink-600: #ec4899;
-  --pink-700: #be185d;
-  --pink-800: #9f1239;
-  --pink-900: #831843;
+  /* Neutrals (Slate for Light Mode) */
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+  --slate-500: #64748b;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1e293b;
+  --slate-900: #0f172a;
+  --slate-950: #020617;
 
-  /* Gradient Colors */
-  --gradient-purple-start: #667eea;
-  --gradient-purple-end: #764ba2;
-  --gradient-green-start: #11998e;
-  --gradient-green-end: #38ef7d;
+  /* Neutrals (Zinc for Dark Mode Depth) */
+  --zinc-50: #fafafa;
+  --zinc-100: #f4f4f5;
+  --zinc-200: #e4e4e7;
+  --zinc-300: #d4d4d8;
+  --zinc-400: #a1a1aa;
+  --zinc-500: #71717a;
+  --zinc-600: #52525b;
+  --zinc-700: #3f3f46;
+  --zinc-800: #27272a;
+  --zinc-900: #18181b;
+  --zinc-950: #09090b;
 
-  /* Neutral Grays (Blue-tinted) */
-  --gray-50: #f8fafc; /* White with blue hint */
-  --gray-100: #f1f5f9; /* Very light gray */
-  --gray-200: #e2e8f0; /* Light border */
-  --gray-300: #cbd5e1; /* Border */
-  --gray-400: #94a3b8; /* Muted text */
-  --gray-500: #64748b; /* Secondary text */
-  --gray-600: #475569; /* Primary text */
-  --gray-700: #334155; /* Dark text */
-  --gray-800: #1e293b; /* Very dark */
-  --gray-900: #0f172a; /* Almost black */
+  /* Semantic Status Colors (Modern & Vibrant) */
+  --success-50: #ecfdf5;
+  --success-500: #10b981;
+  --success-700: #047857;
 
-  /* Semantic Colors */
-  --success-light: #d1fae5;
-  --success: #10b981;
-  --success-dark: #047857;
+  --warning-50: #fffbeb;
+  --warning-500: #f59e0b;
+  --warning-700: #b45309;
 
-  --warning-light: #fef3c7;
-  --warning: #f59e0b;
-  --warning-dark: #d97706;
+  --error-50: #fef2f2;
+  --error-500: #ef4444;
+  --error-700: #b91c1c;
 
-  --error-light: #fee2e2;
-  --error: #ef4444;
-  --error-dark: #dc2626;
-
-  --info-light: var(--blue-100);
-  --info: var(--blue-500);
-  --info-dark: var(--blue-700);
+  --info-50: #eff6ff;
+  --info-500: #3b82f6;
+  --info-700: #1d4ed8;
 
   /* ====================================
-     THEME VARIABLES
+     THEME VARIABLES (Mapped)
      ==================================== */
 
-  /* Primary Colors */
-  --primary: var(--blue-500);
-  --primary-hover: var(--blue-600);
-  --primary-active: var(--blue-700);
-  --primary-light: var(--blue-400);
-  --primary-lighter: var(--blue-200);
-  --primary-lightest: var(--blue-100);
+  /* Primary */
+  --primary: var(--primary-600);
+  --primary-hover: var(--primary-700);
+  --primary-active: var(--primary-800);
+  --primary-light: var(--primary-500);
+  --primary-lighter: var(--primary-300);
+  --primary-lightest: var(--primary-100);
 
-  /* Secondary Colors */
-  --secondary: var(--blue-400);
-  --secondary-hover: var(--blue-500);
-  --secondary-light: var(--blue-200);
-
-  /* Background Colors */
+  /* Backgrounds */
   --bg-primary: #ffffff;
-  --bg-secondary: var(--blue-50);
-  --bg-tertiary: var(--blue-100);
-  --bg-dark: var(--gray-900);
-  --bg-muted: var(--gray-50);
+  --bg-secondary: var(--slate-50);
+  --bg-tertiary: var(--slate-100);
+  --bg-card: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.8);
+  
+  /* Text */
+  --text-primary: var(--slate-900);
+  --text-secondary: var(--slate-600);
+  --text-muted: var(--slate-400);
+  --text-on-primary: #ffffff;
 
-  /* Surface Colors */
-  --surface: #ffffff;
-  --surface-hover: var(--blue-50);
-  --surface-pressed: var(--blue-100);
-  --surface-disabled: var(--gray-100);
+  /* Borders */
+  --border-light: var(--slate-100);
+  --border-subtle: var(--slate-200);
+  --border-medium: var(--slate-300);
+  --border-strong: var(--slate-400);
 
-  /* Text Colors */
-  --text-primary: var(--blue-700);
-  --text-secondary: var(--gray-600);
-  --text-muted: var(--gray-400);
-  --text-disabled: var(--gray-300);
-  --text-inverse: #ffffff;
-  --text-link: var(--blue-500);
-  --text-link-hover: var(--blue-600);
+  /* Shadows (Tailedwind inspired + colored glow) */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-color-primary: 0 10px 30px -10px rgba(124, 58, 237, 0.4); /* Glow effect */
 
-  /* Border Colors */
-  --border-light: var(--gray-200);
-  --border-medium: var(--gray-300);
-  --border-strong: var(--gray-400);
-  --border-primary: var(--blue-500);
+  /* Status Tokens */
+  --status-available: var(--success-500);
+  --status-checked-out: var(--warning-500); /* Use Warning/Orange for checked out */
+  --status-no-copies: var(--error-500);
 
-  /* Status Colors */
-  --status-available: var(--green-500);
-  --status-available-light: var(--green-100);
-  --status-available-hover: var(--green-700);
-
-  --status-checked-out: var(--purple-500);
-  --status-checked-out-light: var(--purple-100);
-  --status-checked-out-hover: var(--purple-600);
-
-  --status-no-copies: var(--pink-500);
-  --status-no-copies-light: var(--pink-100);
-  --status-no-copies-hover: var(--pink-600);
-
-  /* Shadow Colors */
-  --shadow-sm: 0 1px 2px 0 rgba(74, 111, 165, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(74, 111, 165, 0.1),
-    0 2px 4px -1px rgba(74, 111, 165, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(74, 111, 165, 0.1),
-    0 4px 6px -2px rgba(74, 111, 165, 0.05);
-  --shadow-xl: 0 20px 25px -5px rgba(74, 111, 165, 0.1),
-    0 10px 10px -5px rgba(74, 111, 165, 0.04);
-
-  /* Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(74, 111, 165, 0.2);
-  --focus-ring-offset: 2px;
+  /* Animation */
+  --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 [data-theme="dark"] {
-  /* Background Colors */
-  --bg-primary: var(--gray-900);
-  --bg-secondary: var(--gray-800);
-  --bg-tertiary: var(--gray-700);
-  --bg-muted: var(--gray-800);
+  /* Dark Mode Mappings */
+  
+  /* Primary */
+  --primary: var(--primary-500);
+  --primary-hover: var(--primary-400);
+  --primary-active: var(--primary-600);
+  --primary-light: var(--primary-400);
+  --primary-lighter: rgba(139, 92, 246, 0.2);
+  --primary-lightest: rgba(139, 92, 246, 0.1);
 
-  /* Surface Colors */
-  --surface: var(--gray-800);
-  --surface-hover: var(--gray-700);
-  --surface-pressed: var(--gray-600);
-  --surface-disabled: var(--gray-700);
+  /* Backgrounds */
+  --bg-primary: var(--zinc-950);
+  --bg-secondary: var(--zinc-900);
+  --bg-tertiary: var(--zinc-800);
+  --bg-card: var(--zinc-900);
+  --bg-glass: rgba(24, 24, 27, 0.8);
 
-  /* Text Colors */
-  --text-primary: var(--gray-100);
-  --text-secondary: var(--gray-300);
-  --text-muted: var(--gray-400);
-  --text-disabled: var(--gray-500);
-  --text-inverse: var(--gray-900);
-  --text-link: var(--blue-400);
-  --text-link-hover: var(--blue-300);
+  /* Text */
+  --text-primary: var(--zinc-50);
+  --text-secondary: var(--zinc-400);
+  --text-muted: var(--zinc-500);
 
-  /* Border Colors */
-  --border-light: var(--gray-700);
-  --border-medium: var(--gray-600);
-  --border-strong: var(--gray-500);
-  --border-primary: var(--blue-500);
+  /* Borders */
+  --border-light: var(--zinc-800);
+  --border-subtle: var(--zinc-800);
+  --border-medium: var(--zinc-700);
+  --border-strong: var(--zinc-600);
 
-  /* Primary Colors - adjusted for dark mode */
-  --primary: var(--blue-500);
-  --primary-hover: var(--blue-400);
-  --primary-active: var(--blue-600);
-  --primary-light: var(--blue-400);
-  --primary-lighter: var(--blue-300);
-  --primary-lightest: rgba(114, 159, 207, 0.15);
-
-  /* Secondary Colors */
-  --secondary: var(--blue-400);
-  --secondary-hover: var(--blue-300);
-  --secondary-light: var(--blue-600);
-
-  /* Status Colors - adjusted for dark mode */
-  --status-available: var(--green-400);
-  --status-available-light: rgba(17, 153, 142, 0.15);
-  --status-available-hover: var(--green-300);
-
-  --status-checked-out: var(--purple-400);
-  --status-checked-out-light: rgba(240, 147, 251, 0.15);
-  --status-checked-out-hover: var(--purple-300);
-
-  --status-no-copies: var(--pink-400);
-  --status-no-copies-light: rgba(250, 112, 154, 0.15);
-  --status-no-copies-hover: var(--pink-300);
-
-  /* Shadows - darker with more opacity */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4),
-    0 2px 4px -1px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5),
-    0 4px 6px -2px rgba(0, 0, 0, 0.3);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6),
-    0 10px 10px -5px rgba(0, 0, 0, 0.3);
-
-  /* Focus Ring */
-  --focus-ring: 0 0 0 3px rgba(114, 159, 207, 0.3);
-
-  /* Semantic Colors - adjusted for dark mode */
-  --success: #34d399;
-  --success-light: rgba(52, 211, 153, 0.15);
-  --success-dark: #6ee7b7;
-
-  --warning: #fbbf24;
-  --warning-light: rgba(251, 191, 36, 0.15);
-  --warning-dark: #fde68a;
-
-  --error: #f87171;
-  --error-light: rgba(248, 113, 113, 0.15);
-  --error-dark: #fca5a5;
-
-  --info: var(--blue-400);
-  --info-light: rgba(114, 159, 207, 0.15);
-  --info-dark: var(--blue-300);
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+  --shadow-color-primary: 0 10px 30px -10px rgba(139, 92, 246, 0.3);
 }
 
 /* ====================================
-   UTILITY CLASSES
+   RESET & BASE
    ==================================== */
-
-/* Background Colors */
-.bg-primary {
-  background-color: var(--bg-primary);
-}
-.bg-secondary {
-  background-color: var(--bg-secondary);
-}
-.bg-tertiary {
-  background-color: var(--bg-tertiary);
-}
-.bg-muted {
-  background-color: var(--bg-muted);
-}
-.bg-surface {
-  background-color: var(--surface);
+html {
+  font-family: 'Inter', sans-serif;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Blue Backgrounds */
-.bg-blue-50 {
-  background-color: var(--blue-50);
-}
-.bg-blue-100 {
-  background-color: var(--blue-100);
-}
-.bg-blue-200 {
-  background-color: var(--blue-200);
-}
-.bg-blue-400 {
-  background-color: var(--blue-400);
-}
-.bg-blue-500 {
-  background-color: var(--blue-500);
-}
-.bg-blue-700 {
-  background-color: var(--blue-700);
-}
-
-/* Green Backgrounds */
-.bg-green-50 {
-  background-color: var(--green-50);
-}
-.bg-green-100 {
-  background-color: var(--green-100);
-}
-.bg-green-500 {
-  background-color: var(--green-500);
-}
-.bg-green-700 {
-  background-color: var(--green-700);
-}
-
-/* Purple Backgrounds */
-.bg-purple-50 {
-  background-color: var(--purple-50);
-}
-.bg-purple-100 {
-  background-color: var(--purple-100);
-}
-.bg-purple-500 {
-  background-color: var(--purple-500);
-}
-.bg-purple-600 {
-  background-color: var(--purple-600);
-}
-
-/* Pink Backgrounds */
-.bg-pink-50 {
-  background-color: var(--pink-50);
-}
-.bg-pink-100 {
-  background-color: var(--pink-100);
-}
-.bg-pink-500 {
-  background-color: var(--pink-500);
-}
-.bg-pink-600 {
-  background-color: var(--pink-600);
-}
-
-/* Text Colors */
-.text-primary {
-  color: var(--text-primary);
-}
-.text-secondary {
-  color: var(--text-secondary);
-}
-.text-muted {
-  color: var(--text-muted);
-}
-.text-disabled {
-  color: var(--text-disabled);
-}
-.text-inverse {
-  color: var(--text-inverse);
-}
-.text-link {
-  color: var(--text-link);
-}
-
-/* Blue Text */
-.text-blue-500 {
-  color: var(--blue-500);
-}
-.text-blue-600 {
-  color: var(--blue-600);
-}
-.text-blue-700 {
-  color: var(--blue-700);
-}
-
-/* Green Text */
-.text-green-500 {
-  color: var(--green-500);
-}
-.text-green-700 {
-  color: var(--green-700);
-}
-
-/* Purple Text */
-.text-purple-500 {
-  color: var(--purple-500);
-}
-.text-purple-600 {
-  color: var(--purple-600);
-}
-
-/* Pink Text */
-.text-pink-500 {
-  color: var(--pink-500);
-}
-.text-pink-600 {
-  color: var(--pink-600);
-}
-
-/* Border Colors */
-.border-light {
-  border-color: var(--border-light);
-}
-.border-medium {
-  border-color: var(--border-medium);
-}
-.border-strong {
-  border-color: var(--border-strong);
-}
-.border-primary {
-  border-color: var(--border-primary);
-}
-
-/* Blue Borders */
-.border-blue-200 {
-  border-color: var(--blue-200);
-}
-.border-blue-500 {
-  border-color: var(--blue-500);
-}
-
-/* Green Borders */
-.border-green-500 {
-  border-color: var(--green-500);
-}
-
-/* Purple Borders */
-.border-purple-500 {
-  border-color: var(--purple-500);
-}
-
-/* Pink Borders */
-.border-pink-500 {
-  border-color: var(--pink-500);
-}
-
-/* Shadows */
-.shadow-sm {
-  box-shadow: var(--shadow-sm);
-}
-.shadow-md {
-  box-shadow: var(--shadow-md);
-}
-.shadow-lg {
-  box-shadow: var(--shadow-lg);
-}
-.shadow-xl {
-  box-shadow: var(--shadow-xl);
-}
-
-/* ====================================
-   BASE STYLES
-   ==================================== */
-
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
-}
-
-/* Base Body Styling */
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
   line-height: 1.6;
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Scrollbar Enhancement */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
 }
 
 /* ====================================
    TYPOGRAPHY
    ==================================== */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', sans-serif;
   color: var(--text-primary);
-  font-weight: 600;
-  line-height: 1.2;
-  margin-bottom: 0.5em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-h1 {
-  font-size: 2.5rem;
-}
-h2 {
-  font-size: 2rem;
-}
-h3 {
-  font-size: 1.5rem;
-}
-h4 {
-  font-size: 1.25rem;
-}
-h5 {
-  font-size: 1.125rem;
-}
-h6 {
-  font-size: 1rem;
-}
+h1 { font-size: 3rem; }
+h2 { font-size: 2.25rem; }
+h3 { font-size: 1.875rem; }
+h4 { font-size: 1.5rem; }
+h5 { font-size: 1.25rem; }
+h6 { font-size: 1rem; }
 
 p {
   color: var(--text-secondary);
-  margin-bottom: 1rem;
+  font-size: 1rem;
 }
 
-.text-sm {
-  font-size: 0.875rem;
-}
-.text-lg {
-  font-size: 1.125rem;
-}
-.text-xl {
-  font-size: 1.25rem;
+/* Modern Utilities */
+.glass-panel {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
 }
 
-/* ====================================
-   LINKS
-   ==================================== */
-
-a {
-  color: var(--text-link);
-  text-decoration: none;
-  transition: color 0.15s ease-in-out;
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-xl);
+  transition: all 0.3s var(--ease-spring);
 }
 
-a:hover {
-  color: var(--text-link-hover);
-  text-decoration: underline;
+.text-gradient {
+  background: linear-gradient(135deg, var(--primary-500), var(--secondary-500));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-/* ====================================
-   FOCUS STYLES (Accessibility)
-   ==================================== */
-
-button:focus,
-input:focus,
-textarea:focus,
-select:focus,
-a:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+/* Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
+.badge-available { background: var(--success-50); color: var(--success-700); }
+.badge-checked-out { background: var(--warning-50); color: var(--warning-700); }
+.badge-error { background: var(--error-50); color: var(--error-700); }
 
-/* ====================================
-   RESPONSIVE TYPOGRAPHY
-   ==================================== */
-
-@media (max-width: 768px) {
-  h1 {
-    font-size: 2rem;
-  }
-  h2 {
-    font-size: 1.75rem;
-  }
-  h3 {
-    font-size: 1.375rem;
-  }
-}
-
-/* ====================================
-   REDUCED MOTION (Accessibility)
-   ==================================== */
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+[data-theme="dark"] .badge-available { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+[data-theme="dark"] .badge-checked-out { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+[data-theme="dark"] .badge-error { background: rgba(239, 68, 68, 0.2); color: #f87171; }

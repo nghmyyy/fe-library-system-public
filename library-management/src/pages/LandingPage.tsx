@@ -7,6 +7,7 @@ import {
     Paper,
     Grid,
     useTheme,
+    alpha,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import AutoStoriesIcon from "@mui/icons-material/AutoStories";
@@ -60,28 +61,44 @@ export const LandingPage = () => {
                 minHeight: "100vh",
                 background:
                     theme.palette.mode === "dark"
-                        ? "linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)"
-                        : "linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)",
+                        ? `linear-gradient(135deg, ${theme.palette.primary.dark} 0%, ${theme.palette.background.default} 100%)`
+                        : `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
                 color: "white",
                 overflow: "hidden",
+                position: "relative",
             }}
         >
+            {/* Background Texture/Blob */}
+            <Box
+                sx={{
+                    position: "absolute",
+                    top: -100,
+                    right: -100,
+                    width: 600,
+                    height: 600,
+                    background: alpha(theme.palette.secondary.main, 0.3),
+                    filter: "blur(100px)",
+                    borderRadius: "50%",
+                    zIndex: 0,
+                }}
+            />
+
             {/* Hero Section */}
-            <Container maxWidth="lg" sx={{ py: { xs: 6, md: 12 } }}>
+            <Container maxWidth="lg" sx={{ py: { xs: 8, md: 16 }, position: "relative", zIndex: 1 }}>
                 <Stack
                     direction={{ xs: "column", md: "row" }}
                     alignItems="center"
-                    spacing={6}
+                    spacing={8}
                 >
                     <Box flex={1} textAlign={{ xs: "center", md: "left" }}>
                         <Typography
                             variant="h1"
                             sx={{
-                                fontWeight: 900,
-                                fontSize: { xs: "2.5rem", md: "4rem" },
+                                fontWeight: 800,
+                                fontSize: { xs: "2.5rem", md: "4.5rem" },
                                 lineHeight: 1.1,
-                                mb: 2,
-                                textShadow: "0 4px 20px rgba(0,0,0,0.3)",
+                                mb: 3,
+                                textShadow: "0 10px 30px rgba(0,0,0,0.2)",
                                 color: "white",
                             }}
                         >
@@ -90,8 +107,7 @@ export const LandingPage = () => {
                             <Box
                                 component="span"
                                 sx={{
-                                    background:
-                                        "linear-gradient(90deg, #ffd700, #ff6b6b, #c56cf0)",
+                                    background: `linear-gradient(90deg, #ffcc00, ${theme.palette.secondary.light})`,
                                     WebkitBackgroundClip: "text",
                                     WebkitTextFillColor: "transparent",
                                 }}
@@ -103,10 +119,12 @@ export const LandingPage = () => {
                             variant="h5"
                             sx={{
                                 opacity: 0.9,
-                                mb: 4,
+                                mb: 5,
                                 fontWeight: 400,
                                 lineHeight: 1.6,
-                                color: "white",
+                                color: "rgba(255,255,255,0.9)",
+                                maxWidth: 600,
+                                mx: { xs: "auto", md: 0 },
                             }}
                         >
                             Discover, borrow, and manage books with ease. Powered by
@@ -114,7 +132,7 @@ export const LandingPage = () => {
                         </Typography>
                         <Stack
                             direction={{ xs: "column", sm: "row" }}
-                            spacing={2}
+                            spacing={3}
                             justifyContent={{ xs: "center", md: "flex-start" }}
                         >
                             <Button
@@ -123,18 +141,18 @@ export const LandingPage = () => {
                                 onClick={() => navigate("/auth/login")}
                                 sx={{
                                     px: 5,
-                                    py: 1.5,
+                                    py: 1.8,
                                     fontSize: "1.1rem",
-                                    fontWeight: 600,
-                                    borderRadius: 3,
+                                    fontWeight: 700,
+                                    borderRadius: "99px",
                                     background: "white",
-                                    color: "#667eea",
+                                    color: theme.palette.primary.main,
+                                    boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
                                     "&:hover": {
-                                        background: "rgba(255,255,255,0.9)",
+                                        background: "#f8fafc",
                                         transform: "translateY(-2px)",
-                                        boxShadow: "0 8px 25px rgba(0,0,0,0.2)",
+                                        boxShadow: "0 15px 40px rgba(0,0,0,0.3)",
                                     },
-                                    transition: "all 0.3s ease",
                                 }}
                             >
                                 Get Started
@@ -145,18 +163,20 @@ export const LandingPage = () => {
                                 onClick={() => navigate("/auth/register")}
                                 sx={{
                                     px: 5,
-                                    py: 1.5,
+                                    py: 1.8,
                                     fontSize: "1.1rem",
-                                    fontWeight: 600,
-                                    borderRadius: 3,
-                                    borderColor: "white",
+                                    fontWeight: 700,
+                                    borderRadius: "99px",
+                                    borderColor: "rgba(255,255,255,0.5)",
+                                    borderWidth: 2,
                                     color: "white",
+                                    backdropFilter: "blur(10px)",
                                     "&:hover": {
                                         borderColor: "white",
                                         background: "rgba(255,255,255,0.1)",
+                                        borderWidth: 2,
                                         transform: "translateY(-2px)",
                                     },
-                                    transition: "all 0.3s ease",
                                 }}
                             >
                                 Create Account
@@ -176,27 +196,28 @@ export const LandingPage = () => {
                     >
                         <Box
                             sx={{
-                                width: { xs: 250, md: 350 },
-                                height: { xs: 250, md: 350 },
-                                borderRadius: "50%",
-                                background: "rgba(255,255,255,0.15)",
-                                backdropFilter: "blur(10px)",
+                                width: { xs: 280, md: 450 },
+                                height: { xs: 280, md: 450 },
+                                borderRadius: "40% 60% 70% 30% / 40% 50% 60% 50%",
+                                background: "rgba(255,255,255,0.1)",
+                                backdropFilter: "blur(12px)",
                                 display: "flex",
                                 alignItems: "center",
                                 justifyContent: "center",
-                                boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-                                animation: "float 6s ease-in-out infinite",
+                                boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
+                                border: "1px solid rgba(255,255,255,0.2)",
+                                animation: "float 8s ease-in-out infinite alternate",
                                 "@keyframes float": {
-                                    "0%, 100%": { transform: "translateY(0px)" },
-                                    "50%": { transform: "translateY(-20px)" },
+                                    "0%": { borderRadius: "40% 60% 70% 30% / 40% 50% 60% 50%", transform: "translateY(0px)" },
+                                    "100%": { borderRadius: "60% 40% 30% 70% / 60% 30% 70% 40%", transform: "translateY(-20px)" },
                                 },
                             }}
                         >
                             <AutoStoriesIcon
                                 sx={{
-                                    fontSize: { xs: 120, md: 180 },
+                                    fontSize: { xs: 120, md: 200 },
                                     color: "white",
-                                    filter: "drop-shadow(0 10px 30px rgba(0,0,0,0.3))",
+                                    filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.2))",
                                 }}
                             />
                         </Box>
@@ -207,18 +228,17 @@ export const LandingPage = () => {
             {/* Features Section */}
             <Box
                 sx={{
-                    background:
-                        theme.palette.mode === "dark"
-                            ? "rgba(0,0,0,0.3)"
-                            : "rgba(0,0,0,0.1)",
-                    py: { xs: 6, md: 10 },
+                    background: "rgba(0,0,0,0.2)",
+                    backdropFilter: "blur(20px)",
+                    py: { xs: 8, md: 12 },
+                    mt: 4,
                 }}
             >
                 <Container maxWidth="lg">
                     <Typography
-                        variant="h3"
+                        variant="h2"
                         textAlign="center"
-                        sx={{ fontWeight: 700, mb: 6, color: "white" }}
+                        sx={{ fontWeight: 700, mb: 8, color: "white", fontSize: { xs: "2rem", md: "3rem" } }}
                     >
                         Why Choose Us?
                     </Typography>
@@ -229,37 +249,45 @@ export const LandingPage = () => {
                                 <Paper
                                     elevation={0}
                                     sx={{
-                                        p: 3,
+                                        p: 4,
                                         height: "100%",
-                                        background: "rgba(255,255,255,0.1)",
-                                        backdropFilter: "blur(10px)",
-                                        borderRadius: 4,
+                                        background: "rgba(255,255,255,0.05)",
+                                        backdropFilter: "blur(12px)",
+                                        borderRadius: 6,
                                         textAlign: "center",
-                                        transition: "all 0.3s ease",
+                                        border: "1px solid rgba(255,255,255,0.1)",
+                                        transition: "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
+                                        display: "flex",
+                                        flexDirection: "column",
+                                        alignItems: "center",
                                         "&:hover": {
-                                            transform: "translateY(-8px)",
-                                            background: "rgba(255,255,255,0.15)",
+                                            transform: "translateY(-10px)",
+                                            background: "rgba(255,255,255,0.1)",
                                             boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
+                                            borderColor: theme.palette.secondary.main,
                                         },
                                     }}
                                 >
                                     <Box
                                         sx={{
-                                            color: "#ffd700",
-                                            mb: 2,
+                                            color: theme.palette.secondary.light,
+                                            mb: 3,
+                                            p: 2,
+                                            borderRadius: "50%",
+                                            background: "rgba(255,255,255,0.05)",
                                         }}
                                     >
                                         {feature.icon}
                                     </Box>
                                     <Typography
                                         variant="h6"
-                                        sx={{ fontWeight: 600, mb: 1, color: "white" }}
+                                        sx={{ fontWeight: 700, mb: 2, color: "white" }}
                                     >
                                         {feature.title}
                                     </Typography>
                                     <Typography
-                                        variant="body2"
-                                        sx={{ opacity: 0.8, color: "white" }}
+                                        variant="body1"
+                                        sx={{ opacity: 0.7, color: "white", lineHeight: 1.7 }}
                                     >
                                         {feature.description}
                                     </Typography>
@@ -271,16 +299,16 @@ export const LandingPage = () => {
             </Box>
 
             {/* CTA Section */}
-            <Container maxWidth="md" sx={{ py: { xs: 6, md: 10 }, textAlign: "center" }}>
+            <Container maxWidth="md" sx={{ py: { xs: 10, md: 20 }, textAlign: "center" }}>
                 <Typography
-                    variant="h4"
-                    sx={{ fontWeight: 700, mb: 2, color: "white" }}
+                    variant="h3"
+                    sx={{ fontWeight: 800, mb: 3, color: "white" }}
                 >
                     Ready to Start Reading?
                 </Typography>
                 <Typography
-                    variant="body1"
-                    sx={{ opacity: 0.9, mb: 4, maxWidth: 500, mx: "auto", color: "white" }}
+                    variant="h6"
+                    sx={{ opacity: 0.8, mb: 6, maxWidth: 600, mx: "auto", color: "white", fontWeight: 400 }}
                 >
                     Join thousands of readers who have transformed their library
                     experience. Sign up today and get access to our entire collection.
@@ -290,18 +318,19 @@ export const LandingPage = () => {
                     size="large"
                     onClick={() => navigate("/auth/register")}
                     sx={{
-                        px: 6,
-                        py: 1.5,
-                        fontSize: "1.1rem",
-                        fontWeight: 600,
-                        borderRadius: 3,
-                        background: "linear-gradient(90deg, #ffd700, #ff6b6b)",
+                        px: 8,
+                        py: 2,
+                        fontSize: "1.25rem",
+                        fontWeight: 700,
+                        borderRadius: "99px",
+                        background: `linear-gradient(90deg, #ffcc00, ${theme.palette.secondary.main})`,
+                        color: theme.palette.primary.dark,
+                        boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
                         "&:hover": {
-                            background: "linear-gradient(90deg, #ffdd33, #ff8080)",
                             transform: "translateY(-2px)",
-                            boxShadow: "0 8px 25px rgba(255,215,0,0.3)",
+                            boxShadow: "0 20px 40px rgba(0,0,0,0.3)",
+                            filter: "brightness(1.1)",
                         },
-                        transition: "all 0.3s ease",
                     }}
                 >
                     Join Now - It's Free
@@ -311,9 +340,11 @@ export const LandingPage = () => {
             {/* Footer */}
             <Box
                 sx={{
-                    py: 3,
+                    py: 4,
                     textAlign: "center",
                     borderTop: "1px solid rgba(255,255,255,0.1)",
+                    background: "rgba(0,0,0,0.2)",
+                    backdropFilter: "blur(5px)",
                 }}
             >
                 <Typography variant="body2" sx={{ opacity: 0.6, color: "white" }}>
