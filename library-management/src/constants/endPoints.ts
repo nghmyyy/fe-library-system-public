@@ -154,4 +154,12 @@ export const API_ENDPOINTS = {
     UPDATE: (barcode: string) => `/api/book-items/${barcode}`,
     DELETE: (barcode: string) => `/api/book-items/${barcode}`,
   },
+  REVIEWS: {
+    GET_BY_BOOK: (bookId: string) => `/api/reviews/book/${bookId}`,
+    GET_USER_REVIEWS: "/api/reviews/user",
+    CHECK_USER_REVIEW: (bookId: string) => `/api/reviews/book/${bookId}/user`,
+    CREATE: "/api/reviews",
+    UPDATE: (id: string) => `/api/reviews/${id}`,
+    DELETE: (id: string) => `/api/reviews/${id}`,
+  },
 };

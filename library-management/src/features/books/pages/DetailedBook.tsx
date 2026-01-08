@@ -58,8 +58,11 @@ import type { Book } from "../types/books.type";
 import { toast } from "react-toastify";
 import { syncAddToCart } from "../slice/booksCartSlice";
 import { PDFReaderEmbedded } from "../components/PDFReaderEmbedded";
+import { ReviewSection } from "../components/ReviewSection";
 import { EUserRole } from "../../../constants/enum";
 import { logBookEvent } from "../../../services/events.service";
+import type { ReviewStats } from "../types/reviews.type";
+import RateReviewIcon from "@mui/icons-material/RateReview";
 
 // Tab panel component
 interface TabPanelProps {
@@ -196,6 +199,11 @@ export const DetailedBook = () => {
   const [snackbarMessage, setSnackbarMessage] = useState("");
   const [fabOpen, setFabOpen] = useState(false);
   const [pageLoaded, setPageLoaded] = useState(false);
+  const [reviewStats, setReviewStats] = useState<ReviewStats>({
+    average_rating: 0,
+    review_count: 0,
+    rating_distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+  });
 
   // Handlers
   const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
@@ -583,29 +591,19 @@ export const DetailedBook = () => {
                   </Typography>
                 </Stack>
 
-                {/* Rating Placeholder */}
+                {/* Rating Section */}
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
                   <Rating
-                    value={4.5}
-                    precision={0.5}
+                    value={reviewStats.average_rating}
+                    precision={0.1}
                     readOnly
                     size="small"
                     icon={<StarIcon sx={{ color: "#ffc107" }} />}
                     emptyIcon={<StarIcon />}
                   />
                   <Typography variant="body2" color="text.secondary">
-                    4.5 (128 reviews)
+                    {reviewStats.average_rating.toFixed(1)} ({reviewStats.review_count} {reviewStats.review_count === 1 ? 'review' : 'reviews'})
                   </Typography>
-                  <Chip
-                    label="Coming Soon"
-                    size="small"
-                    sx={{
-                      fontSize: "0.65rem",
-                      height: 20,
-                      bgcolor: "rgba(102,126,234,0.1)",
-                      color: "var(--blue-500)",
-                    }}
-                  />
                 </Box>
 
                 {/* Availability Status */}
@@ -821,6 +819,11 @@ export const DetailedBook = () => {
                       label="AI Assistant"
                     />
                   )}
+                  <Tab
+                    icon={<RateReviewIcon />}
+                    iconPosition="start"
+                    label={`Reviews (${reviewStats.review_count})`}
+                  />
                 </Tabs>
 
                 {/* Tab Panels */}
@@ -1135,6 +1138,17 @@ export const DetailedBook = () => {
                       </Card>
                     </TabPanel>
                   )}
+
+                  {/* Reviews Tab */}
+                  <TabPanel
+                    value={tabValue}
+                    index={selectedBook.pdf_url ? 3 : 1}
+                  >
+                    <ReviewSection
+                      bookId={selectedBook.id}
+                      onStatsUpdate={setReviewStats}
+                    />
+                  </TabPanel>
                 </Box>
               </Paper>
             </Box>
